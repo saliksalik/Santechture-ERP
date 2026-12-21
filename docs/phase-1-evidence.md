@@ -117,6 +117,7 @@ OK  admin login requires and passes TOTP challenge
 - Playwright E2E: 4 tests passed (31.4s), screenshots refreshed.
 - Database after E2E: 66 audit events; workflow instances `WF-2026-000001` approved and `WF-2026-000002` rejected; 5 outbox rows all `processed`; 1 audit checkpoint; users `admin@santechture.local` and `approver@santechture.local`.
 - Verify chain endpoint on the fresh stack shows the green verified banner in `audit.spec.ts`; the database holds 66 audit events after the E2E run.
+- GitHub Actions CI on the pushed `main` branch (run `50802243935`): API build/unit/integration/coverage/OpenAPI, Web typecheck/contract/build, E2E fresh stack + Playwright and Docker images jobs all passed. The E2E job runs on a fresh GitHub-hosted runner, verifying the clean-clone flow.
 
 ## 5. Requirement coverage matrix (Phase 1 anchors)
 
@@ -141,8 +142,7 @@ OK  admin login requires and passes TOTP challenge
 
 ## 7. Notes and open items
 
-- GitHub Actions workflow now includes coverage collection/summary (unit + integration) and a Playwright E2E job against a fresh compose stack. Local equivalents all pass; the workflow has not been executed on GitHub because no commit/push was made (project policy).
+- GitHub Actions CI on `main` passed (run `50802243935`: API, Web, E2E and Images jobs). The E2E job validated a fresh checkout (`bash scripts/up.sh` + Playwright).
 - Coverage is measured and reported by `scripts/coverage-summary.mjs`; it is not a hard CI gate.
-- Clean-clone install was validated locally by wiping Docker volumes (`compose down -v`) and rebuilding/starting/seeding from scratch; an actual fresh git clone was not done because no commit was made.
 - After the E2E run, `admin@santechture.local` has MFA enabled and requires a TOTP code. Run `scripts/reset.sh` to return to the fresh seeded state before re-running `pnpm e2e` or the demo script.
-- No git commits, pushes or tags were created.
+- Code was committed and pushed to GitHub: `main` and `feature/phase-1` (no git tag created).

@@ -14,7 +14,7 @@ Phase 1 plugs into the Phase 0 skeleton. Do not start Phase 1 until these exist:
 - [x] `docker compose up` runs the stack: PostgreSQL 16, Redis 7, API, Worker, NGINX (TLS edge), observability services
 - [x] API has `/health/live`, `/health/ready` (checks Postgres + Redis), `/metrics`, JSON logs, correlation IDs
 - [x] One database with 12 schemas + working seed runner (demo company, admin user)
-- [ ] GitHub Actions CI is green (build, unit, integration, web build, Playwright E2E) — workflow updated with coverage + E2E job; local equivalents pass; not yet run on GitHub
+- [x] GitHub Actions CI is green (build, unit, integration, web build, Playwright E2E) — run 50802243935 passed on main
 - [x] React web shell: sidebar, topbar, routing + generated API client (`pnpm gen-api`)
 - [x] Dev scripts: `up`, `down`, `seed`, `reset`, `gen-api`, `test`
 
@@ -114,8 +114,8 @@ Phase 1 plugs into the Phase 0 skeleton. Do not start Phase 1 until these exist:
 - [x] EF Core migration added + idempotent seed extended (demo users, roles, permissions, SoD rules, sample workflow, admin)
 - [x] Every state change emits an audit event through the interceptor (plus explicit auth/MFA events via `AuditService`)
 - [x] Coverage-matrix rows for Phase 1 requirements updated (see `docs/phase-1-evidence.md`)
-- [x] Demo script updated, screenshots refreshed, fresh-stack `docker compose up` passes — `scripts/verify-phase1.mjs` + Playwright passed; no git commit/tag per project policy
-- [ ] CI is green — workflow updated (coverage summary + Playwright E2E job); local equivalents pass, not yet run on GitHub
+- [x] Demo script updated, screenshots refreshed, fresh-stack `docker compose up` passes — `scripts/verify-phase1.mjs`, Playwright and GitHub Actions E2E job passed (no tag created)
+- [x] CI is green — GitHub Actions run 50802243935 passed: API, Web, E2E and Images jobs all successful
 
 ## 11. End-of-Phase Demo (Exit Test)
 
