@@ -111,7 +111,7 @@ function AuditContent() {
       {verifyResult && (
         <div
           className={`rounded-xl border p-4 ${
-            verifyResult.verified ? "border-teal/20 bg-teal-soft text-teal-2" : "border-danger/20 bg-danger/5 text-danger"
+            verifyResult.verified ? "border-success/20 bg-success-soft text-success" : "border-danger/20 bg-danger/5 text-danger"
           }`}
         >
           {verifyResult.verified ? (

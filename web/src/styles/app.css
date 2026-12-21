@@ -1,20 +1,165 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f7f4ee;
-  --color-card: #fffdf8;
+  --color-paper: #f4f7fb;
+  --color-card: #ffffff;
   --color-ink: #0f172a;
-  --color-ink-2: #334155;
-  --color-muted: #64748b;
-  --color-line: #e7e2d8;
-  --color-teal: #0f766e;
-  --color-teal-2: #115e59;
-  --color-teal-soft: #e6f2f0;
-  --color-danger: #b91c1c;
+  --color-ink-2: #475467;
+  --color-muted: #667085;
+  --color-line: #e4eaf1;
+  --color-teal: #1a66d6;
+  --color-teal-2: #114ca8;
+  --color-teal-soft: #e7effc;
+  --color-danger: #dc2626;
+  --color-warn: #b45309;
+  --color-warn-soft: #fff7e6;
+  --color-success: #15803d;
+  --color-success-soft: #e8f7ee;
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", Consolas, monospace;
 }
 
+html.dark {
+  color-scheme: dark;
+  --color-paper: #0b1220;
+  --color-card: #111a2b;
+  --color-ink: #e6edf7;
+  --color-ink-2: #b9c5d6;
+  --color-muted: #8a9bb0;
+  --color-line: #243043;
+  --color-teal: #2563eb;
+  --color-teal-2: #93c5fd;
+  --color-teal-soft: #13233f;
+  --color-danger: #f87171;
+  --color-warn: #fcd34d;
+  --color-warn-soft: #3a2a0a;
+  --color-success: #4ade80;
+  --color-success-soft: #123123;
+}
+
 body {
   @apply bg-paper text-ink font-sans antialiased;
+}
+
+table thead {
+  background: color-mix(in srgb, var(--color-teal-soft) 70%, transparent);
+}
+
+/* Login page background and orbit animations */
+.login-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+  background-size: 38px 38px;
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 78%);
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes login-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes login-radar {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+  70%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes login-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes login-dash {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes login-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-spin {
+  animation: login-spin 16s linear infinite;
+}
+
+.login-spin-reverse {
+  animation: login-spin-reverse 40s linear infinite;
+}
+
+.login-radar {
+  animation: login-radar 4.5s cubic-bezier(0.21, 0.53, 0.56, 0.8) infinite;
+}
+
+.login-radar-delayed {
+  animation-delay: 2.25s;
+}
+
+.login-twinkle {
+  animation: login-twinkle 3.5s ease-in-out infinite;
+}
+
+.login-twinkle-delay {
+  animation: login-twinkle 4.5s ease-in-out 1.5s infinite;
+}
+
+.login-dash {
+  animation: login-dash 3s linear infinite;
+}
+
+.login-orbit {
+  animation: login-spin 26s linear infinite;
+}
+
+.login-orbit-fast {
+  animation: login-spin-reverse 18s linear infinite;
+}
+
+.login-fade-up {
+  animation: login-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spin,
+  .login-spin-reverse,
+  .login-radar,
+  .login-radar-delayed,
+  .login-twinkle,
+  .login-twinkle-delay,
+  .login-dash,
+  .login-orbit,
+  .login-orbit-fast,
+  .login-fade-up {
+    animation: none !important;
+  }
 }

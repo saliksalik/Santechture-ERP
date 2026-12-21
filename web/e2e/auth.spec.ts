@@ -19,10 +19,27 @@ test.describe("01 · Login + MFA", () => {
     await expect(page).toHaveURL(/\/login$/u);
   });
 
+  test("dark mode toggle switches theme and persists", async ({ page }) => {
+    await page.goto("/login");
+    const html = page.locator("html");
+    await expect(html).not.toHaveClass(/dark/u);
+
+    await page.getByRole("button", { name: "Dark mode" }).click();
+    await expect(html).toHaveClass(/dark/u);
+    await expect(page.getByRole("button", { name: "Light mode" })).toBeVisible();
+
+    await page.reload();
+    await expect(html).toHaveClass(/dark/u);
+
+    await page.getByRole("button", { name: "Light mode" }).click();
+    await expect(html).not.toHaveClass(/dark/u);
+  });
+
   test("admin enrolls TOTP, creates role and user, and signs in with MFA challenge", async ({ page }) => {
     await loginWithPassword(page, adminEmail, adminPassword);
     await expect(page.getByRole("heading", { name: /Welcome, System Administrator/u })).toBeVisible();
     await expect(page.getByRole("button", { name: "Set up authenticator" })).toBeVisible();
+    await expect(page.locator('svg[aria-label="Audit events per day over the last 14 days"]')).toBeVisible();
     await screenshot(page, "dashboard.png");
 
     await page.getByRole("button", { name: "Set up authenticator" }).click();

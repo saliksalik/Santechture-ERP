@@ -12,6 +12,7 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL ?? "https://localhost",
     ignoreHTTPSErrors: true,
     viewport: { width: 1440, height: 900 },
+    colorScheme: "light",
     browserName: "chromium",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
