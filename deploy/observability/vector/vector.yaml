@@ -1,0 +1,10 @@
+sources:
+  docker:
+    type: docker_logs
+
+sinks:
+  stdout:
+    type: console
+    inputs: [docker]
+    encoding:
+      codec: json

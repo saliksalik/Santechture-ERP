@@ -1,0 +1,13 @@
+**/bin
+**/obj
+.git
+.vs
+.idea
+artifacts
+backups
+secrets
+tests
+web
+tools
+deploy
+*.md

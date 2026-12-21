@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f4ee;
+  --color-card: #fffdf8;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-muted: #64748b;
+  --color-line: #e7e2d8;
+  --color-teal: #0f766e;
+  --color-teal-2: #115e59;
+  --color-teal-soft: #e6f2f0;
+  --color-danger: #b91c1c;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}

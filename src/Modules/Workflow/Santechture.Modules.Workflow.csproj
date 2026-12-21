@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Santechture.Modules.Workflow</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Santechture.Shared.csproj" />
+    <ProjectReference Include="..\Audit\Santechture.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Iam\Santechture.Modules.Iam.csproj" />
+  </ItemGroup>
+</Project>

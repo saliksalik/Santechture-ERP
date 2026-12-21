@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Santechture.Composition</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\Santechture.Shared.csproj" />
+    <ProjectReference Include="..\Modules\Iam\Santechture.Modules.Iam.csproj" />
+    <ProjectReference Include="..\Modules\Workflow\Santechture.Modules.Workflow.csproj" />
+    <ProjectReference Include="..\Modules\Audit\Santechture.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Modules\Procurement\Santechture.Modules.Procurement.csproj" />
+    <ProjectReference Include="..\Modules\Inventory\Santechture.Modules.Inventory.csproj" />
+    <ProjectReference Include="..\Modules\Sales\Santechture.Modules.Sales.csproj" />
+    <ProjectReference Include="..\Modules\Production\Santechture.Modules.Production.csproj" />
+    <ProjectReference Include="..\Modules\Maintenance\Santechture.Modules.Maintenance.csproj" />
+    <ProjectReference Include="..\Modules\Finance\Santechture.Modules.Finance.csproj" />
+    <ProjectReference Include="..\Modules\Quality\Santechture.Modules.Quality.csproj" />
+    <ProjectReference Include="..\Modules\Trace\Santechture.Modules.Trace.csproj" />
+    <ProjectReference Include="..\Modules\Reporting\Santechture.Modules.Reporting.csproj" />
+  </ItemGroup>
+</Project>

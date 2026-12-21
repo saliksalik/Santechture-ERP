@@ -1,0 +1,17 @@
+bin/
+obj/
+node_modules/
+web/dist/
+artifacts/
+backups/
+secrets/
+deploy/nginx/certs/
+TestResults/
+*.user
+.vs/
+.idea/
+.env
+deploy/.env
+playwright-report/
+test-results/
+web/e2e/.state/
