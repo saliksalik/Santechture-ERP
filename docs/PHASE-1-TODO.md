@@ -114,7 +114,7 @@ Phase 1 plugs into the Phase 0 skeleton. Do not start Phase 1 until these exist:
 - [x] EF Core migration added + idempotent seed extended (demo users, roles, permissions, SoD rules, sample workflow, admin)
 - [x] Every state change emits an audit event through the interceptor (plus explicit auth/MFA events via `AuditService`)
 - [x] Coverage-matrix rows for Phase 1 requirements updated (see `docs/phase-1-evidence.md`)
-- [x] Demo script updated, screenshots refreshed, fresh-stack `docker compose up` passes, tag `p1` — `scripts/verify-phase1.mjs` + Playwright passed; code pushed to `main` with tag `p1`
+- [x] Demo script updated, screenshots refreshed, fresh-stack `docker compose up` passes — `scripts/verify-phase1.mjs` + Playwright passed; no git commit/tag per project policy
 - [ ] CI is green — workflow updated (coverage summary + Playwright E2E job); local equivalents pass, not yet run on GitHub
 
 ## 11. End-of-Phase Demo (Exit Test)

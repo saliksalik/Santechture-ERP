@@ -2,7 +2,7 @@
 
 Mini-ERP + Track & Trace for telecom infrastructure & SATCOM — a modular monolith (.NET 10, PostgreSQL 16, Redis 7) with a React 19 front end.
 
-**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md) and [PHASE-1-TODO.md](PHASE-1-TODO.md)
+**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md) and [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md)
 
 ## Architecture
 
@@ -43,7 +43,7 @@ flowchart TB
 Prerequisites: .NET SDK 10, Docker Desktop (Compose v2), Node 22 + pnpm 9, Python 3.12.
 
 ```bash
-bash scripts/up.sh    # builds images, starts the stack, migrates and seeds the demo data
+scripts/up.sh        # builds images, starts the stack, migrates and seeds the demo data
 ```
 
 | URL | What |
@@ -86,7 +86,7 @@ web/               React 19 + TypeScript + Vite 6 + Tailwind v4 SPA
 deploy/            docker-compose.yml, NGINX config, observability configs
 tools/scan-sim     Device simulator placeholder (real simulator in Phase 4)
 scripts/           up · down · reset · seed · gen-api · test · verify-phase1.mjs
-docs/              Phase evidence and coverage matrix
+docs/              Phase evidence, coverage matrix and Phase 1 checklist
 ```
 
 ## Verification commands
@@ -97,7 +97,7 @@ scripts/gen-api.sh    # exports artifacts/openapi.json and regenerates web/src/l
 (cd web && pnpm typecheck && pnpm build)
 
 # Browser E2E (Playwright: auth, approvals, audit) — needs a freshly reset stack
-bash scripts/reset.sh
+scripts/reset.sh
 (cd web && pnpm e2e)
 
 # Merged line coverage from unit + integration test runs

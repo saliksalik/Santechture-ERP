@@ -141,8 +141,8 @@ OK  admin login requires and passes TOTP challenge
 
 ## 7. Notes and open items
 
-- GitHub Actions workflow includes coverage collection/summary (unit + integration) and a Playwright E2E job against a fresh compose stack; pushing to `main` triggers it (local equivalents all pass).
+- GitHub Actions workflow now includes coverage collection/summary (unit + integration) and a Playwright E2E job against a fresh compose stack. Local equivalents all pass; the workflow has not been executed on GitHub because no commit/push was made (project policy).
 - Coverage is measured and reported by `scripts/coverage-summary.mjs`; it is not a hard CI gate.
-- Clean-clone install is reproducible from `origin/main` and was validated locally by wiping Docker volumes (`compose down -v`) and rebuilding/starting/seeding from scratch.
+- Clean-clone install was validated locally by wiping Docker volumes (`compose down -v`) and rebuilding/starting/seeding from scratch; an actual fresh git clone was not done because no commit was made.
 - After the E2E run, `admin@santechture.local` has MFA enabled and requires a TOTP code. Run `scripts/reset.sh` to return to the fresh seeded state before re-running `pnpm e2e` or the demo script.
-- Published to `origin/main` with tag `p1`.
+- No git commits, pushes or tags were created.
