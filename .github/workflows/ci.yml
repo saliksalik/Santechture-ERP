@@ -28,7 +28,7 @@ jobs:
       - run: dotnet build src/Santechture.sln -c Release --no-restore
       - name: Unit tests + coverage
         run: dotnet test tests/Unit/Santechture.Tests.Unit.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/unit --logger trx
-      - name: Integration tests + coverage (Testcontainers: PostgreSQL 16, Redis 7)
+      - name: "Integration tests + coverage (Testcontainers: PostgreSQL 16, Redis 7)"
         run: dotnet test tests/Integration/Santechture.Tests.Integration.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/integration --logger trx
       - uses: actions/setup-node@v4
         with:
