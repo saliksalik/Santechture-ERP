@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Button, ErrorText, Modal } from "./ui";
+import { Button, CodeInput, ErrorText, Modal } from "./ui";
 
 type MfaDialogProps = {
   open: boolean;
@@ -61,15 +61,7 @@ export function MfaDialog({
       >
         <label className="block text-sm">
           <span className="mb-1 block text-ink-2">6-digit code or recovery code</span>
-          <input
-            autoFocus
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder="123456"
-            className="w-full rounded-md border border-line bg-paper px-3 py-2 font-mono text-lg tracking-[0.3em] outline-none focus:border-teal"
-          />
+          <CodeInput autoFocus value={code} onChange={(event) => setCode(event.target.value)} />
         </label>
         <ErrorText message={error} />
       </form>

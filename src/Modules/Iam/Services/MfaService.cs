@@ -23,14 +23,17 @@ public sealed class MfaService(
     private const int RecoveryCodeCount = 8;
     private const string RecoveryAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+    public Task<bool> IsEnabledAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.Set<MfaSecret>().AnyAsync(m => m.UserId == userId && m.ConfirmedAt != null, cancellationToken);
+
     public async Task<MfaEnrollResponse> EnrollAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var user = await db.Set<User>().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken)
-            ?? throw new AppException(ErrorCodes.NotFound, 404, "Not Found", "User not found.");
+            ?? throw AppException.NotFound("User not found.");
         var existing = await db.Set<MfaSecret>().SingleOrDefaultAsync(m => m.UserId == userId, cancellationToken);
         if (existing?.ConfirmedAt is not null)
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "Multi-factor authentication is already enabled.");
+            throw AppException.Validation("Multi-factor authentication is already enabled.");
         }
 
         var secret = Base32Encoding.ToString(KeyGeneration.GenerateRandomKey(20));
@@ -66,7 +69,7 @@ public sealed class MfaService(
 
         if (record.ConfirmedAt is not null)
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "Multi-factor authentication is already enabled.");
+            throw AppException.Validation("Multi-factor authentication is already enabled.");
         }
 
         if (!VerifyTotp(cipher.Decrypt(record.SecretEncrypted), NormalizeCode(code)))

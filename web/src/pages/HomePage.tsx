@@ -3,22 +3,24 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronRight,
-  CircleAlert,
   GitBranch,
   Inbox,
   KeyRound,
   MonitorSmartphone,
   Plus,
+  RefreshCw,
   ScrollText,
   Server,
   ShieldCheck,
   TrendingUp,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
+import { AreaChart } from "../components/dashboard/AreaChart";
+import { DonutChart } from "../components/dashboard/DonutChart";
+import { KpiCard, type Kpi } from "../components/dashboard/KpiCard";
 import { Badge, Card, ErrorText, LoadingText } from "../components/ui";
 import {
   api,
@@ -26,6 +28,7 @@ import {
   unwrap,
   type AuditEventPage,
   type AuditEventResponse,
+  type AuditStatsResponse,
   type RoleResponse,
   type SessionResponse,
   type UserResponse,
@@ -33,259 +36,20 @@ import {
   type WorkflowTaskResponse,
 } from "../lib/api/client";
 import { useAuth } from "../lib/auth/AuthContext";
+import {
+  buildDonut,
+  colorForModule,
+  formatDayLabel,
+  formatModuleLabel,
+  moduleOf,
+  palette,
+  type ChartPoint,
+} from "../lib/dashboard";
 import { formatDateTime } from "../lib/format";
 
 async function fetchReadiness() {
   const response = await fetch("/health/ready");
   return response.ok ? (await response.text()) || "Healthy" : "Unavailable";
-}
-
-const palette = ["#1a66d6", "#22c55e", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b"];
-
-const knownModuleColors: Record<string, string> = {
-  auth: "#1a66d6",
-  user: "#8b5cf6",
-  role: "#0ea5e9",
-  session: "#14b8a6",
-  workflow: "#22c55e",
-  approval: "#22c55e",
-  audit: "#f59e0b",
-  document: "#ec4899",
-};
-
-function moduleOf(action: string) {
-  return (action.split(".")[0] || "other").toLowerCase();
-}
-
-function colorForModule(module: string, fallbackIndex = 0) {
-  return knownModuleColors[module] ?? palette[fallbackIndex % palette.length];
-}
-
-type DayBucket = { label: string; count: number };
-
-function buildDailyBuckets(events: AuditEventResponse[], days = 14): DayBucket[] {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const counts = new Map<string, number>();
-  for (const event of events) {
-    const date = new Date(event.occurredAt);
-    if (Number.isNaN(date.getTime())) {
-      continue;
-    }
-    date.setHours(0, 0, 0, 0);
-    const key = date.toDateString();
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const buckets: DayBucket[] = [];
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
-    const day = new Date(today);
-    day.setDate(today.getDate() - offset);
-    buckets.push({
-      label: day.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      count: counts.get(day.toDateString()) ?? 0,
-    });
-  }
-  return buckets;
-}
-
-function AreaChart({ buckets }: { buckets: DayBucket[] }) {
-  const width = 660;
-  const height = 230;
-  const pad = { top: 16, right: 14, bottom: 28, left: 34 };
-  const innerWidth = width - pad.left - pad.right;
-  const innerHeight = height - pad.top - pad.bottom;
-  const maxValue = Math.max(4, ...buckets.map((bucket) => bucket.count));
-  const stepX = buckets.length > 1 ? innerWidth / (buckets.length - 1) : 0;
-  const baseY = pad.top + innerHeight;
-  const points = buckets.map((bucket, index) => ({
-    ...bucket,
-    x: pad.left + index * stepX,
-    y: pad.top + innerHeight - (bucket.count / maxValue) * innerHeight,
-  }));
-  const linePath = points
-    .map((point, index) => {
-      if (index === 0) {
-        return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-      }
-      const previous = points[index - 1];
-      const midX = ((previous.x + point.x) / 2).toFixed(1);
-      return `C ${midX} ${previous.y.toFixed(1)}, ${midX} ${point.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-    })
-    .join(" ");
-  const lastPoint = points[points.length - 1];
-  const firstPoint = points[0];
-  const areaPath = `${linePath} L ${lastPoint.x.toFixed(1)} ${baseY} L ${firstPoint.x.toFixed(1)} ${baseY} Z`;
-  const gridRatios = [0, 0.25, 0.5, 0.75, 1];
-  const labelEvery = Math.max(1, Math.ceil(buckets.length / 5));
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="Audit events per day over the last 14 days">
-      <defs>
-        <linearGradient id="auditAreaFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: "var(--color-teal)", stopOpacity: 0.28 }} />
-          <stop offset="100%" style={{ stopColor: "var(--color-teal)", stopOpacity: 0.02 }} />
-        </linearGradient>
-      </defs>
-      {gridRatios.map((ratio) => {
-        const y = pad.top + innerHeight - ratio * innerHeight;
-        return (
-          <g key={ratio}>
-            <line
-              x1={pad.left}
-              x2={width - pad.right}
-              y1={y}
-              y2={y}
-              strokeDasharray={ratio === 0 ? undefined : "3 5"}
-              style={{ stroke: "var(--color-line)" }}
-            />
-            <text x={pad.left - 8} y={y + 3} textAnchor="end" fontSize="10" style={{ fill: "var(--color-muted)" }}>
-              {Math.round(maxValue * ratio)}
-            </text>
-          </g>
-        );
-      })}
-      <path d={areaPath} fill="url(#auditAreaFill)" />
-      <path d={linePath} fill="none" style={{ stroke: "var(--color-teal)" }} strokeWidth="2.5" strokeLinecap="round" />
-      {points.map((point, index) => (
-        <g key={`${point.label}-${index}`}>
-          {point.count > 0 && (
-            <circle cx={point.x} cy={point.y} r="3" style={{ fill: "var(--color-card)", stroke: "var(--color-teal)" }} strokeWidth="2" />
-          )}
-          {(index % labelEvery === 0 || index === points.length - 1) && (
-            <text x={point.x} y={height - 8} textAnchor="middle" fontSize="10" style={{ fill: "var(--color-muted)" }}>
-              {point.label}
-            </text>
-          )}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-type DonutSegment = { name: string; count: number; share: number; color: string };
-
-function buildDonut(events: AuditEventResponse[]): DonutSegment[] {
-  const counts = new Map<string, number>();
-  for (const event of events) {
-    const module = moduleOf(event.action);
-    counts.set(module, (counts.get(module) ?? 0) + 1);
-  }
-  const total = events.length;
-  const usedColors = new Set<string>();
-  return [...counts.entries()]
-    .sort((left, right) => right[1] - left[1])
-    .map(([name, count], index) => {
-      let color = knownModuleColors[name];
-      if (!color || usedColors.has(color)) {
-        color = palette.find((candidate) => !usedColors.has(candidate)) ?? palette[index % palette.length];
-      }
-      usedColors.add(color);
-      return {
-        name,
-        count,
-        share: total > 0 ? count / total : 0,
-        color,
-      };
-    });
-}
-
-function DonutChart({ segments }: { segments: DonutSegment[] }) {
-  const size = 168;
-  const strokeWidth = 22;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const total = segments.reduce((sum, segment) => sum + segment.count, 0);
-  let offset = 0;
-  const drawn = segments.map((segment) => {
-    const length = segment.share * circumference;
-    const item = { ...segment, length, offset };
-    offset += length;
-    return item;
-  });
-
-  return (
-    <div className="relative mx-auto h-[168px] w-[168px]">
-      <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90" role="img" aria-label="Audit events by module">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={strokeWidth}
-          style={{ stroke: "var(--color-line)" }}
-          opacity={0.65}
-        />
-        {drawn.map((segment) => (
-          <circle
-            key={segment.name}
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={segment.color}
-            strokeWidth={strokeWidth}
-            strokeDasharray={`${Math.max(segment.length - 1.5, 0.5)} ${circumference}`}
-            strokeDashoffset={-segment.offset}
-          />
-        ))}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold leading-none tracking-tight text-ink">{total}</span>
-        <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">Events</span>
-      </div>
-    </div>
-  );
-}
-
-type Kpi = {
-  label: string;
-  value: string;
-  hint: string;
-  hintTone?: "muted" | "success" | "warn";
-  icon: LucideIcon;
-  to?: string;
-};
-
-const hintToneClass: Record<NonNullable<Kpi["hintTone"]>, string> = {
-  muted: "text-muted",
-  success: "text-success",
-  warn: "text-warn",
-};
-
-function KpiCard({ item }: { item: Kpi }) {
-  const Icon = item.icon;
-  const tone = item.hintTone ?? "muted";
-  const body = (
-    <>
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-teal-soft text-teal">
-          <Icon size={20} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <div className="truncate text-xs font-medium text-muted">{item.label}</div>
-          <div className="mt-1 text-2xl font-bold leading-none tracking-tight text-ink">{item.value}</div>
-        </div>
-      </div>
-      <div className={`mt-3.5 flex items-center gap-1.5 text-[11px] font-medium ${hintToneClass[tone]}`}>
-        {tone === "success" && <TrendingUp size={13} aria-hidden="true" />}
-        {tone === "warn" && <CircleAlert size={13} aria-hidden="true" />}
-        <span className="truncate">{item.hint}</span>
-      </div>
-    </>
-  );
-  const baseClass =
-    "block rounded-2xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-22px_rgba(16,24,40,0.25)] transition";
-  if (!item.to) {
-    return <div className={baseClass}>{body}</div>;
-  }
-  return (
-    <Link
-      to={item.to}
-      className={`${baseClass} hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-[0_14px_30px_-18px_rgba(26,115,232,0.45)]`}
-    >
-      {body}
-    </Link>
-  );
 }
 
 const quickLinks = [
@@ -312,11 +76,13 @@ export function HomePage() {
     queryKey: ["approvals", "me"],
     enabled: canReadApprovals,
     queryFn: () => unwrap<WorkflowTaskResponse[]>(api.GET("/api/v1/approvals", { params: { query: { assignee: "me" } } })),
+    refetchInterval: 30_000,
   });
   const definitions = useQuery({
     queryKey: ["workflow-definitions"],
     enabled: canManageWorkflows,
     queryFn: () => unwrap<WorkflowDefinitionResponse[]>(api.GET("/api/v1/workflow-definitions")),
+    refetchInterval: 30_000,
   });
   const sessions = useQuery({
     queryKey: ["sessions"],
@@ -324,33 +90,60 @@ export function HomePage() {
     queryFn: () => unwrap<SessionResponse[]>(api.GET("/api/v1/sessions")),
     refetchInterval: 30_000,
   });
-  const audit = useQuery({
-    queryKey: ["audit-events", "dashboard"],
+  const auditStats = useQuery({
+    queryKey: ["audit-stats", 14],
+    enabled: canReadAudit,
+    queryFn: () => unwrap<AuditStatsResponse>(api.GET("/api/v1/audit/stats", { params: { query: { days: 14 } } })),
+    refetchInterval: 30_000,
+  });
+  const auditRecent = useQuery({
+    queryKey: ["audit-events", "dashboard-recent"],
     enabled: canReadAudit,
     queryFn: () =>
-      unwrap<AuditEventPage>(api.GET("/api/v1/audit/events", { params: { query: { page: 1, pageSize: 200 } } })),
+      unwrap<AuditEventPage>(api.GET("/api/v1/audit/events", { params: { query: { page: 1, pageSize: 6 } } })),
+    refetchInterval: 30_000,
   });
   const users = useQuery({
     queryKey: ["users"],
     enabled: canManageUsers,
     queryFn: () => unwrap<UserResponse[]>(api.GET("/api/v1/users")),
+    refetchInterval: 30_000,
   });
   const roles = useQuery({
     queryKey: ["roles"],
     enabled: canManageRoles,
     queryFn: () => unwrap<RoleResponse[]>(api.GET("/api/v1/roles")),
+    refetchInterval: 30_000,
   });
+
+  const windowTotal = Number(auditStats.data?.windowTotal ?? 0);
+  const chartPoints = useMemo<ChartPoint[]>(
+    () => (auditStats.data?.daily ?? []).map((day) => ({ label: formatDayLabel(day.date), count: Number(day.count) })),
+    [auditStats.data],
+  );
+  const donutSegments = useMemo(() => buildDonut(auditStats.data?.byModule ?? []), [auditStats.data]);
+  const recentEvents: AuditEventResponse[] = auditRecent.data?.items ?? [];
 
   const kpis = useMemo<Kpi[]>(() => {
     const items: Kpi[] = [];
     if (canReadApprovals) {
       const tasks = approvals.data ?? [];
       const overdue = tasks.filter((task) => task.isOverdue).length;
+      const failed = approvals.isError;
       items.push({
         label: "Open approvals",
-        value: approvals.isLoading ? "—" : String(tasks.length),
-        hint: overdue > 0 ? `${overdue} overdue` : tasks.length === 0 ? (approvals.isLoading ? "Loading inbox" : "Inbox is clear") : "Awaiting your decision",
-        hintTone: overdue > 0 ? "warn" : "success",
+        description: "Workflow tasks waiting in your Approvals Inbox or matching your approver permission.",
+        value: failed || approvals.isLoading ? "—" : String(tasks.length),
+        hint: failed
+          ? "Could not load approvals"
+          : approvals.isLoading
+            ? "Loading from Approvals API…"
+            : overdue > 0
+              ? `${overdue} overdue · needs attention`
+              : tasks.length === 0
+                ? "Inbox is clear"
+                : "Awaiting your decision",
+        hintTone: failed || overdue > 0 ? "warn" : "success",
         icon: Inbox,
         to: "/approvals",
       });
@@ -358,28 +151,45 @@ export function HomePage() {
     if (canManageWorkflows) {
       const list = definitions.data ?? [];
       const active = list.filter((item) => item.isActive).length;
+      const failed = definitions.isError;
       items.push({
-        label: "Workflow definitions",
-        value: definitions.isLoading ? "—" : String(active),
-        hint: `${list.length} version${list.length === 1 ? "" : "s"} published`,
+        label: "Active workflows",
+        description: "Workflow definitions that are currently active. Publishing the same name again creates a new version.",
+        value: failed || definitions.isLoading ? "—" : String(active),
+        hint: failed
+          ? "Could not load workflows"
+          : definitions.isLoading
+            ? "Loading from Workflow API…"
+            : `${list.length} version${list.length === 1 ? "" : "s"} published`,
+        hintTone: failed ? "warn" : "muted",
         icon: GitBranch,
         to: "/workflow",
       });
     }
     if (canReadSessions) {
+      const failed = sessions.isError;
       items.push({
         label: "Active sessions",
-        value: sessions.isLoading ? "—" : String(sessions.data?.length ?? 0),
-        hint: "Signed-in devices",
+        description: "User sessions that are currently valid across all accounts.",
+        value: failed || sessions.isLoading ? "—" : String(sessions.data?.length ?? 0),
+        hint: failed ? "Could not load sessions" : sessions.isLoading ? "Loading from Sessions API…" : "Signed-in devices",
+        hintTone: failed ? "warn" : "muted",
         icon: MonitorSmartphone,
         to: "/admin/sessions",
       });
     }
     if (canReadAudit) {
+      const failed = auditStats.isError;
       items.push({
         label: "Audit events",
-        value: audit.isLoading ? "—" : Number(audit.data?.total ?? 0).toLocaleString(),
-        hint: "Hash-chained trail",
+        description: "Total events stored in the append-only, hash-chained audit log.",
+        value: failed || auditStats.isLoading ? "—" : Number(auditStats.data?.totalEvents ?? 0).toLocaleString(),
+        hint: failed
+          ? "Could not load audit stats"
+          : auditStats.isLoading
+            ? "Loading from Audit API…"
+            : `${windowTotal.toLocaleString()} in the last 14 days`,
+        hintTone: failed ? "warn" : "muted",
         icon: ScrollText,
         to: "/audit",
       });
@@ -388,18 +198,30 @@ export function HomePage() {
       const list = users.data ?? [];
       const active = list.filter((item) => item.isActive).length;
       const roleCount = roles.data?.length;
+      const failed = users.isError;
       items.push({
         label: "Users",
-        value: users.isLoading ? "—" : String(list.length),
-        hint: roleCount === undefined ? `${active} active` : `${active} active · ${roleCount} role${roleCount === 1 ? "" : "s"}`,
+        description: "User accounts in the directory with how many are active and how many roles exist.",
+        value: failed || users.isLoading ? "—" : String(list.length),
+        hint: failed
+          ? "Could not load users"
+          : users.isLoading
+            ? "Loading from Users API…"
+            : roleCount === undefined
+              ? `${active} active`
+              : `${active} active · ${roleCount} role${roleCount === 1 ? "" : "s"}`,
+        hintTone: failed ? "warn" : "muted",
         icon: Users,
         to: "/admin/users",
       });
     } else if (canManageRoles) {
+      const failed = roles.isError;
       items.push({
         label: "Roles",
-        value: roles.isLoading ? "—" : String(roles.data?.length ?? 0),
-        hint: "Role catalogue",
+        description: "Roles configured in the permission catalogue.",
+        value: failed || roles.isLoading ? "—" : String(roles.data?.length ?? 0),
+        hint: failed ? "Could not load roles" : "Role catalogue",
+        hintTone: failed ? "warn" : "muted",
         icon: ShieldCheck,
         to: "/admin/roles",
       });
@@ -407,12 +229,14 @@ export function HomePage() {
     if (items.length < 3) {
       items.push({
         label: "Your permissions",
+        description: "Number of permission keys present in your current access token.",
         value: String(user?.permissions.length ?? 0),
         hint: "Granted in your access token",
         icon: KeyRound,
       });
       items.push({
         label: "Security",
+        description: "Whether your account currently meets the multi-factor authentication policy.",
         value: mfaEnrollmentRequired ? "Action" : "OK",
         hint: mfaEnrollmentRequired ? "Authenticator setup required" : "MFA policy satisfied",
         hintTone: mfaEnrollmentRequired ? "warn" : "success",
@@ -422,9 +246,11 @@ export function HomePage() {
     return items;
   }, [
     approvals.data,
+    approvals.isError,
     approvals.isLoading,
-    audit.data,
-    audit.isLoading,
+    auditStats.data,
+    auditStats.isError,
+    auditStats.isLoading,
     canManageRoles,
     canManageUsers,
     canManageWorkflows,
@@ -432,22 +258,21 @@ export function HomePage() {
     canReadAudit,
     canReadSessions,
     definitions.data,
+    definitions.isError,
     definitions.isLoading,
     mfaEnrollmentRequired,
     roles.data,
+    roles.isError,
     roles.isLoading,
     sessions.data,
+    sessions.isError,
     sessions.isLoading,
     user,
     users.data,
+    users.isError,
     users.isLoading,
+    windowTotal,
   ]);
-
-  const auditItems = useMemo(() => audit.data?.items ?? [], [audit.data]);
-  const buckets = useMemo(() => buildDailyBuckets(auditItems), [auditItems]);
-  const windowTotal = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
-  const donutSegments = useMemo(() => buildDonut(auditItems), [auditItems]);
-  const recentEvents = auditItems.slice(0, 6);
 
   const approvalsByStep = useMemo(() => {
     const counts = new Map<string, number>();
@@ -463,6 +288,22 @@ export function HomePage() {
 
   const visibleLinks = useMemo(() => quickLinks.filter((link) => hasPermission(link.permission)), [hasPermission]);
 
+  const activeQueries = [
+    readiness,
+    ...(canReadApprovals ? [approvals] : []),
+    ...(canManageWorkflows ? [definitions] : []),
+    ...(canReadSessions ? [sessions] : []),
+    ...(canReadAudit ? [auditStats, auditRecent] : []),
+    ...(canManageUsers ? [users] : []),
+    ...(canManageRoles ? [roles] : []),
+  ];
+  const refreshing = activeQueries.some((query) => query.isFetching);
+  const lastUpdatedAt = Math.max(...activeQueries.map((query) => query.dataUpdatedAt));
+
+  async function refreshAll() {
+    await Promise.all(activeQueries.map((query) => query.refetch()));
+  }
+
   const apiHealthy = readiness.data === "Healthy";
 
   return (
@@ -474,15 +315,42 @@ export function HomePage() {
             Welcome, {user?.name ?? "user"}. Here is what is happening across Santechture ERP today.
           </h2>
         </div>
-        {canReadApprovals && (
-          <Link
-            to="/approvals"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-teal/25 transition hover:brightness-95"
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border border-success/20 bg-success-soft px-2.5 py-1.5 text-[11px] font-semibold text-success"
+            title="Every number, chart and list on this page is fetched live from the backend API."
           >
-            <Plus size={16} aria-hidden="true" />
-            New request
-          </Link>
-        )}
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+            </span>
+            Live data
+          </span>
+          {lastUpdatedAt > 0 && (
+            <span className="hidden text-[11px] text-muted sm:inline" title="Time of the last successful API response">
+              Updated {new Date(lastUpdatedAt).toLocaleTimeString()}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void refreshAll()}
+            disabled={refreshing}
+            title="Refetch all dashboard data from the backend"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink-2 transition hover:border-teal/40 hover:bg-teal-soft/40 hover:text-teal disabled:opacity-60"
+          >
+            <RefreshCw size={13} aria-hidden="true" className={refreshing ? "animate-spin" : ""} />
+            {refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+          {canReadApprovals && (
+            <Link
+              to="/approvals"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-teal/25 transition hover:brightness-95"
+            >
+              <Plus size={16} aria-hidden="true" />
+              New request
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -499,35 +367,38 @@ export function HomePage() {
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold text-ink">Audit activity</h2>
-                    <p className="mt-0.5 text-xs text-muted">Events recorded over the last 14 days</p>
+                    <p className="mt-0.5 text-xs text-muted">Audit log events per day · last 14 days (UTC)</p>
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1.5 text-xl font-bold leading-none text-ink">
                       <TrendingUp size={17} className="text-success" aria-hidden="true" />
-                      {windowTotal}
+                      {windowTotal.toLocaleString()}
                     </div>
-                    <div className="mt-1 text-[11px] text-muted">events in window</div>
+                    <div className="mt-1 text-[11px] text-muted">events in last 14 days</div>
                   </div>
                 </div>
-                {audit.isLoading && <LoadingText />}
-                {audit.isError && <ErrorText message={errorMessage(audit.error)} />}
-                {audit.data && <AreaChart buckets={buckets} />}
+                {auditStats.isLoading && <LoadingText />}
+                {auditStats.isError && <ErrorText message={errorMessage(auditStats.error)} />}
+                {auditStats.data && windowTotal === 0 && (
+                  <p className="py-10 text-center text-sm text-muted">No audit events recorded in the last 14 days.</p>
+                )}
+                {auditStats.data && windowTotal > 0 && <AreaChart points={chartPoints} />}
               </Card>
 
               <Card>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-semibold text-ink">Recent audit events</h2>
-                    <p className="mt-0.5 text-xs text-muted">Every write is hash-chained and append-only</p>
+                    <p className="mt-0.5 text-xs text-muted">Latest 6 writes from the append-only audit log</p>
                   </div>
                   <Link to="/audit" className="inline-flex items-center gap-1 text-xs font-semibold text-teal hover:text-teal-2">
                     View all
                     <ArrowUpRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
-                {audit.isLoading && <LoadingText />}
-                {audit.isError && <ErrorText message={errorMessage(audit.error)} />}
-                {audit.data && recentEvents.length === 0 && <p className="text-sm text-muted">No audit events yet.</p>}
+                {auditRecent.isLoading && <LoadingText />}
+                {auditRecent.isError && <ErrorText message={errorMessage(auditRecent.error)} />}
+                {auditRecent.data && recentEvents.length === 0 && <p className="text-sm text-muted">No audit events recorded yet.</p>}
                 {recentEvents.length > 0 && (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[560px] text-left text-xs">
@@ -556,7 +427,7 @@ export function HomePage() {
                                   className="inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize"
                                   style={{ color, backgroundColor: `${color}1f` }}
                                 >
-                                  {module.replace(/_/g, " ")}
+                                  {formatModuleLabel(module)}
                                 </span>
                               </td>
                               <td className="py-2.5 pr-3 text-ink-2">{event.actorRole ?? "system"}</td>
@@ -606,7 +477,7 @@ export function HomePage() {
               <div className="mb-4 flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-base font-semibold text-ink">Pending approvals</h2>
-                  <p className="mt-0.5 text-xs text-muted">Open tasks by workflow stage</p>
+                  <p className="mt-0.5 text-xs text-muted">Open tasks in your inbox by workflow stage</p>
                 </div>
                 <Link
                   to="/approvals"
@@ -618,9 +489,7 @@ export function HomePage() {
               </div>
               {approvals.isLoading && <LoadingText />}
               {approvals.isError && <ErrorText message={errorMessage(approvals.error)} />}
-              {approvals.data && approvalsByStep.length === 0 && (
-                <p className="text-sm text-muted">No open tasks. Your inbox is clear.</p>
-              )}
+              {approvals.data && approvalsByStep.length === 0 && <p className="text-sm text-muted">No open tasks. Your inbox is clear.</p>}
               <div className="space-y-4">
                 {approvalsByStep.map((item, index) => (
                   <div key={item.name}>
@@ -648,19 +517,19 @@ export function HomePage() {
           {canReadAudit && (
             <Card>
               <h2 className="text-base font-semibold text-ink">Audit mix</h2>
-              <p className="mt-0.5 text-xs text-muted">Events by module · latest {auditItems.length}</p>
-              {audit.isLoading && <LoadingText />}
-              {audit.isError && <ErrorText message={errorMessage(audit.error)} />}
-              {audit.data && donutSegments.length === 0 && <p className="mt-3 text-sm text-muted">No events to summarise yet.</p>}
+              <p className="mt-0.5 text-xs text-muted">Share of audit events by module · last 14 days</p>
+              {auditStats.isLoading && <LoadingText />}
+              {auditStats.isError && <ErrorText message={errorMessage(auditStats.error)} />}
+              {auditStats.data && donutSegments.length === 0 && <p className="mt-3 text-sm text-muted">No events in this period.</p>}
               {donutSegments.length > 0 && (
                 <div className="mt-4 space-y-5">
-                  <DonutChart segments={donutSegments} />
+                  <DonutChart segments={donutSegments} total={windowTotal} />
                   <ul className="space-y-2">
-                    {donutSegments.slice(0, 6).map((segment) => (
+                    {donutSegments.map((segment) => (
                       <li key={segment.name} className="flex items-center gap-2 text-xs">
                         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: segment.color }} />
-                        <span className="flex-1 truncate capitalize text-ink-2">{segment.name.replace(/_/g, " ")}</span>
-                        <span className="font-semibold text-ink">{segment.count}</span>
+                        <span className="flex-1 truncate capitalize text-ink-2">{formatModuleLabel(segment.name)}</span>
+                        <span className="font-semibold text-ink">{segment.count.toLocaleString()}</span>
                         <span className="w-9 text-right text-muted">{Math.round(segment.share * 100)}%</span>
                       </li>
                     ))}
@@ -680,7 +549,7 @@ export function HomePage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-ink">API readiness</div>
-                  <div className="truncate font-mono text-[11px] text-muted">{readiness.data ?? "Checking…"}</div>
+                  <div className="truncate text-[11px] text-muted">Backend health check · /health/ready</div>
                 </div>
                 <Badge tone={apiHealthy ? "good" : readiness.isError || readiness.data ? "bad" : "neutral"}>
                   {apiHealthy ? "Healthy" : readiness.isError || readiness.data ? "Unavailable" : "Checking"}
@@ -742,6 +611,10 @@ export function HomePage() {
           </Card>
         </div>
       </div>
+
+      <p className="text-[11px] text-muted">
+        All figures, charts and lists on this page are loaded live from the ERP backend API. Audit charts cover the last 14 days (UTC); hover a point or slice for its exact value.
+      </p>
     </div>
   );
 }

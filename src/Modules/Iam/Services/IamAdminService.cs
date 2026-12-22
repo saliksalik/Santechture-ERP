@@ -5,6 +5,7 @@ using Santechture.Modules.Iam.Entities;
 using Santechture.Modules.Iam.Security;
 using Santechture.Shared.Errors;
 using Santechture.Shared.Persistence;
+using Santechture.Shared.Text;
 
 namespace Santechture.Modules.Iam.Services;
 
@@ -14,6 +15,7 @@ public sealed class IamAdminService(
     PasswordPolicy passwordPolicy,
     SessionService sessions,
     SodService sod,
+    MfaService mfa,
     AuditService audit)
 {
     public Task<List<PermissionResponse>> ListPermissionsAsync(CancellationToken cancellationToken = default) =>
@@ -33,24 +35,24 @@ public sealed class IamAdminService(
         var name = request.Name?.Trim();
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw Validation("Role name is required.");
+            throw AppException.Validation("Role name is required.");
         }
 
         if (name.Length > 100)
         {
-            throw Validation("Role name must be 100 characters or fewer.");
+            throw AppException.Validation("Role name must be 100 characters or fewer.");
         }
 
         var lower = name.ToLower();
         if (await db.Set<Role>().AnyAsync(r => r.Name.ToLower() == lower, cancellationToken))
         {
-            throw Validation($"A role named '{name}' already exists.");
+            throw AppException.Validation($"A role named '{name}' already exists.");
         }
 
         var permissions = await ResolvePermissionsAsync(request.Permissions, cancellationToken);
         await sod.EnsureNoConflictAsync(permissions.Select(p => p.Key), cancellationToken);
 
-        var role = new Role { Name = name, Description = Truncate(request.Description, 300) };
+        var role = new Role { Name = name, Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim().Truncate(300) };
         db.Set<Role>().Add(role);
         foreach (var permission in permissions)
         {
@@ -67,7 +69,7 @@ public sealed class IamAdminService(
         CancellationToken cancellationToken = default)
     {
         var role = await db.Set<Role>().SingleOrDefaultAsync(r => r.Id == roleId, cancellationToken)
-            ?? throw NotFound("Role");
+            ?? throw AppException.NotFound("Role not found.");
         var permissions = await ResolvePermissionsAsync(request.Permissions, cancellationToken);
         var keys = permissions.Select(p => p.Key).ToList();
         await sod.EnsureNoConflictAsync(keys, cancellationToken);
@@ -76,10 +78,20 @@ public sealed class IamAdminService(
             .Where(ur => ur.RoleId == roleId)
             .Select(ur => ur.UserId)
             .ToListAsync(cancellationToken);
-        foreach (var userId in assignedUserIds)
+        if (assignedUserIds.Count > 0)
         {
-            var otherKeys = await UserPermissionKeysExcludingRoleAsync(userId, roleId, cancellationToken);
-            await sod.EnsureNoConflictAsync(otherKeys.Concat(keys), cancellationToken);
+            var rules = await sod.LoadRulesAsync(cancellationToken);
+            var otherRoleKeys = await KeysByUserExcludingRoleAsync(assignedUserIds, roleId, cancellationToken);
+            var grantKeys = await ActiveGrantKeysByUserAsync(assignedUserIds, cancellationToken);
+            foreach (var userId in assignedUserIds)
+            {
+                var otherKeys = otherRoleKeys.GetValueOrDefault(userId, []).Concat(grantKeys.GetValueOrDefault(userId, []));
+                var conflict = SodService.FindConflict(rules, otherKeys.Concat(keys));
+                if (conflict is not null)
+                {
+                    throw SodService.Conflict(conflict);
+                }
+            }
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -115,31 +127,22 @@ public sealed class IamAdminService(
         var email = request.Email?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@') || email.Any(char.IsWhiteSpace) || email.Length > 320)
         {
-            throw Validation("A valid email address is required.");
+            throw AppException.Validation("A valid email address is required.");
         }
 
         var fullName = request.FullName?.Trim();
         if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 200)
         {
-            throw Validation("Full name is required and must be 200 characters or fewer.");
+            throw AppException.Validation("Full name is required and must be 200 characters or fewer.");
         }
 
         var password = request.Password ?? string.Empty;
-        var violations = passwordPolicy.Validate(password);
-        if (violations.Count > 0)
-        {
-            throw new AppException(
-                ErrorCodes.ValidationFailed,
-                400,
-                "Validation failed",
-                $"Password does not meet policy: {string.Join(", ", violations)}.",
-                extensions: new Dictionary<string, object?> { ["violations"] = violations });
-        }
+        passwordPolicy.EnsureValid(password);
 
         var normalized = User.NormalizeEmail(email);
         if (await db.Set<User>().AnyAsync(u => u.Email == normalized, cancellationToken))
         {
-            throw Validation("A user with this email already exists.");
+            throw AppException.Validation("A user with this email already exists.");
         }
 
         var roles = await ResolveRolesAsync(request.Roles, cancellationToken);
@@ -168,13 +171,13 @@ public sealed class IamAdminService(
     public async Task<UserResponse> UpdateUserAsync(Guid userId, UpdateUserRequest request, CancellationToken cancellationToken = default)
     {
         var user = await db.Set<User>().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken)
-            ?? throw NotFound("User");
+            ?? throw AppException.NotFound("User not found.");
         if (request.FullName is not null)
         {
             var fullName = request.FullName.Trim();
             if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 200)
             {
-                throw Validation("Full name is required and must be 200 characters or fewer.");
+                throw AppException.Validation("Full name is required and must be 200 characters or fewer.");
             }
 
             user.FullName = fullName;
@@ -201,14 +204,13 @@ public sealed class IamAdminService(
 
         await transaction.CommitAsync(cancellationToken);
         var roles = await RoleNamesByUserAsync(cancellationToken);
-        var mfaEnabled = await db.Set<MfaSecret>().AnyAsync(m => m.UserId == userId && m.ConfirmedAt != null, cancellationToken);
-        return ToUserResponse(user, roles.GetValueOrDefault(userId, []), mfaEnabled);
+        return ToUserResponse(user, roles.GetValueOrDefault(userId, []), await mfa.IsEnabledAsync(userId, cancellationToken));
     }
 
     public async Task<UserResponse> AssignRolesAsync(Guid userId, AssignRolesRequest request, CancellationToken cancellationToken = default)
     {
         var user = await db.Set<User>().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken)
-            ?? throw NotFound("User");
+            ?? throw AppException.NotFound("User not found.");
         var roles = await ResolveRolesAsync(request.Roles, cancellationToken);
         var roleKeys = await PermissionKeysForRolesAsync(roles.Select(r => r.Id), cancellationToken);
         var grantKeys = await ActiveGrantKeysAsync(userId, cancellationToken);
@@ -224,8 +226,7 @@ public sealed class IamAdminService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        var mfaEnabled = await db.Set<MfaSecret>().AnyAsync(m => m.UserId == userId && m.ConfirmedAt != null, cancellationToken);
-        return ToUserResponse(user, roles.Select(r => r.Name).Order(StringComparer.Ordinal).ToList(), mfaEnabled);
+        return ToUserResponse(user, roles.Select(r => r.Name).Order(StringComparer.Ordinal).ToList(), await mfa.IsEnabledAsync(userId, cancellationToken));
     }
 
     private async Task<List<Permission>> ResolvePermissionsAsync(IReadOnlyList<string>? keys, CancellationToken cancellationToken)
@@ -244,7 +245,7 @@ public sealed class IamAdminService(
         var missing = wanted.Except(found.Select(p => p.Key), StringComparer.Ordinal).ToList();
         if (missing.Count > 0)
         {
-            throw Validation($"Unknown permission(s): {string.Join(", ", missing)}.");
+            throw AppException.Validation($"Unknown permission(s): {string.Join(", ", missing)}.");
         }
 
         return found;
@@ -269,7 +270,7 @@ public sealed class IamAdminService(
             .ToList();
         if (missing.Count > 0)
         {
-            throw Validation($"Unknown role(s): {string.Join(", ", missing)}.");
+            throw AppException.Validation($"Unknown role(s): {string.Join(", ", missing)}.");
         }
 
         return found;
@@ -297,18 +298,37 @@ public sealed class IamAdminService(
         ).Distinct().ToListAsync(cancellationToken);
     }
 
-    private async Task<List<string>> UserPermissionKeysExcludingRoleAsync(Guid userId, Guid excludedRoleId, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, List<string>>> KeysByUserExcludingRoleAsync(
+        IReadOnlyCollection<Guid> userIds,
+        Guid excludedRoleId,
+        CancellationToken cancellationToken)
     {
-        var otherRoleKeys = await (
+        var pairs = await (
             from userRole in db.Set<UserRole>()
             join rolePermission in db.Set<RolePermission>() on userRole.RoleId equals rolePermission.RoleId
             join permission in db.Set<Permission>() on rolePermission.PermissionId equals permission.Id
-            where userRole.UserId == userId && userRole.RoleId != excludedRoleId
-            select permission.Key
+            where userIds.Contains(userRole.UserId) && userRole.RoleId != excludedRoleId
+            select new { userRole.UserId, permission.Key }
         ).Distinct().ToListAsync(cancellationToken);
-        var grantKeys = await ActiveGrantKeysAsync(userId, cancellationToken);
-        return otherRoleKeys.Concat(grantKeys).ToList();
+        return GroupByUser(pairs, pair => pair.UserId, pair => pair.Key);
     }
+
+    private async Task<Dictionary<Guid, List<string>>> ActiveGrantKeysByUserAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var pairs = await (
+            from grant in db.Set<AccessGrant>()
+            join permission in db.Set<Permission>() on grant.PermissionId equals permission.Id
+            where userIds.Contains(grant.UserId) && grant.ValidFrom <= now && grant.ValidTo > now
+            select new { grant.UserId, permission.Key }
+        ).Distinct().ToListAsync(cancellationToken);
+        return GroupByUser(pairs, pair => pair.UserId, pair => pair.Key);
+    }
+
+    private static Dictionary<Guid, List<string>> GroupByUser<T>(IEnumerable<T> items, Func<T, Guid> keySelector, Func<T, string> valueSelector) =>
+        items.GroupBy(keySelector).ToDictionary(group => group.Key, group => group.Select(valueSelector).ToList());
 
     private async Task<Dictionary<Guid, List<string>>> RoleNamesByUserAsync(CancellationToken cancellationToken)
     {
@@ -339,21 +359,4 @@ public sealed class IamAdminService(
 
     private static UserResponse ToUserResponse(User user, IReadOnlyList<string> roles, bool mfaEnabled) =>
         new(user.Id, user.Email, user.FullName, user.IsActive, user.MustChangePassword, mfaEnabled, roles, user.CreatedAt);
-
-    private static string? Truncate(string? value, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        var trimmed = value.Trim();
-        return trimmed[..Math.Min(trimmed.Length, maxLength)];
-    }
-
-    private static AppException Validation(string detail) =>
-        new(ErrorCodes.ValidationFailed, 400, "Validation failed", detail);
-
-    private static AppException NotFound(string resource) =>
-        new(ErrorCodes.NotFound, 404, "Not Found", $"{resource} not found.");
 }

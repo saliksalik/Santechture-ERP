@@ -1,10 +1,22 @@
 using Microsoft.Extensions.Options;
+using Santechture.Shared.Errors;
 
 namespace Santechture.Modules.Iam.Security;
 
 public sealed class PasswordPolicy(IOptions<PasswordPolicyOptions> options)
 {
     private readonly PasswordPolicyOptions _options = options.Value;
+
+    public void EnsureValid(string password)
+    {
+        var violations = Validate(password);
+        if (violations.Count > 0)
+        {
+            throw AppException.Validation(
+                $"Password does not meet policy: {string.Join(", ", violations)}.",
+                new Dictionary<string, object?> { ["violations"] = violations });
+        }
+    }
 
     public IReadOnlyList<string> Validate(string password)
     {

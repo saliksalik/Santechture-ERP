@@ -8,19 +8,11 @@ namespace Santechture.Modules.Iam.Services;
 
 public sealed class SodService(SantechtureDbContext db)
 {
-    public async Task<SodRule?> FindConflictAsync(IEnumerable<string> permissionKeys, CancellationToken cancellationToken = default)
-    {
-        var keys = permissionKeys.ToHashSet(StringComparer.Ordinal);
-        if (keys.Count < 2)
-        {
-            return null;
-        }
+    public Task<List<SodRule>> LoadRulesAsync(CancellationToken cancellationToken = default) =>
+        db.Set<SodRule>().AsNoTracking().ToListAsync(cancellationToken);
 
-        var rules = await db.Set<SodRule>().AsNoTracking().ToListAsync(cancellationToken);
-        return rules.FirstOrDefault(rule =>
-            (keys.Contains(rule.PermissionA) && keys.Contains(rule.PermissionB))
-            || (keys.Contains(rule.PermissionB) && keys.Contains(rule.PermissionA)));
-    }
+    public async Task<SodRule?> FindConflictAsync(IEnumerable<string> permissionKeys, CancellationToken cancellationToken = default) =>
+        FindConflict(await LoadRulesAsync(cancellationToken), permissionKeys);
 
     public async Task EnsureNoConflictAsync(IEnumerable<string> permissionKeys, CancellationToken cancellationToken = default)
     {
@@ -29,6 +21,17 @@ public sealed class SodService(SantechtureDbContext db)
         {
             throw Conflict(conflict);
         }
+    }
+
+    public static SodRule? FindConflict(IEnumerable<SodRule> rules, IEnumerable<string> permissionKeys)
+    {
+        var keys = permissionKeys.ToHashSet(StringComparer.Ordinal);
+        if (keys.Count < 2)
+        {
+            return null;
+        }
+
+        return rules.FirstOrDefault(rule => keys.Contains(rule.PermissionA) && keys.Contains(rule.PermissionB));
     }
 
     public static AppException Conflict(SodRule rule) =>

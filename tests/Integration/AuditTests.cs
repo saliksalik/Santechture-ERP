@@ -255,6 +255,51 @@ public sealed class AuditTests(ApiFixture fixture)
         }
     }
 
+    [Fact]
+    public async Task Audit_stats_summarise_total_window_and_modules_and_require_read_permission()
+    {
+        await fixture.EnsureSeededAsync();
+        var admin = await TestApi.CreateElevatedAdminAsync(fixture);
+        TestUser? plainReader = null;
+        try
+        {
+            var response = await TestApi.SendAsync(fixture, HttpMethod.Get, "/api/v1/audit/stats", admin.AccessToken);
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var stats = (await response.Content.ReadFromJsonAsync<AuditStatsResponse>())!;
+            stats.WindowDays.Should().Be(14);
+            stats.TotalEvents.Should().BeGreaterThanOrEqualTo(stats.WindowTotal);
+            stats.WindowTotal.Should().BeGreaterThanOrEqualTo(1);
+            stats.Daily.Should().HaveCount(14);
+            stats.Daily.Select(day => day.Date).Should().Equal(stats.Daily.Select(day => day.Date).OrderBy(date => date));
+            stats.Daily[^1].Date.Should().Be(DateOnly.FromDateTime(DateTime.UtcNow));
+            stats.Daily.Sum(day => day.Count).Should().Be(stats.WindowTotal);
+            stats.ByModule.Sum(item => item.Count).Should().Be(stats.WindowTotal);
+            stats.ByModule.Should().Contain(item => item.Module == "auth" && item.Count >= 1);
+            stats.GeneratedAt.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
+
+            var sevenDaysResponse = await TestApi.SendAsync(fixture, HttpMethod.Get, "/api/v1/audit/stats?days=7", admin.AccessToken);
+            sevenDaysResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var sevenDays = (await sevenDaysResponse.Content.ReadFromJsonAsync<AuditStatsResponse>())!;
+            sevenDays.WindowDays.Should().Be(7);
+            sevenDays.Daily.Should().HaveCount(7);
+            sevenDays.Daily.Sum(day => day.Count).Should().Be(sevenDays.WindowTotal);
+
+            (await fixture.Client.GetAsync("/api/v1/audit/stats")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            plainReader = await TestApi.CreateUserAsync(fixture, ["workflow.task.read"]);
+            var plainToken = (await TestApi.LoginAsync(fixture, plainReader.Email)).AccessToken;
+            (await TestApi.SendAsync(fixture, HttpMethod.Get, "/api/v1/audit/stats", plainToken)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        }
+        finally
+        {
+            if (plainReader is not null)
+            {
+                await TestApi.CleanupUserAsync(fixture, plainReader);
+            }
+
+            await TestApi.CleanupUserAsync(fixture, admin.User);
+        }
+    }
+
     private async Task<RoleResponse> CreateRoleAsync(ElevatedSession admin)
     {
         var name = $"Audit Role {Guid.NewGuid():N}";

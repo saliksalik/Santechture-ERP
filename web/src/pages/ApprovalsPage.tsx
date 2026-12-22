@@ -1,7 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, MoveLeft, X } from "lucide-react";
 import { useState } from "react";
 
 import { NoAccess, PermissionGate } from "../components/PermissionGate";
+import { SwipeActions } from "../components/SwipeActions";
 import { Badge, Button, Card, ErrorText, LoadingText, Modal, PageHeader, SuccessText, TextArea, TextInput } from "../components/ui";
 import {
   api,
@@ -28,6 +30,8 @@ export function ApprovalsPage() {
 }
 
 function ApprovalsContent() {
+  const { hasPermission } = useAuth();
+  const canAct = hasPermission("workflow.task.act");
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("500");
@@ -35,6 +39,7 @@ function ApprovalsContent() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<TaskDialog | null>(null);
   const [dialogBusy, setDialogBusy] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -91,14 +96,26 @@ function ApprovalsContent() {
   }
 
   async function approve(task: WorkflowTaskResponse) {
+    if (pendingId) {
+      return;
+    }
     setActionError(null);
+    setPendingId(task.id);
+    const queryKey = ["approvals", "me"] as const;
+    const previous = queryClient.getQueryData<WorkflowTaskResponse[]>(queryKey);
+    queryClient.setQueryData<WorkflowTaskResponse[]>(queryKey, (current) => (current ?? []).filter((item) => item.id !== task.id));
     try {
       await unwrap(
         api.POST("/api/v1/approvals/{id}/approve", { params: { path: { id: task.id } }, body: { reason: null } }),
       );
-      refresh();
     } catch (caught) {
+      if (previous) {
+        queryClient.setQueryData(queryKey, previous);
+      }
       setActionError(errorMessage(caught));
+    } finally {
+      setPendingId(null);
+      refresh();
     }
   }
 
@@ -225,47 +242,87 @@ function ApprovalsContent() {
         <Card title={`Open tasks (${approvals.data?.length ?? 0})`}>
           <div className="space-y-3">
             <ErrorText message={actionError} />
+            {canAct && (approvals.data?.length ?? 0) > 0 && (
+              <p className="flex items-center gap-1.5 text-[11px] text-muted">
+                <MoveLeft size={13} aria-hidden="true" />
+                Swipe left on a task to approve or reject it quickly.
+              </p>
+            )}
             {approvals.isLoading && <LoadingText />}
             {approvals.isError && <ErrorText message={errorMessage(approvals.error)} />}
             {approvals.data?.length === 0 && (
               <p className="text-sm text-muted">No open tasks assigned to you or matching your permissions.</p>
             )}
-            {approvals.data?.map((task) => (
-              <div key={task.id} className="rounded-lg border border-line bg-paper p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-xs text-teal">{task.documentNo}</div>
-                    <div className="text-sm font-semibold">{task.title}</div>
-                    <div className="text-xs text-muted">
-                      Step: {task.stepName} · Requested by {task.requestedByEmail}
+            {approvals.data?.map((task) => {
+              const isPending = pendingId === task.id;
+              return (
+                <SwipeActions
+                  key={task.id}
+                  disabled={isPending}
+                  className="border border-line bg-card"
+                  contentClassName="bg-paper p-4"
+                  actions={
+                    canAct
+                      ? [
+                          {
+                            key: "approve",
+                            label: "Approve",
+                            ariaLabel: `Quick approve ${task.documentNo}`,
+                            icon: <Check size={18} aria-hidden="true" />,
+                            tone: "approve" as const,
+                            onAction: () => void approve(task),
+                            disabled: isPending,
+                          },
+                          {
+                            key: "reject",
+                            label: "Reject",
+                            ariaLabel: `Quick reject ${task.documentNo}`,
+                            icon: <X size={18} aria-hidden="true" />,
+                            tone: "reject" as const,
+                            onAction: () => openDialog({ kind: "reject", task }),
+                            disabled: isPending,
+                          },
+                        ]
+                      : []
+                  }
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono text-xs text-teal">{task.documentNo}</div>
+                      <div className="text-sm font-semibold">{task.title}</div>
+                      <div className="text-xs text-muted">
+                        Step: {task.stepName} · Requested by {task.requestedByEmail}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge>{task.status}</Badge>
+                      {task.isOverdue && <Badge tone="bad">Overdue</Badge>}
+                      {task.escalatedAt && <Badge tone="warn">Escalated</Badge>}
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge>{task.status}</Badge>
-                    {task.isOverdue && <Badge tone="bad">Overdue</Badge>}
-                    {task.escalatedAt && <Badge tone="warn">Escalated</Badge>}
+                  <div className="mt-2 text-xs text-muted">Due {formatDateTime(task.dueAt)}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <PermissionGate permission="workflow.task.act">
+                      <Button onClick={() => void approve(task)} disabled={isPending}>
+                        Approve
+                      </Button>
+                      <Button variant="danger" onClick={() => openDialog({ kind: "reject", task })} disabled={isPending}>
+                        Reject
+                      </Button>
+                      <Button variant="secondary" onClick={() => openDialog({ kind: "return", task })} disabled={isPending}>
+                        Return
+                      </Button>
+                      <Button variant="secondary" onClick={() => openDialog({ kind: "delegate", task })} disabled={isPending}>
+                        Delegate
+                      </Button>
+                    </PermissionGate>
+                    <Button variant="ghost" onClick={() => openDialog({ kind: "history", task })}>
+                      History
+                    </Button>
                   </div>
-                </div>
-                <div className="mt-2 text-xs text-muted">Due {formatDateTime(task.dueAt)}</div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <PermissionGate permission="workflow.task.act">
-                    <Button onClick={() => void approve(task)}>Approve</Button>
-                    <Button variant="danger" onClick={() => openDialog({ kind: "reject", task })}>
-                      Reject
-                    </Button>
-                    <Button variant="secondary" onClick={() => openDialog({ kind: "return", task })}>
-                      Return
-                    </Button>
-                    <Button variant="secondary" onClick={() => openDialog({ kind: "delegate", task })}>
-                      Delegate
-                    </Button>
-                  </PermissionGate>
-                  <Button variant="ghost" onClick={() => openDialog({ kind: "history", task })}>
-                    History
-                  </Button>
-                </div>
-              </div>
-            ))}
+                </SwipeActions>
+              );
+            })}
           </div>
         </Card>
       </div>

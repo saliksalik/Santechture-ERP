@@ -2,6 +2,7 @@ import { Boxes, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router";
 
+import { LoginVisual } from "../components/LoginVisual";
 import { MfaDialog } from "../components/MfaDialog";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { Button, ErrorText } from "../components/ui";
@@ -77,123 +78,20 @@ export function LoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="login-fade-up relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-card shadow-[0_24px_70px_-32px_rgba(15,23,42,0.4)] lg:grid-cols-[1.05fr_1fr]">
-        <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-[linear-gradient(140deg,#061737_0%,#0b2a70_35%,#1043ad_70%,#195be0_100%)] p-9 text-white lg:flex">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(96,165,250,0.28)_0%,transparent_65%)]"
-          />
-          <div aria-hidden="true" className="login-grid pointer-events-none absolute inset-0" />
-
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 400 400"
-            preserveAspectRatio="xMidYMid slice"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <defs>
-              <linearGradient id="loginOrbitA" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="rgba(147,197,253,0.55)" />
-                <stop offset="50%" stopColor="rgba(255,255,255,0.12)" />
-                <stop offset="100%" stopColor="rgba(56,189,248,0.5)" />
-              </linearGradient>
-              <linearGradient id="loginOrbitB" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.32)" />
-                <stop offset="100%" stopColor="rgba(147,197,253,0.04)" />
-              </linearGradient>
-            </defs>
-
-            <circle
-              className="login-radar"
-              cx="200"
-              cy="200"
-              r="84"
-              fill="none"
-              stroke="rgba(191,219,254,0.4)"
-              strokeWidth="1"
-              style={{ transformOrigin: "200px 200px" }}
-            />
-            <circle
-              className="login-radar login-radar-delayed"
-              cx="200"
-              cy="200"
-              r="84"
-              fill="none"
-              stroke="rgba(125,211,252,0.35)"
-              strokeWidth="1"
-              style={{ transformOrigin: "200px 200px" }}
-            />
-
-            <g className="login-spin-reverse" style={{ transformOrigin: "200px 200px" }}>
-              <circle
-                cx="200"
-                cy="200"
-                r="164"
-                fill="none"
-                stroke="rgba(255,255,255,0.16)"
-                strokeWidth="1"
-                strokeDasharray="4 8"
-              />
-            </g>
-
-            <circle cx="200" cy="200" r="126" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-
-            <ellipse
-              cx="200"
-              cy="200"
-              rx="146"
-              ry="64"
-              fill="none"
-              stroke="url(#loginOrbitA)"
-              strokeWidth="1.25"
-              transform="rotate(-24 200 200)"
-            />
-            <ellipse
-              className="login-dash"
-              cx="200"
-              cy="200"
-              rx="128"
-              ry="50"
-              fill="none"
-              stroke="url(#loginOrbitB)"
-              strokeWidth="1"
-              strokeDasharray="6 5"
-              transform="rotate(28 200 200)"
-            />
-
-            <g className="login-orbit" style={{ transformOrigin: "200px 200px" }}>
-              <circle cx="200" cy="36" r="3" fill="#e0f2fe" />
-              <circle cx="200" cy="36" r="6" fill="none" stroke="rgba(186,230,253,0.5)" strokeWidth="1" />
-            </g>
-            <g className="login-orbit-fast" style={{ transformOrigin: "200px 200px" }}>
-              <circle cx="200" cy="364" r="2.4" fill="#7dd3fc" />
-            </g>
-
-            <g fill="#e0f2fe">
-              <circle className="login-twinkle" cx="62" cy="112" r="2" />
-              <circle className="login-twinkle-delay" cx="336" cy="102" r="2.2" />
-              <circle className="login-twinkle" cx="58" cy="292" r="1.8" />
-              <circle className="login-twinkle-delay" cx="338" cy="268" r="2.1" />
-              <circle className="login-twinkle" cx="110" cy="330" r="1.6" />
-              <circle className="login-twinkle-delay" cx="296" cy="72" r="1.7" />
-            </g>
-          </svg>
-
-          <div className="relative z-10 flex flex-col items-center gap-6 text-center">
-            <div className="grid h-28 w-28 place-items-center rounded-full border border-white/25 bg-white/10 shadow-[0_8px_32px_rgba(2,12,40,0.35),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-transform duration-500 hover:scale-105">
-              <Boxes size={50} aria-hidden="true" className="login-spin text-white drop-shadow" />
-            </div>
-            <div className="text-3xl font-bold tracking-tight text-white drop-shadow-sm">Santechture</div>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-center p-8 sm:p-10">
+      <div className="login-fade-up relative grid w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-card shadow-[0_24px_70px_-32px_rgba(15,23,42,0.4)] lg:grid-cols-[1fr_1.08fr]">
+        <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-12">
           <div className="mx-auto w-full max-w-sm">
-            <div className="mb-1 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-teal lg:hidden">
-              Santechture ERP
+            <div className="mb-8 flex flex-col items-center text-center">
+              <span className="grid h-16 w-16 place-items-center rounded-full border border-teal/15 bg-teal-soft text-teal shadow-[0_8px_24px_-12px_rgba(26,102,214,0.55)]">
+                <Boxes size={30} aria-hidden="true" className="login-spin" />
+              </span>
+              <div className="mt-3 text-xl font-bold tracking-tight text-ink">Santechture</div>
+              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">ERP Suite</div>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink">Sign in</h1>
-            <p className="mt-1.5 mb-7 text-sm text-ink-2">Welcome back. Enter your credentials to continue.</p>
+
+            <h1 className="text-center text-2xl font-bold tracking-tight text-ink">Sign in</h1>
+            <p className="mt-1.5 mb-7 text-center text-sm text-ink-2">Welcome back. Enter your credentials to continue.</p>
+
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="text-sm">
                 <label htmlFor="login-email" className="mb-1.5 block font-medium text-ink-2">
@@ -255,12 +153,15 @@ export function LoginPage() {
                 {busy ? "Signing in…" : "Sign in"}
               </Button>
             </form>
+
             <div className="mt-7 flex items-start gap-2.5 border-t border-line pt-5 text-xs leading-relaxed text-muted">
               <ShieldCheck size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-teal" />
               <p>Protected by MFA and step-up verification. Contact an administrator if you need access.</p>
             </div>
           </div>
         </div>
+
+        <LoginVisual />
       </div>
 
       <MfaDialog

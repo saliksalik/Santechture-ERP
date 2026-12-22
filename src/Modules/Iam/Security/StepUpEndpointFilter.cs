@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Santechture.Shared.Errors;
+using Santechture.Shared.Security;
 
 namespace Santechture.Modules.Iam.Security;
 
@@ -10,10 +11,10 @@ internal sealed class StepUpEndpointFilter : IEndpointFilter
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var httpContext = context.HttpContext;
-        var userId = Guid.TryParse(httpContext.User.FindFirst("sub")?.Value, out var parsed) ? parsed : Guid.Empty;
+        var hasUser = httpContext.User.TryGetUserId(out var userId);
         var token = httpContext.Request.Headers["X-MFA-Token"].ToString();
         var store = httpContext.RequestServices.GetRequiredService<MfaChallengeStore>();
-        if (userId == Guid.Empty || !await store.ValidateStepUpAsync(token, userId))
+        if (!hasUser || !await store.ValidateStepUpAsync(token, userId))
         {
             throw new AppException(
                 ErrorCodes.MfaRequired,

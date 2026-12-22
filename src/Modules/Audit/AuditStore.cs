@@ -1,8 +1,5 @@
-using System.Data;
 using System.Data.Common;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Santechture.Modules.Audit.Contracts;
 using Santechture.Shared.Persistence;
 
@@ -56,10 +53,20 @@ public sealed class AuditStore(SantechtureDbContext db)
         }
 
         var where = filters.Count == 0 ? string.Empty : " WHERE " + string.Join(" AND ", filters);
-        DbConnection connection = await OpenAsync(cancellationToken);
-        var total = await ScalarCountAsync(connection, $"SELECT count(*)::int FROM audit.audit_events{where}", parameters, cancellationToken);
+        var total = await RawSql.ScalarAsync<int>(
+            db,
+            $"SELECT count(*)::int FROM audit.audit_events{where}",
+            parameters,
+            cancellationToken);
 
-        await using DbCommand command = CreateCommand(
+        var pageParameters = new List<(string Name, object Value)>(parameters)
+        {
+            ("limit", pageSize),
+            ("offset", (page - 1) * pageSize)
+        };
+        DbConnection connection = await RawSql.OpenAsync(db, cancellationToken);
+        await using DbCommand command = RawSql.CreateCommand(
+            db,
             connection,
             $"""
             SELECT id, occurred_at, actor_user_id, actor_role, action, entity_type, entity_id, correlation_id, ip::text, user_agent,
@@ -68,10 +75,7 @@ public sealed class AuditStore(SantechtureDbContext db)
             ORDER BY id DESC
             LIMIT @limit OFFSET @offset
             """,
-            parameters);
-        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-        AddParameter(command, "limit", pageSize);
-        AddParameter(command, "offset", (page - 1) * pageSize);
+            pageParameters);
 
         var items = new List<AuditEventResponse>();
         await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -90,19 +94,76 @@ public sealed class AuditStore(SantechtureDbContext db)
                 reader.IsDBNull(9) ? null : reader.GetString(9),
                 ParseJson(reader.IsDBNull(10) ? null : reader.GetString(10)),
                 ParseJson(reader.IsDBNull(11) ? null : reader.GetString(11)),
-                Convert.ToHexString(reader.GetFieldValue<byte[]>(12)).ToLowerInvariant(),
-                Convert.ToHexString(reader.GetFieldValue<byte[]>(13)).ToLowerInvariant()));
+                Convert.ToHexStringLower(reader.GetFieldValue<byte[]>(12)),
+                Convert.ToHexStringLower(reader.GetFieldValue<byte[]>(13))));
         }
 
         return new AuditEventPage(items, total, page, pageSize);
     }
 
+    public async Task<AuditStatsResponse> StatsAsync(int days, CancellationToken cancellationToken)
+    {
+        days = Math.Clamp(days, 1, 90);
+        DateTime todayUtc = DateTime.UtcNow.Date;
+        DateTime fromUtc = todayUtc.AddDays(-(days - 1));
+        var from = new DateTimeOffset(fromUtc, TimeSpan.Zero);
+        DbConnection connection = await RawSql.OpenAsync(db, cancellationToken);
+        await using DbCommand command = RawSql.CreateCommand(
+            db,
+            connection,
+            """
+            SELECT count(*)::int FROM audit.audit_events;
+            SELECT (occurred_at AT TIME ZONE 'UTC')::date AS day, count(*)::int
+            FROM audit.audit_events
+            WHERE occurred_at >= @from
+            GROUP BY 1
+            ORDER BY 1;
+            SELECT COALESCE(NULLIF(split_part(action, '.', 1), ''), 'other') AS module, count(*)::int
+            FROM audit.audit_events
+            WHERE occurred_at >= @from
+            GROUP BY 1
+            ORDER BY 2 DESC, 1;
+            """,
+            [("from", from)]);
+
+        await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+        await reader.ReadAsync(cancellationToken);
+        var total = reader.GetInt32(0);
+
+        await reader.NextResultAsync(cancellationToken);
+        var dailyCounts = new Dictionary<DateOnly, int>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            dailyCounts[DateOnly.FromDateTime(reader.GetDateTime(0))] = reader.GetInt32(1);
+        }
+
+        var daily = new List<AuditDailyCount>(days);
+        var windowTotal = 0;
+        for (var offset = 0; offset < days; offset++)
+        {
+            var day = DateOnly.FromDateTime(fromUtc.AddDays(offset));
+            var count = dailyCounts.GetValueOrDefault(day);
+            windowTotal += count;
+            daily.Add(new AuditDailyCount(day, count));
+        }
+
+        await reader.NextResultAsync(cancellationToken);
+        var byModule = new List<AuditModuleCount>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            byModule.Add(new AuditModuleCount(reader.GetString(0), reader.GetInt32(1)));
+        }
+
+        return new AuditStatsResponse(total, days, windowTotal, daily, byModule, DateTimeOffset.UtcNow);
+    }
+
     public async Task<AuditVerifyResponse> VerifyAsync(CancellationToken cancellationToken)
     {
-        DbConnection connection = await OpenAsync(cancellationToken);
-        await using DbCommand command = connection.CreateCommand();
-        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-        command.CommandText = """
+        DbConnection connection = await RawSql.OpenAsync(db, cancellationToken);
+        await using DbCommand command = RawSql.CreateCommand(
+            db,
+            connection,
+            """
             SELECT e.id, e.prev_hash, e.event_hash,
                    sha256(e.prev_hash || convert_to(jsonb_build_object(
                        'prev', encode(e.prev_hash, 'hex'),
@@ -119,14 +180,15 @@ public sealed class AuditStore(SantechtureDbContext db)
                            'after', e.after_state))::text, 'UTF8')) AS computed_hash
             FROM audit.audit_events e
             ORDER BY e.id;
-            """;
+            """,
+            []);
 
         var zeroHash = new byte[32];
         var previousHash = zeroHash;
         var checkedAt = DateTimeOffset.UtcNow;
         var count = 0;
         long lastEventId = 0;
-        string headHash = Convert.ToHexString(zeroHash).ToLowerInvariant();
+        string headHash = Convert.ToHexStringLower(zeroHash);
 
         await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
@@ -149,7 +211,7 @@ public sealed class AuditStore(SantechtureDbContext db)
 
             previousHash = storedEventHash;
             lastEventId = id;
-            headHash = Convert.ToHexString(storedEventHash).ToLowerInvariant();
+            headHash = Convert.ToHexStringLower(storedEventHash);
         }
 
         return new AuditVerifyResponse(true, count, lastEventId, headHash, null, null, checkedAt);
@@ -157,56 +219,13 @@ public sealed class AuditStore(SantechtureDbContext db)
 
     public async Task WriteCheckpointAsync(long uptoEventId, string headHash, CancellationToken cancellationToken)
     {
-        DbConnection connection = await OpenAsync(cancellationToken);
-        await using DbCommand command = CreateCommand(
+        DbConnection connection = await RawSql.OpenAsync(db, cancellationToken);
+        await using DbCommand command = RawSql.CreateCommand(
+            db,
             connection,
             "INSERT INTO audit.audit_checkpoints (upto_event_id, chain_hash, created_at) VALUES (@upto, decode(@hash, 'hex'), now());",
-            []);
-        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-        AddParameter(command, "upto", uptoEventId);
-        AddParameter(command, "hash", headHash);
+            [("upto", uptoEventId), ("hash", headHash)]);
         await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    private async Task<DbConnection> OpenAsync(CancellationToken cancellationToken)
-    {
-        DbConnection connection = db.Database.GetDbConnection();
-        if (connection.State != ConnectionState.Open)
-        {
-            await connection.OpenAsync(cancellationToken);
-        }
-
-        return connection;
-    }
-
-    private static DbCommand CreateCommand(DbConnection connection, string sql, IEnumerable<(string Name, object Value)> parameters)
-    {
-        var command = connection.CreateCommand();
-        command.CommandText = sql;
-        foreach (var (name, value) in parameters)
-        {
-            AddParameter(command, name, value);
-        }
-
-        return command;
-    }
-
-    private static void AddParameter(DbCommand command, string name, object value)
-    {
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
-    }
-
-    private static async Task<int> ScalarCountAsync(
-        DbConnection connection,
-        string sql,
-        IEnumerable<(string Name, object Value)> parameters,
-        CancellationToken cancellationToken)
-    {
-        await using DbCommand command = CreateCommand(connection, sql, parameters);
-        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
     }
 
     private static JsonElement? ParseJson(string? json)

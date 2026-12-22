@@ -1,11 +1,10 @@
-using System.Data;
-using System.Data.Common;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
+using Santechture.Shared.Diagnostics;
+using Santechture.Shared.Persistence;
 using Santechture.Shared.Security;
+using Santechture.Shared.Text;
 
 namespace Santechture.Modules.Audit;
 
@@ -22,12 +21,12 @@ internal static class AuditEventWriter
         string? actorRoleOverride = null)
     {
         Guid? actorUserId = actorUserIdOverride;
-        if (actorUserId is null && Guid.TryParse(httpContext?.User.FindFirst("sub")?.Value, out var parsedUserId))
+        if (actorUserId is null && httpContext?.User.TryGetUserId(out var parsedUserId) == true)
         {
             actorUserId = parsedUserId;
         }
 
-        var correlationId = Guid.TryParse(httpContext?.Items["CorrelationId"]?.ToString(), out var parsedCorrelation)
+        var correlationId = Guid.TryParse(httpContext?.Items[RequestCorrelation.ItemKey]?.ToString(), out var parsedCorrelation)
             ? parsedCorrelation
             : Guid.CreateVersion7();
 
@@ -40,41 +39,20 @@ internal static class AuditEventWriter
             entityId,
             correlationId,
             ip = NormalizeIp(httpContext?.Connection.RemoteIpAddress),
-            userAgent = Truncate(httpContext?.Request.Headers.UserAgent.ToString(), 512),
+            userAgent = httpContext?.Request.Headers.UserAgent.ToString().Truncate(512),
             before,
             after
         };
         return JsonSerializer.Serialize(payload);
     }
 
-    public static async Task<long> AppendJsonAsync(DbContext context, string payloadJson, CancellationToken cancellationToken)
-    {
-        DbConnection connection = context.Database.GetDbConnection();
-        if (connection.State != ConnectionState.Open)
-        {
-            await connection.OpenAsync(cancellationToken);
-        }
+    public static Task<long> AppendJsonAsync(SantechtureDbContext context, string payloadJson, CancellationToken cancellationToken) =>
+        RawSql.ScalarAsync<long>(
+            context,
+            "SELECT audit.append_event(@payload::jsonb);",
+            [("payload", payloadJson)],
+            cancellationToken);
 
-        await using DbCommand command = connection.CreateCommand();
-        command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
-        command.CommandText = "SELECT audit.append_event(@payload::jsonb);";
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = "payload";
-        parameter.Value = payloadJson;
-        command.Parameters.Add(parameter);
-        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
-    }
-
-    private static string? NormalizeIp(IPAddress? address)
-    {
-        if (address is null)
-        {
-            return null;
-        }
-
-        return address.IsIPv4MappedToIPv6 ? address.MapToIPv4().ToString() : address.ToString();
-    }
-
-    private static string? Truncate(string? value, int maxLength) =>
-        string.IsNullOrEmpty(value) ? null : value[..Math.Min(value.Length, maxLength)];
+    private static string? NormalizeIp(IPAddress? address) =>
+        address is null ? null : address.IsIPv4MappedToIPv6 ? address.MapToIPv4().ToString() : address.ToString();
 }

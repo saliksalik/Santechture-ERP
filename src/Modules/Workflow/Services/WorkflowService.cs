@@ -29,12 +29,12 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         var name = request.Name?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw Validation("Definition name is required.");
+            throw AppException.Validation("Definition name is required.");
         }
 
         if (request.Steps is null || request.Steps.Count == 0)
         {
-            throw Validation("At least one workflow step is required.");
+            throw AppException.Validation("At least one workflow step is required.");
         }
 
         ValidateSteps(request.Steps);
@@ -64,12 +64,12 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         var title = request.Title?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(title))
         {
-            throw Validation("Title is required.");
+            throw AppException.Validation("Title is required.");
         }
 
         if (title.Length > 200)
         {
-            throw Validation("Title must be 200 characters or fewer.");
+            throw AppException.Validation("Title must be 200 characters or fewer.");
         }
 
         var definitionName = string.IsNullOrWhiteSpace(request.DefinitionName) ? "sample-document" : request.DefinitionName.Trim();
@@ -77,14 +77,14 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
             .Where(d => d.Name == definitionName && d.IsActive)
             .OrderByDescending(d => d.Version)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw NotFound($"Workflow definition '{definitionName}' was not found.");
+            ?? throw AppException.NotFound($"Workflow definition '{definitionName}' was not found.");
         var steps = ParseSteps(definition);
         var payloadJson = JsonSerializer.Serialize(request.Payload ?? []);
         using var payloadDocument = JsonDocument.Parse(payloadJson);
         var documentType = string.IsNullOrWhiteSpace(request.DocumentType) ? "WF" : request.DocumentType.Trim().ToUpperInvariant();
         if (documentType.Length > 20)
         {
-            throw Validation("Document type must be 20 characters or fewer.");
+            throw AppException.Validation("Document type must be 20 characters or fewer.");
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -131,12 +131,12 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         CancellationToken cancellationToken)
     {
         var task = await db.Set<WorkflowTask>().SingleOrDefaultAsync(t => t.Id == taskId, cancellationToken)
-            ?? throw NotFound("Task not found.");
+            ?? throw AppException.NotFound("Task not found.");
         var instance = await db.Set<WorkflowInstance>().SingleAsync(i => i.Id == task.InstanceId, cancellationToken);
         var definition = await db.Set<WorkflowDefinition>().SingleAsync(d => d.Id == instance.DefinitionId, cancellationToken);
         if (task.Status != "open" || instance.Status != "pending")
         {
-            throw Validation("Task is no longer open.");
+            throw AppException.Validation("Task is no longer open.");
         }
 
         if (actorUserId == instance.RequestedBy)
@@ -146,18 +146,18 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
 
         if (!await IsEligibleAsync(task, instance, actorUserId, actorPermissions, cancellationToken))
         {
-            throw new AppException(ErrorCodes.Forbidden, 403, "Forbidden", "You are not eligible to act on this task.");
+            throw AppException.Forbidden("Forbidden", "You are not eligible to act on this task.");
         }
 
         var trimmedReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
         if (trimmedReason is { Length: > 500 })
         {
-            throw Validation("Reason must be 500 characters or fewer.");
+            throw AppException.Validation("Reason must be 500 characters or fewer.");
         }
 
         if (action is "reject" or "return" && trimmedReason is null)
         {
-            throw Validation("A reason is required to reject or return a request.");
+            throw AppException.Validation("A reason is required to reject or return a request.");
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -212,7 +212,7 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         }
         else
         {
-            throw Validation("Unsupported workflow action.");
+            throw AppException.Validation("Unsupported workflow action.");
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -226,36 +226,36 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         CancellationToken cancellationToken)
     {
         var task = await db.Set<WorkflowTask>().SingleOrDefaultAsync(t => t.Id == taskId, cancellationToken)
-            ?? throw NotFound("Task not found.");
+            ?? throw AppException.NotFound("Task not found.");
         var instance = await db.Set<WorkflowInstance>().SingleAsync(i => i.Id == task.InstanceId, cancellationToken);
         if (task.Status != "open" || instance.Status != "pending")
         {
-            throw Validation("Task is no longer open.");
+            throw AppException.Validation("Task is no longer open.");
         }
 
         if (!await IsEligibleAsync(task, instance, actorUserId, actorPermissions, cancellationToken))
         {
-            throw new AppException(ErrorCodes.Forbidden, 403, "Forbidden", "You are not eligible to delegate this task.");
+            throw AppException.Forbidden("Forbidden", "You are not eligible to delegate this task.");
         }
 
         var email = User.NormalizeEmail(request.DelegateToEmail ?? string.Empty);
         if (string.IsNullOrWhiteSpace(email))
         {
-            throw Validation("Delegate email is required.");
+            throw AppException.Validation("Delegate email is required.");
         }
 
         var target = await db.Set<User>().SingleOrDefaultAsync(u => u.Email == email && u.IsActive, cancellationToken)
-            ?? throw Validation("Delegate user was not found.");
+            ?? throw AppException.Validation("Delegate user was not found.");
         if (target.Id == actorUserId)
         {
-            throw Validation("You cannot delegate a task to yourself.");
+            throw AppException.Validation("You cannot delegate a task to yourself.");
         }
 
         var now = DateTimeOffset.UtcNow;
         var validTo = request.ValidTo ?? now.AddHours(24);
         if (validTo <= now || validTo > now.AddDays(30))
         {
-            throw Validation("Delegation expiry must be between now and 30 days from now.");
+            throw AppException.Validation("Delegation expiry must be between now and 30 days from now.");
         }
 
         db.Set<WorkflowDelegation>().Add(new WorkflowDelegation
@@ -308,7 +308,7 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
     public async Task<WorkflowInstanceResponse> GetInstanceAsync(Guid instanceId, CancellationToken cancellationToken)
     {
         var instance = await db.Set<WorkflowInstance>().AsNoTracking().SingleOrDefaultAsync(i => i.Id == instanceId, cancellationToken)
-            ?? throw NotFound("Workflow instance not found.");
+            ?? throw AppException.NotFound("Workflow instance not found.");
         var requester = await db.Set<User>().AsNoTracking().SingleAsync(u => u.Id == instance.RequestedBy, cancellationToken);
         var tasks = await db.Set<WorkflowTask>().AsNoTracking()
             .Where(t => t.InstanceId == instanceId)
@@ -409,38 +409,38 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         {
             if (string.IsNullOrWhiteSpace(step.Id) || step.Id.Length > 64)
             {
-                throw Validation("Every step needs an id of 1-64 characters.");
+                throw AppException.Validation("Every step needs an id of 1-64 characters.");
             }
 
             if (!ids.Add(step.Id))
             {
-                throw Validation($"Duplicate step id '{step.Id}'.");
+                throw AppException.Validation($"Duplicate step id '{step.Id}'.");
             }
 
             if (string.IsNullOrWhiteSpace(step.Name) || step.Name.Length > 150)
             {
-                throw Validation("Every step needs a name of 1-150 characters.");
+                throw AppException.Validation("Every step needs a name of 1-150 characters.");
             }
 
             if (string.IsNullOrWhiteSpace(step.ApproverPermission) || step.ApproverPermission.Length > 100)
             {
-                throw Validation("Every step needs an approver permission.");
+                throw AppException.Validation("Every step needs an approver permission.");
             }
 
             if (step.Order < 1)
             {
-                throw Validation("Step order must be 1 or greater.");
+                throw AppException.Validation("Step order must be 1 or greater.");
             }
 
             if (step.SlaHours < 1 || step.SlaHours > 720)
             {
-                throw Validation("Step SLA hours must be between 1 and 720.");
+                throw AppException.Validation("Step SLA hours must be between 1 and 720.");
             }
 
             if (step.Condition is { } condition
                 && (string.IsNullOrWhiteSpace(condition.Field) || !Operators.Contains(condition.Operator) || string.IsNullOrWhiteSpace(condition.Value)))
             {
-                throw Validation("Invalid step condition.");
+                throw AppException.Validation("Invalid step condition.");
             }
         }
     }
@@ -456,10 +456,4 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
             definition.IsActive,
             ParseSteps(definition),
             definition.CreatedAt);
-
-    private static AppException Validation(string detail) =>
-        new(ErrorCodes.ValidationFailed, 400, "Validation failed", detail);
-
-    private static AppException NotFound(string detail) =>
-        new(ErrorCodes.NotFound, 404, "Not Found", detail);
 }

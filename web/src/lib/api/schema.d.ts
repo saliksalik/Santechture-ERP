@@ -1014,6 +1014,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    days?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditStatsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit/verify": {
         parameters: {
             query?: never;
@@ -1059,6 +1096,12 @@ export interface components {
         AssignRolesRequest: {
             roles: string[];
         };
+        AuditDailyCount: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            count: number | string;
+        };
         AuditEventPage: {
             items: components["schemas"]["AuditEventResponse"][];
             /** Format: int32 */
@@ -1087,6 +1130,23 @@ export interface components {
             after: null | components["schemas"]["JsonElement"];
             prevHash: string;
             eventHash: string;
+        };
+        AuditModuleCount: {
+            module: string;
+            /** Format: int32 */
+            count: number | string;
+        };
+        AuditStatsResponse: {
+            /** Format: int32 */
+            totalEvents: number | string;
+            /** Format: int32 */
+            windowDays: number | string;
+            /** Format: int32 */
+            windowTotal: number | string;
+            daily: components["schemas"]["AuditDailyCount"][];
+            byModule: components["schemas"]["AuditModuleCount"][];
+            /** Format: date-time */
+            generatedAt: string;
         };
         AuditVerifyResponse: {
             verified: boolean;

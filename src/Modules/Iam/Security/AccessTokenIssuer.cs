@@ -28,7 +28,7 @@ public sealed class AccessTokenIssuer(JwtKeyProvider keys, IOptions<JwtOptions> 
             SigningCredentials = new SigningCredentials(keys.SigningKey, SecurityAlgorithms.RsaSha256),
             Claims = new Dictionary<string, object>
             {
-                [JwtRegisteredClaimNames.Sub] = user.Id.ToString(),
+                [AppClaimTypes.Subject] = user.Id.ToString(),
                 [JwtRegisteredClaimNames.Jti] = Guid.CreateVersion7().ToString(),
                 [IamClaims.SessionId] = session.Id.ToString(),
                 [IamClaims.SessionExpiresAt] = session.ExpiresAt.ToUnixTimeSeconds(),

@@ -28,3 +28,15 @@ public sealed record AuditVerifyResponse(
     long? FirstBrokenEventId,
     string? Reason,
     DateTimeOffset CheckedAt);
+
+public sealed record AuditDailyCount(DateOnly Date, int Count);
+
+public sealed record AuditModuleCount(string Module, int Count);
+
+public sealed record AuditStatsResponse(
+    int TotalEvents,
+    int WindowDays,
+    int WindowTotal,
+    IReadOnlyList<AuditDailyCount> Daily,
+    IReadOnlyList<AuditModuleCount> ByModule,
+    DateTimeOffset GeneratedAt);

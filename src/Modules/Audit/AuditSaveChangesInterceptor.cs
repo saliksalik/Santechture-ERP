@@ -27,7 +27,7 @@ public sealed class AuditSaveChangesInterceptor(IHttpContextAccessor httpContext
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is not { } context)
+        if (eventData.Context is not SantechtureDbContext context)
         {
             return result;
         }

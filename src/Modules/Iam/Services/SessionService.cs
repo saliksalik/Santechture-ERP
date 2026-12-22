@@ -4,6 +4,7 @@ using Santechture.Modules.Iam.Contracts;
 using Santechture.Modules.Iam.Entities;
 using Santechture.Modules.Iam.Security;
 using Santechture.Shared.Persistence;
+using Santechture.Shared.Text;
 using StackExchange.Redis;
 
 namespace Santechture.Modules.Iam.Services;
@@ -34,7 +35,7 @@ public sealed class SessionService(
         {
             UserId = userId,
             IpAddress = ipAddress,
-            UserAgent = Truncate(userAgent, 512),
+            UserAgent = userAgent.Truncate(512),
             CreatedAt = now,
             LastActiveAt = now,
             ExpiresAt = now.AddHours(options.Value.AbsoluteHours)
@@ -135,7 +136,4 @@ public sealed class SessionService(
         session.RevokedAt = now;
         session.RevokeReason = reason;
     }
-
-    private static string? Truncate(string? value, int maxLength) =>
-        value is { Length: > 0 } ? value[..Math.Min(value.Length, maxLength)] : null;
 }

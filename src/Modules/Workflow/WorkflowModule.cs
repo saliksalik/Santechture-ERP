@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Santechture.Modules.Workflow.Contracts;
 using Santechture.Modules.Workflow.Seeding;
 using Santechture.Modules.Workflow.Services;
+using Santechture.Shared.Errors;
 using Santechture.Shared.Modules;
 using Santechture.Shared.Security;
 using Santechture.Shared.Seeding;
@@ -69,11 +70,7 @@ public sealed class WorkflowModule : IModule
     {
         if (!string.IsNullOrEmpty(assignee) && !string.Equals(assignee, "me", StringComparison.OrdinalIgnoreCase))
         {
-            throw new Santechture.Shared.Errors.AppException(
-                Santechture.Shared.Errors.ErrorCodes.ValidationFailed,
-                400,
-                "Validation failed",
-                "Only assignee=me is supported.");
+            throw AppException.Validation("Only assignee=me is supported.");
         }
 
         var actor = Actor(httpContext);
@@ -112,10 +109,6 @@ public sealed class WorkflowModule : IModule
         return workflows.DelegateAsync(id, actor.UserId, actor.Permissions, request, cancellationToken);
     }
 
-    private static (Guid UserId, List<string> Permissions) Actor(HttpContext context)
-    {
-        var userId = Guid.Parse(context.User.FindFirst("sub")!.Value);
-        var permissions = context.User.FindAll(AppClaimTypes.Permission).Select(claim => claim.Value).ToList();
-        return (userId, permissions);
-    }
+    private static (Guid UserId, List<string> Permissions) Actor(HttpContext context) =>
+        (context.User.GetUserId(), context.User.GetPermissions());
 }

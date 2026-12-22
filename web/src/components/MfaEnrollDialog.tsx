@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { api, errorMessage, unwrap, type Schemas } from "../lib/api/client";
 import { useAuth } from "../lib/auth/AuthContext";
-import { Button, ErrorText, Modal, SuccessText } from "./ui";
+import { Button, CodeInput, ErrorText, Modal, SuccessText } from "./ui";
 
 type Enrollment = Schemas["MfaEnrollResponse"];
 
@@ -119,14 +119,7 @@ export function MfaEnrollDialog({ open, onClose }: { open: boolean; onClose: () 
           </p>
           <label className="block text-sm">
             <span className="mb-1 block text-ink-2">Verification code</span>
-            <input
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="123456"
-              className="w-full rounded-md border border-line bg-paper px-3 py-2 font-mono text-lg tracking-[0.3em] outline-none focus:border-teal"
-            />
+            <CodeInput value={code} onChange={(event) => setCode(event.target.value)} />
           </label>
           <ErrorText message={error} />
         </div>

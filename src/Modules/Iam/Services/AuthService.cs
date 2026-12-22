@@ -36,7 +36,7 @@ public sealed class AuthService(
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "Email and password are required.");
+            throw AppException.Validation("Email and password are required.");
         }
 
         var normalized = User.NormalizeEmail(email);
@@ -67,8 +67,7 @@ public sealed class AuthService(
 
         await lockout.ResetAsync(normalized);
         var (roles, permissions) = await LoadAuthorizationAsync(user.Id, cancellationToken);
-        var hasMfa = await db.Set<MfaSecret>().AnyAsync(m => m.UserId == user.Id && m.ConfirmedAt != null, cancellationToken);
-        if (hasMfa)
+        if (await mfa.IsEnabledAsync(user.Id, cancellationToken))
         {
             var challengeToken = await challenges.CreateChallengeAsync(user.Id);
             throw new AppException(
@@ -95,7 +94,7 @@ public sealed class AuthService(
     {
         if (string.IsNullOrWhiteSpace(challengeToken) || string.IsNullOrWhiteSpace(code))
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "Challenge token and code are required.");
+            throw AppException.Validation("Challenge token and code are required.");
         }
 
         var userId = await challenges.GetChallengeUserIdAsync(challengeToken);
@@ -140,15 +139,20 @@ public sealed class AuthService(
             throw SessionInvalid();
         }
 
-        var token = await db.Set<RefreshToken>()
-            .SingleOrDefaultAsync(t => t.TokenHash == HashToken(rawRefreshToken), cancellationToken);
-        if (token is null)
+        var tokenHash = HashToken(rawRefreshToken);
+        var row = await (
+            from refresh in db.Set<RefreshToken>()
+            join sessionRecord in db.Set<Session>() on refresh.SessionId equals sessionRecord.Id
+            join userRecord in db.Set<User>() on sessionRecord.UserId equals userRecord.Id
+            where refresh.TokenHash == tokenHash
+            select new { Token = refresh, Session = sessionRecord, User = userRecord }
+        ).SingleOrDefaultAsync(cancellationToken);
+        if (row is null)
         {
             throw SessionInvalid();
         }
 
-        var session = await db.Set<Session>().SingleAsync(s => s.Id == token.SessionId, cancellationToken);
-        var user = await db.Set<User>().SingleAsync(u => u.Id == session.UserId, cancellationToken);
+        var (token, session, user) = (row.Token, row.Session, row.User);
         var now = DateTimeOffset.UtcNow;
 
         if (token.ConsumedAt is not null)
@@ -182,7 +186,7 @@ public sealed class AuthService(
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        var hasMfa = await db.Set<MfaSecret>().AnyAsync(m => m.UserId == user.Id && m.ConfirmedAt != null, cancellationToken);
+        var hasMfa = await mfa.IsEnabledAsync(user.Id, cancellationToken);
         var (accessToken, expiresAt) = tokens.Issue(user, session, permissions, roles);
         return new AuthResult(
             accessToken,
@@ -197,7 +201,7 @@ public sealed class AuthService(
     {
         if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "Current password and new password are required.");
+            throw AppException.Validation("Current password and new password are required.");
         }
 
         var user = await db.Set<User>().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
@@ -211,20 +215,11 @@ public sealed class AuthService(
             throw new AppException(ErrorCodes.InvalidCredentials, 400, "Invalid credentials", "Current password is incorrect.");
         }
 
-        var violations = passwordPolicy.Validate(newPassword);
-        if (violations.Count > 0)
-        {
-            throw new AppException(
-                ErrorCodes.ValidationFailed,
-                400,
-                "Validation failed",
-                $"Password does not meet policy: {string.Join(", ", violations)}.",
-                extensions: new Dictionary<string, object?> { ["violations"] = violations });
-        }
+        passwordPolicy.EnsureValid(newPassword);
 
         if (hasher.Verify(user.PasswordHash, newPassword) || await reuseChecker.WasUsedBeforeAsync(userId, newPassword, cancellationToken))
         {
-            throw new AppException(ErrorCodes.ValidationFailed, 400, "Validation failed", "The new password was used recently.");
+            throw AppException.Validation("The new password was used recently.");
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);

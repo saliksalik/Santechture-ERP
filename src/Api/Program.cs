@@ -10,6 +10,8 @@ using Serilog.Events;
 using Serilog.Formatting.Json;
 using Santechture.Api.Infrastructure;
 using Santechture.Composition;
+using Santechture.Shared.Diagnostics;
+using Santechture.Shared.Modules;
 using Santechture.Shared.Persistence;
 using StackExchange.Redis;
 
@@ -37,7 +39,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 {
     context.ProblemDetails.Extensions["traceId"] =
         System.Diagnostics.Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
-    if (context.HttpContext.Items.TryGetValue(CorrelationIdMiddleware.CorrelationKey, out var correlationId))
+    if (context.HttpContext.Items.TryGetValue(RequestCorrelation.ItemKey, out var correlationId))
     {
         context.ProblemDetails.Extensions["correlationId"] = correlationId;
     }
@@ -83,7 +85,7 @@ app.MapScalarApiReference();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready");
 
-foreach (var module in app.Services.GetServices<Santechture.Shared.Modules.IModule>())
+foreach (var module in app.Services.GetServices<IModule>())
 {
     module.Map(app);
 }

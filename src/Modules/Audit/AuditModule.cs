@@ -24,6 +24,7 @@ public sealed class AuditModule : IModule
     {
         var group = endpoints.MapGroup("/api/v1/audit").WithTags("Audit").RequireAuthorization();
         group.MapGet("/events", ListAsync).RequirePermission("audit.read");
+        group.MapGet("/stats", StatsAsync).RequirePermission("audit.read");
         group.MapPost("/verify", VerifyAsync).RequirePermission("audit.verify");
     }
 
@@ -38,6 +39,9 @@ public sealed class AuditModule : IModule
         AuditStore store,
         CancellationToken cancellationToken) =>
         store.QueryAsync(action, entityType, actorUserId, from, to, page ?? 1, pageSize ?? 50, cancellationToken);
+
+    private static Task<AuditStatsResponse> StatsAsync(int? days, AuditStore store, CancellationToken cancellationToken) =>
+        store.StatsAsync(days ?? 14, cancellationToken);
 
     private static Task<AuditVerifyResponse> VerifyAsync(AuditStore store, CancellationToken cancellationToken) =>
         store.VerifyAsync(cancellationToken);

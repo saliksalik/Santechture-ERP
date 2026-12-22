@@ -49,7 +49,15 @@ test.describe("Approvals Inbox", () => {
     await screenshot(page, "approvals-inbox.png");
 
     const purchaseCard = page.locator("div.rounded-lg", { hasText: "E2E purchase request" });
-    await purchaseCard.getByRole("button", { name: "Approve", exact: true }).click();
+    const purchaseBox = (await purchaseCard.boundingBox())!;
+    await page.mouse.move(purchaseBox.x + purchaseBox.width - 40, purchaseBox.y + 24);
+    await page.mouse.down();
+    await page.mouse.move(purchaseBox.x + purchaseBox.width - 140, purchaseBox.y + 24, { steps: 4 });
+    await page.mouse.move(purchaseBox.x + purchaseBox.width - 240, purchaseBox.y + 24, { steps: 6 });
+    await page.mouse.up();
+    const quickApprove = page.getByRole("button", { name: /Quick approve/u });
+    await expect(quickApprove).toBeVisible();
+    await quickApprove.click();
     await expect(page.getByText("E2E purchase request")).toHaveCount(0);
 
     const rejectCard = page.locator("div.rounded-lg", { hasText: "E2E rejection request" });

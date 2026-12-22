@@ -261,7 +261,7 @@ public sealed class IamModule : IModule
     {
         if (!await sessions.RevokeByIdAsync(id, "admin_revoke", cancellationToken))
         {
-            throw new AppException(ErrorCodes.NotFound, StatusCodes.Status404NotFound, "Not Found", "Session not found.");
+            throw AppException.NotFound("Session not found.");
         }
 
         return TypedResults.NoContent();
@@ -309,8 +309,7 @@ public sealed class IamModule : IModule
         CancellationToken cancellationToken) =>
         admin.AssignRolesAsync(id, request, cancellationToken);
 
-    private static Guid ActorUserId(HttpContext context) =>
-        Guid.Parse(context.User.FindFirst("sub")!.Value);
+    private static Guid ActorUserId(HttpContext context) => context.User.GetUserId();
 
     private static TokenResponse ToResponse(AuthResult result) =>
         new(result.AccessToken, result.ExpiresAt, result.MustChangePassword, result.MfaEnrollmentRequired);

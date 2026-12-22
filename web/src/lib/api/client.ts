@@ -15,6 +15,8 @@ export type WorkflowStepDefinition = Schemas["WorkflowStepDefinition"];
 export type AuditEventPage = Schemas["AuditEventPage"];
 export type AuditEventResponse = Schemas["AuditEventResponse"];
 export type AuditVerifyResponse = Schemas["AuditVerifyResponse"];
+export type AuditStatsResponse = Schemas["AuditStatsResponse"];
+export type AuditModuleCount = Schemas["AuditModuleCount"];
 
 export type ProblemDetails = {
   code?: string;
