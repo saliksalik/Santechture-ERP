@@ -26,6 +26,8 @@ import {
   MonitorSmartphone,
   Package,
   PackageCheck,
+  QrCode,
+  ScanLine,
   ScrollText,
   Search,
   ShieldCheck,
@@ -106,6 +108,28 @@ const sections: NavSection[] = [
       { to: "/maintenance", label: "Maintenance Board", icon: Wrench, end: true, permissions: ["maintenance.workorder.read", "maintenance.workorder.manage", "maintenance.asset.manage"] },
       { to: "/maintenance/assets", label: "Asset Register", icon: Boxes, permissions: ["maintenance.workorder.read", "maintenance.workorder.manage", "maintenance.asset.manage"] },
       { to: "/maintenance/health", label: "Machine Health", icon: Activity, permissions: ["maintenance.workorder.read", "maintenance.workorder.manage", "maintenance.asset.manage"] },
+    ],
+  },
+  {
+    id: "trace",
+    heading: "Track & Trace",
+    icon: QrCode,
+    items: [
+      { to: "/trace", label: "Trace Control Tower", icon: ScanLine, end: true, permissions: ["trace.tower.read", "trace.unit.read", "trace.master.manage", "trace.receipt.post"] },
+      { to: "/trace/explorer", label: "Trace Explorer", icon: Search, permissions: ["trace.unit.read", "trace.tower.read", "trace.master.manage", "trace.receipt.post"] },
+      { to: "/trace/scans", label: "Scan Console", icon: ScanLine, permissions: ["trace.scan.write", "trace.unit.read", "trace.tower.read", "trace.master.manage"] },
+      { to: "/trace/packing", label: "Serials & Packing", icon: Package, permissions: ["trace.receipt.post", "trace.label.print", "trace.master.manage", "trace.unit.read"] },
+      { to: "/trace/decommission", label: "Decommission Register", icon: Boxes, permissions: ["trace.unit.read", "trace.decommission.approve", "trace.master.manage", "trace.tower.read"] },
+    ],
+  },
+  {
+    id: "quality",
+    heading: "Quality",
+    icon: ShieldCheck,
+    items: [
+      { to: "/quality/inspections", label: "Inspections", icon: ClipboardCheck, permissions: ["quality.inspection.record", "quality.master.manage", "quality.ncm.manage", "quality.analytics.read"] },
+      { to: "/quality/ncm", label: "NCM / CAPA", icon: FileText, permissions: ["quality.ncm.manage", "quality.inspection.record", "quality.master.manage", "quality.analytics.read"] },
+      { to: "/quality/analytics", label: "Quality Analytics", icon: Activity, permissions: ["quality.analytics.read", "quality.ncm.manage", "quality.inspection.record", "quality.master.manage"] },
     ],
   },
   {

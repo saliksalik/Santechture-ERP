@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { totp } from "./totp";
 
@@ -29,6 +29,23 @@ export async function loginAsAdmin(page: Page, email: string, password: string, 
 
 export function navLink(page: Page, name: string) {
   return page.getByRole("navigation").getByRole("link", { name, exact: true });
+}
+
+export async function selectByText(select: Locator, text: string) {
+  let value = "";
+  await expect
+    .poll(
+      async () => {
+        const options = await select.evaluate((element) =>
+          Array.from((element as HTMLSelectElement).options).map((option) => ({ value: option.value, label: option.textContent ?? "" })),
+        );
+        value = options.find((option) => option.label.includes(text))?.value ?? "";
+        return value;
+      },
+      { message: `option containing "${text}"`, timeout: 10_000 },
+    )
+    .not.toBe("");
+  await select.selectOption(value);
 }
 
 export async function signOut(page: Page) {

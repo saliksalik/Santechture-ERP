@@ -1,27 +1,10 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { loginAsAdmin, navLink, screenshot } from "./helpers";
+import { loginAsAdmin, navLink, screenshot, selectByText } from "./helpers";
 import { loadState } from "./state";
 
 const baseUrl = process.env.E2E_BASE_URL ?? "https://localhost";
 const deviceApiKey = "serp-demo-device-key-2026";
-
-async function selectByText(select: Locator, text: string) {
-  let value = "";
-  await expect
-    .poll(
-      async () => {
-        const options = await select.evaluate((element) =>
-          Array.from((element as HTMLSelectElement).options).map((option) => ({ value: option.value, label: option.textContent ?? "" })),
-        );
-        value = options.find((option) => option.label.includes(text))?.value ?? "";
-        return value;
-      },
-      { message: `option containing "${text}"`, timeout: 10_000 },
-    )
-    .not.toBe("");
-  await select.selectOption(value);
-}
 
 test.describe("Phase 3 · Production, Costing & Maintenance", () => {
   test("BOM roll-up, production order lifecycle, MRP, variance and MES OEE through the UI", async ({ page }) => {

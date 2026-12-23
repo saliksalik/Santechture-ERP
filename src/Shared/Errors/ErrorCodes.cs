@@ -12,4 +12,13 @@ public static class ErrorCodes
     public const string DutyConflict = "DUTY_CONFLICT";
     public const string RateLimited = "RATE_LIMITED";
     public const string NotFound = "NOT_FOUND";
+    public const string TraceDuplicateScan = "TRACE_DUPLICATE_SCAN";
+    public const string TraceUnknownUnit = "TRACE_UNKNOWN_UNIT";
+    public const string TraceInvalidStage = "TRACE_INVALID_STAGE";
+    public const string TraceOutOfSequence = "TRACE_OUT_OF_SEQUENCE";
+    public const string TraceUnitClosed = "TRACE_UNIT_CLOSED";
+    public const string TraceUnitConsumed = "TRACE_UNIT_CONSUMED";
+    public const string HoldActive = "HOLD_ACTIVE";
+    public const string QcGateBlocked = "QC_GATE_BLOCKED";
+    public const string QcConfirmationRequired = "QC_CONFIRMATION_REQUIRED";
 }

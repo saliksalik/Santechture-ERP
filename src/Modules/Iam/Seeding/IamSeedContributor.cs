@@ -55,7 +55,20 @@ public sealed class IamSeedContributor(SantechtureDbContext db, IPasswordHasher 
         (Guid.Parse("10000000-0000-0000-0000-000000000034"), "production.order.manage", "Create, release, run and close production orders"),
         (Guid.Parse("10000000-0000-0000-0000-000000000035"), "maintenance.asset.manage", "Manage asset hierarchy, thresholds and preventive schedules"),
         (Guid.Parse("10000000-0000-0000-0000-000000000036"), "maintenance.workorder.read", "View maintenance work orders, reliability and machine health"),
-        (Guid.Parse("10000000-0000-0000-0000-000000000037"), "maintenance.workorder.manage", "Create, run and close maintenance work orders; issue spare parts")
+        (Guid.Parse("10000000-0000-0000-0000-000000000037"), "maintenance.workorder.manage", "Create, run and close maintenance work orders; issue spare parts"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000038"), "trace.master.manage", "Manage trace routes, product routes and trace masters"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000039"), "trace.receipt.post", "Post supplier carton receipts into Track & Trace"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000040"), "trace.label.print", "Print and reprint serial labels and QR codes"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000041"), "trace.unit.read", "View trace units, genealogy and decommission register"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000042"), "trace.tower.read", "View the trace control tower and stage reconciliation"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000043"), "trace.scan.write", "Post scan events as a device or operator"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000044"), "trace.override.request", "Request MFA-verified scan overrides with a second approver"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000045"), "trace.hold.release", "Place and release trace holds"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000046"), "trace.decommission.approve", "Approve and record unit decommissioning"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000047"), "quality.master.manage", "Manage defect codes, sampling plans and inspection templates"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000048"), "quality.inspection.record", "Record inspections and QC dispositions"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000049"), "quality.ncm.manage", "Manage non-conformance reports and CAPA actions"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000050"), "quality.analytics.read", "View quality pareto and analytics")
     ];
 
     public static readonly (string PermissionA, string PermissionB, string Description)[] SodRules =
@@ -150,15 +163,21 @@ public sealed class IamSeedContributor(SantechtureDbContext db, IPasswordHasher 
             }
         }
 
-        if (!await db.Set<ApiKey>().AnyAsync(key => key.Id == DemoDeviceApiKeyId, cancellationToken))
+        const string demoScopes = "[\"mes.postback\",\"maintenance.sensor\",\"trace.scan.write\"]";
+        var demoKey = await db.Set<ApiKey>().SingleOrDefaultAsync(key => key.Id == DemoDeviceApiKeyId, cancellationToken);
+        if (demoKey is null)
         {
             db.Set<ApiKey>().Add(new ApiKey
             {
                 Id = DemoDeviceApiKeyId,
                 Name = "MES & Sensor Gateway (demo)",
                 KeyHash = ApiKeyService.HashKey(DemoDeviceApiKey),
-                Scopes = "[\"mes.postback\",\"maintenance.sensor\"]"
+                Scopes = demoScopes
             });
+        }
+        else if (!demoKey.Scopes.Contains("trace.scan.write", StringComparison.OrdinalIgnoreCase))
+        {
+            demoKey.Scopes = demoScopes;
         }
 
         await db.SaveChangesAsync(cancellationToken);

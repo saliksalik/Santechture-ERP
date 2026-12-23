@@ -2,7 +2,7 @@
 
 Mini-ERP + Track & Trace for telecom infrastructure & SATCOM — a modular monolith (.NET 10, PostgreSQL 16, Redis 7) with a React 19 front end.
 
-**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete · Phase 2 (Procure-to-Pay, Inventory & GL) complete · Phase 3 (Production, Costing & Maintenance) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md), [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md), [docs/phase-2-evidence.md](docs/phase-2-evidence.md) and [docs/phase-3-evidence.md](docs/phase-3-evidence.md)
+**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete · Phase 2 (Procure-to-Pay, Inventory & GL) complete · Phase 3 (Production, Costing & Maintenance) complete · Phase 4 (Track & Trace + Quality) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md), [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md), [docs/phase-2-evidence.md](docs/phase-2-evidence.md), [docs/phase-3-evidence.md](docs/phase-3-evidence.md) and [docs/phase-4-evidence.md](docs/phase-4-evidence.md)
 
 ## Architecture
 
@@ -88,6 +88,13 @@ Phase 1 exit demo (against a freshly seeded stack): `NODE_TLS_REJECT_UNAUTHORIZE
 - **Platform:** IAM device API keys (`iam.api_keys`, SHA-256 hashed, scoped, revocable, `/api/v1/api-keys`), permissions 032–037, GL accounts 1310/1410/2190, document prefixes `PRO`/`MWO`, worker `pm-scheduler`.
 - **Screens:** Production Orders, BOM & Routing, MRP & Shortages, Costing & Variance, Maintenance Board, Asset Register, Machine Health (Phase 3 screenshots in `docs/screenshots/phase3-*.png`).
 
+## Phase 4 capabilities
+
+- **Track & Trace:** configurable routes with stage-level inspection gates, product→route mapping and deterministic serials (`PREFIX-YYYY-NNNNNN`, QR payload `T1|type|year|seq|check`) across device, kit, carton, crate, pallet and asset patterns; supplier carton receipts with declared/counted discrepancy exceptions; label printing with reprint reason + audit; high-throughput scan engine (`in`/`out`/`consume`/`pack`/`unpack`/`qc`/`decommission`) with device API-key auth (`X-Api-Key` scope `trace.scan.write`) or JWT, mandatory idempotency keys, duplicate detection (`409 TRACE_DUPLICATE_SCAN` with original event + open exception), unknown unit/stage and out-of-sequence guards, unit- and stage-level holds (`HOLD_ACTIVE`), QC gate (`QC_GATE_BLOCKED` until an accepted inspection recorded since stage entry), MFA step-up overrides with reason + independent second approver (`override`/`rescan`), pack/unpack hierarchy with cascading stage movement, asset tag + serial range derivation at ACCEPTANCE, governed decommission (QC disposition, witness, approver, disposition), batch scans (up to 500), live control tower KPI/funnel/feed and zero-variance stage reconciliation; `tools/scan-sim` device simulator (valid scans, duplicate and out-of-sequence injection).
+- **Quality:** defect codes, sampling plans with lot-size lookup, inspection templates + checklist items, stage inspections (`QCI-*`) and dispositions (`accept`/`rework`/`block`/`reject`), auto-raised NCMs (`NCM-*`) on block/reject, CAPA actions (`CAPA-*`) with evidence-backed closure that closes/reopens the parent NCM, defect Pareto and quality analytics (pass rate, open NCMs, CAPA closure rate, 14-day trend).
+- **Platform:** permissions 038–050 (`trace.*`, `quality.*`), `trace.scan.write` added to the demo device key scopes, error codes for trace/QC gate/hold/duplicate guards, document prefixes `TEX`/`QCI`/`NCM`/`CAPA`, migration `Phase4TraceQuality` (`trace.*` 12 tables, `quality.*` 8 tables incl. partial unique consume index).
+- **Screens:** Trace Control Tower, Trace Explorer, Scan Console, Serials & Packing, Decommission Register, Quality Inspections, NCM / CAPA, Quality Analytics (Phase 4 screenshots in `docs/screenshots/phase4-*.png`).
+
 ## Layout
 
 ```
@@ -95,12 +102,12 @@ src/Api            .NET 10 Minimal API host (health, OpenAPI/Scalar, OTLP/Promet
 src/Worker         Background worker host (outbox, workflow escalation, audit verifier, PM scheduler)
 src/Composition    Root composition: DbContext + Redis + 12 modules + seeders
 src/Shared         Shared kernel: DbContext, migrations, numbering, field encryption, seed runner, module contract
-src/Modules/*      12 module class libraries (Iam, Workflow, Audit implemented in Phase 1; Procurement, Inventory, Finance in Phase 2; Production, Maintenance in Phase 3)
+src/Modules/*      12 module class libraries (Iam, Workflow, Audit in Phase 1; Procurement, Inventory, Finance in Phase 2; Production, Maintenance in Phase 3; Quality, Trace in Phase 4)
 tests/Unit         xUnit + AwesomeAssertions
 tests/Integration  xUnit + Testcontainers (PostgreSQL 16, Redis 7) + WebApplicationFactory
 web/               React 19 + TypeScript + Vite 6 + Tailwind v4 SPA
 deploy/            docker-compose.yml, NGINX config, observability configs
-tools/scan-sim     Device simulator placeholder (real simulator in Phase 4)
+tools/scan-sim     Track & Trace device simulator (valid scans, duplicate / out-of-sequence injection)
 scripts/           up · down · reset · seed · gen-api · test · verify-phase1.mjs
 docs/              Phase evidence, coverage matrix and Phase 1 checklist
 ```
@@ -112,7 +119,7 @@ dotnet test src/Santechture.sln -c Release
 scripts/gen-api.sh    # exports artifacts/openapi.json and regenerates web/src/lib/api/schema.d.ts
 (cd web && pnpm typecheck && pnpm build)
 
-# Browser E2E (Playwright: auth, approvals, audit, phase2, phase3) — needs a freshly reset stack
+# Browser E2E (Playwright: auth, approvals, audit, phase2, phase3, phase4) — needs a freshly reset stack
 scripts/reset.sh
 (cd web && pnpm e2e)
 

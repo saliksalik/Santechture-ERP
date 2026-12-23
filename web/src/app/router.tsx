@@ -48,6 +48,14 @@ const ProductionCostingPage = lazy(() => import("../pages/ProductionCostingPage"
 const MaintenanceBoardPage = lazy(() => import("../pages/MaintenanceBoardPage").then((module) => ({ default: module.MaintenanceBoardPage })));
 const MaintenanceAssetsPage = lazy(() => import("../pages/MaintenanceAssetsPage").then((module) => ({ default: module.MaintenanceAssetsPage })));
 const MachineHealthPage = lazy(() => import("../pages/MachineHealthPage").then((module) => ({ default: module.MachineHealthPage })));
+const TraceControlTowerPage = lazy(() => import("../pages/TraceControlTowerPage").then((module) => ({ default: module.TraceControlTowerPage })));
+const TraceExplorerPage = lazy(() => import("../pages/TraceExplorerPage").then((module) => ({ default: module.TraceExplorerPage })));
+const TraceScanConsolePage = lazy(() => import("../pages/TraceScanConsolePage").then((module) => ({ default: module.TraceScanConsolePage })));
+const TracePackingPage = lazy(() => import("../pages/TracePackingPage").then((module) => ({ default: module.TracePackingPage })));
+const TraceDecommissionPage = lazy(() => import("../pages/TraceDecommissionPage").then((module) => ({ default: module.TraceDecommissionPage })));
+const QualityInspectionsPage = lazy(() => import("../pages/QualityInspectionsPage").then((module) => ({ default: module.QualityInspectionsPage })));
+const QualityNcmPage = lazy(() => import("../pages/QualityNcmPage").then((module) => ({ default: module.QualityNcmPage })));
+const QualityAnalyticsPage = lazy(() => import("../pages/QualityAnalyticsPage").then((module) => ({ default: module.QualityAnalyticsPage })));
 
 function PageFallback() {
   return <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted">Loading…</div>;
@@ -95,6 +103,14 @@ export const router = createBrowserRouter([
           { path: "maintenance", element: page(<MaintenanceBoardPage />) },
           { path: "maintenance/assets", element: page(<MaintenanceAssetsPage />) },
           { path: "maintenance/health", element: page(<MachineHealthPage />) },
+          { path: "trace", element: page(<TraceControlTowerPage />) },
+          { path: "trace/explorer", element: page(<TraceExplorerPage />) },
+          { path: "trace/scans", element: page(<TraceScanConsolePage />) },
+          { path: "trace/packing", element: page(<TracePackingPage />) },
+          { path: "trace/decommission", element: page(<TraceDecommissionPage />) },
+          { path: "quality/inspections", element: page(<QualityInspectionsPage />) },
+          { path: "quality/ncm", element: page(<QualityNcmPage />) },
+          { path: "quality/analytics", element: page(<QualityAnalyticsPage />) },
         ],
       },
     ],

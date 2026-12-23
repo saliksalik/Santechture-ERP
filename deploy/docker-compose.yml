@@ -154,6 +154,9 @@ services:
   scan-sim:
     build:
       context: ../tools/scan-sim
+    environment:
+      TRACE_API_URL: http://api:8080
+      SCAN_SIM_API_KEY: ${SCAN_SIM_API_KEY:-serp-demo-device-key-2026}
     restart: "no"
 
 volumes:

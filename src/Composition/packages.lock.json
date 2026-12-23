@@ -167,6 +167,10 @@
       "santechture.modules.trace": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Audit": "[1.0.0, )",
+          "Santechture.Modules.Iam": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
+          "Santechture.Modules.Quality": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },

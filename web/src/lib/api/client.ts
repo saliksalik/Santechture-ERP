@@ -64,6 +64,28 @@ export type RunPreventiveResponse = Schemas["RunPreventiveResponse"];
 export type SensorReadingResponse = Schemas["SensorReadingResponse"];
 export type ReliabilityResponse = Schemas["ReliabilityResponse"];
 
+export type TraceRouteResponse = Schemas["TraceRouteResponse"];
+export type ProductRouteResponse = Schemas["ProductRouteResponse"];
+export type TraceUnitSummary = Schemas["TraceUnitSummary"];
+export type TraceUnitDetailResponse = Schemas["TraceUnitDetailResponse"];
+export type ReceiptResponse = Schemas["ReceiptResponse"];
+export type LabelResponse = Schemas["LabelResponse"];
+export type ScanResponse = Schemas["ScanResponse"];
+export type HoldResponse = Schemas["HoldResponse"];
+export type TraceExceptionResponse = Schemas["TraceExceptionResponse"];
+export type OverrideResponse = Schemas["OverrideResponse"];
+export type DecommissionRecordResponse = Schemas["DecommissionRecordResponse"];
+export type ControlTowerResponse = Schemas["ControlTowerResponse"];
+
+export type DefectCodeResponse = Schemas["DefectCodeResponse"];
+export type SamplingPlanResponse = Schemas["SamplingPlanResponse"];
+export type SampleSizeResponse = Schemas["SampleSizeResponse"];
+export type InspectionTemplateResponse = Schemas["InspectionTemplateResponse"];
+export type InspectionResponse = Schemas["InspectionResponse"];
+export type NcmResponse = Schemas["NcmResponse"];
+export type CapaActionResponse = Schemas["CapaActionResponse"];
+export type QualityAnalyticsResponse = Schemas["QualityAnalyticsResponse"];
+
 export type ProblemDetails = {
   code?: string;
   title?: string;
