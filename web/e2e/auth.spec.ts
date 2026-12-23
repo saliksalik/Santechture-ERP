@@ -73,7 +73,7 @@ test.describe("01 · Login + MFA", () => {
     await expect(page.getByRole("heading", { name: "Roles & Permissions" })).toBeVisible();
     const newRoleCard = page.locator("section", { has: page.getByRole("heading", { name: "New role", exact: true }) });
     await newRoleCard.getByLabel("Role name").fill(roleName);
-    await newRoleCard.getByLabel("Description").fill("Phase 1 E2E approver role");
+    await newRoleCard.getByLabel("Description").fill("Phase 1 approver role");
     await newRoleCard.locator("label", { hasText: "workflow.task.read" }).locator("input").check();
     await newRoleCard.locator("label", { hasText: "workflow.task.act" }).locator("input").check();
     await newRoleCard.getByRole("button", { name: "Create role" }).click();

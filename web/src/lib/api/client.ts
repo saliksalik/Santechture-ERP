@@ -18,6 +18,52 @@ export type AuditVerifyResponse = Schemas["AuditVerifyResponse"];
 export type AuditStatsResponse = Schemas["AuditStatsResponse"];
 export type AuditModuleCount = Schemas["AuditModuleCount"];
 
+export type AccountResponse = Schemas["AccountResponse"];
+export type TaxRuleResponse = Schemas["TaxRuleResponse"];
+export type PeriodResponse = Schemas["PeriodResponse"];
+export type BudgetResponse = Schemas["BudgetResponse"];
+export type JournalResponse = Schemas["JournalResponse"];
+export type TrialBalanceResponse = Schemas["TrialBalanceResponse"];
+export type ApReconciliationResponse = Schemas["ApReconciliationResponse"];
+
+export type ItemResponse = Schemas["ItemResponse"];
+export type WarehouseNode = Schemas["WarehouseNode"];
+export type StockOnHandRow = Schemas["StockOnHandRow"];
+export type StockLedgerPage = Schemas["StockLedgerPage"];
+export type IssueStockResponse = Schemas["IssueStockResponse"];
+export type TransferResponse = Schemas["TransferResponse"];
+export type CycleCountResponse = Schemas["CycleCountResponse"];
+export type ReplenishmentSuggestion = Schemas["ReplenishmentSuggestion"];
+export type InventoryAlertResponse = Schemas["InventoryAlertResponse"];
+
+export type VendorResponse = Schemas["VendorResponse"];
+export type PurchaseRequestResponse = Schemas["PurchaseRequestResponse"];
+export type BudgetAvailabilityResponse = Schemas["BudgetAvailabilityResponse"];
+export type PurchaseOrderResponse = Schemas["PurchaseOrderResponse"];
+export type GateCheckResponse = Schemas["GateCheckResponse"];
+export type GoodsReceiptResponse = Schemas["GoodsReceiptResponse"];
+export type GoodsReturnResponse = Schemas["GoodsReturnResponse"];
+export type VendorInvoiceResponse = Schemas["VendorInvoiceResponse"];
+export type PaymentProposalResponse = Schemas["PaymentProposalResponse"];
+export type PaymentResponse = Schemas["PaymentResponse"];
+export type LandedCostResponse = Schemas["LandedCostResponse"];
+
+export type WorkCentreResponse = Schemas["WorkCentreResponse"];
+export type BomResponse = Schemas["BomResponse"];
+export type CostRollupResponse = Schemas["CostRollupResponse"];
+export type MrpResponse = Schemas["MrpResponse"];
+export type ProductionOrderResponse = Schemas["ProductionOrderResponse"];
+export type ProductionVarianceResponse = Schemas["ProductionVarianceResponse"];
+export type MesPostbackResponse = Schemas["MesPostbackResponse"];
+export type OeeRowResponse = Schemas["OeeRowResponse"];
+
+export type AssetResponse = Schemas["AssetResponse"];
+export type MaintenanceWorkOrderResponse = Schemas["MaintenanceWorkOrderResponse"];
+export type PreventiveScheduleResponse = Schemas["PreventiveScheduleResponse"];
+export type RunPreventiveResponse = Schemas["RunPreventiveResponse"];
+export type SensorReadingResponse = Schemas["SensorReadingResponse"];
+export type ReliabilityResponse = Schemas["ReliabilityResponse"];
+
 export type ProblemDetails = {
   code?: string;
   title?: string;

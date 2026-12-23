@@ -42,6 +42,7 @@ public sealed class IamModule : IModule
         services.AddScoped<SodService>();
         services.AddScoped<AuthService>();
         services.AddScoped<IamAdminService>();
+        services.AddScoped<ApiKeyService>();
         services.AddScoped<ISeedContributor, IamSeedContributor>();
 
         services.AddAuthorization();
@@ -145,6 +146,11 @@ public sealed class IamModule : IModule
         users.MapPost("", CreateUserAsync).RequirePermission("iam.user.manage");
         users.MapPatch("/{id:guid}", UpdateUserAsync).RequirePermission("iam.user.manage").RequireStepUp();
         users.MapPost("/{id:guid}/roles", AssignRolesAsync).RequirePermission("iam.user.manage").RequireStepUp();
+
+        var apiKeys = endpoints.MapGroup("/api/v1/api-keys").WithTags("Identity & access").RequireAuthorization();
+        apiKeys.MapGet("", ListApiKeysAsync).RequirePermission("iam.apikey.manage");
+        apiKeys.MapPost("", CreateApiKeyAsync).RequirePermission("iam.apikey.manage");
+        apiKeys.MapPost("/{id:guid}/revoke", RevokeApiKeyAsync).RequirePermission("iam.apikey.manage");
     }
 
     private static async Task<TokenResponse> LoginAsync(
@@ -308,6 +314,18 @@ public sealed class IamModule : IModule
         IamAdminService admin,
         CancellationToken cancellationToken) =>
         admin.AssignRolesAsync(id, request, cancellationToken);
+
+    private static Task<List<ApiKeyResponse>> ListApiKeysAsync(ApiKeyService keys, CancellationToken cancellationToken) =>
+        keys.ListAsync(cancellationToken);
+
+    private static Task<CreateApiKeyResponse> CreateApiKeyAsync(
+        CreateApiKeyRequest request,
+        ApiKeyService keys,
+        CancellationToken cancellationToken) =>
+        keys.CreateAsync(request, cancellationToken);
+
+    private static Task<ApiKeyResponse> RevokeApiKeyAsync(Guid id, ApiKeyService keys, CancellationToken cancellationToken) =>
+        keys.RevokeAsync(id, cancellationToken);
 
     private static Guid ActorUserId(HttpContext context) => context.User.GetUserId();
 

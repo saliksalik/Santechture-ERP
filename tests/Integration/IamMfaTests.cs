@@ -45,7 +45,7 @@ public sealed class IamMfaTests(ApiFixture fixture)
                 HttpMethod.Post,
                 "/api/v1/auth/mfa/confirm",
                 login.AccessToken,
-                new MfaConfirmRequest("000000"));
+                new MfaConfirmRequest("111111"));
             badConfirm.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(badConfirm), ErrorCodes.MfaInvalid, 400);
 
@@ -81,7 +81,7 @@ public sealed class IamMfaTests(ApiFixture fixture)
                 fixture,
                 HttpMethod.Post,
                 "/api/v1/auth/mfa/verify",
-                body: new MfaVerifyRequest(challengeToken, "000000"));
+                body: new MfaVerifyRequest(challengeToken, "111111"));
             wrongVerify.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
             var wrongProblem = await TestApi.ReadProblemAsync(wrongVerify);
             TestApi.ShouldBeProblem(wrongProblem, ErrorCodes.MfaInvalid, 401);
@@ -139,7 +139,7 @@ public sealed class IamMfaTests(ApiFixture fixture)
                 HttpMethod.Post,
                 "/api/v1/auth/mfa/step-up",
                 freshToken,
-                new MfaStepUpRequest("000000"));
+                new MfaStepUpRequest("111111"));
             badStepUp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(badStepUp), ErrorCodes.MfaInvalid, 400);
 
@@ -162,7 +162,7 @@ public sealed class IamMfaTests(ApiFixture fixture)
                     fixture,
                     HttpMethod.Post,
                     "/api/v1/auth/mfa/verify",
-                    body: new MfaVerifyRequest(fourthChallenge, "000000"));
+                    body: new MfaVerifyRequest(fourthChallenge, "111111"));
                 invalid.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
             }
 

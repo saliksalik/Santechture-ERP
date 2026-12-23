@@ -1,4 +1,5 @@
 using Santechture.Modules.Audit;
+using Santechture.Modules.Maintenance.Services;
 using Santechture.Modules.Workflow.Services;
 
 namespace Santechture.Worker;
@@ -9,7 +10,8 @@ public sealed class ScheduledWorker(IServiceScopeFactory scopeFactory, ILogger<S
         Task.WhenAll(
             RunLoopAsync("outbox", TimeSpan.FromSeconds(5), TimeSpan.Zero, RunOutboxAsync, stoppingToken),
             RunLoopAsync("workflow-escalation", TimeSpan.FromMinutes(15), TimeSpan.Zero, RunEscalationAsync, stoppingToken),
-            RunLoopAsync("audit-verifier", TimeSpan.FromHours(24), TimeSpan.FromSeconds(10), RunAuditVerificationAsync, stoppingToken));
+            RunLoopAsync("audit-verifier", TimeSpan.FromHours(24), TimeSpan.FromSeconds(10), RunAuditVerificationAsync, stoppingToken),
+            RunLoopAsync("pm-scheduler", TimeSpan.FromHours(1), TimeSpan.FromMinutes(5), RunPreventiveAsync, stoppingToken));
 
     private async Task RunLoopAsync(
         string job,
@@ -58,6 +60,15 @@ public sealed class ScheduledWorker(IServiceScopeFactory scopeFactory, ILogger<S
         if (escalated > 0)
         {
             logger.LogWarning("Escalated {Count} overdue workflow task(s)", escalated);
+        }
+    }
+
+    private async Task RunPreventiveAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var result = await services.GetRequiredService<MaintenanceService>().RunPreventiveAsync(Guid.Empty, cancellationToken);
+        if (result.GeneratedCount > 0)
+        {
+            logger.LogInformation("Generated {Count} preventive maintenance work order(s)", result.GeneratedCount);
         }
     }
 

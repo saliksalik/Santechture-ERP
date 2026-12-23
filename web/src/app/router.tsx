@@ -13,6 +13,42 @@ const RolesPage = lazy(() => import("../pages/RolesPage").then((module) => ({ de
 const SessionsPage = lazy(() => import("../pages/SessionsPage").then((module) => ({ default: module.SessionsPage })));
 const AuditPage = lazy(() => import("../pages/AuditPage").then((module) => ({ default: module.AuditPage })));
 
+const ProcurementVendorsPage = lazy(() => import("../pages/ProcurementVendorsPage").then((module) => ({ default: module.ProcurementVendorsPage })));
+const ProcurementRequisitionsPage = lazy(() =>
+  import("../pages/ProcurementRequisitionsPage").then((module) => ({ default: module.ProcurementRequisitionsPage })),
+);
+const ProcurementPurchaseOrdersPage = lazy(() =>
+  import("../pages/ProcurementPurchaseOrdersPage").then((module) => ({ default: module.ProcurementPurchaseOrdersPage })),
+);
+const ProcurementGoodsReceiptsPage = lazy(() =>
+  import("../pages/ProcurementGoodsReceiptsPage").then((module) => ({ default: module.ProcurementGoodsReceiptsPage })),
+);
+const ProcurementThreeWayMatchPage = lazy(() =>
+  import("../pages/ProcurementThreeWayMatchPage").then((module) => ({ default: module.ProcurementThreeWayMatchPage })),
+);
+const ProcurementPaymentProposalsPage = lazy(() =>
+  import("../pages/ProcurementPaymentProposalsPage").then((module) => ({ default: module.ProcurementPaymentProposalsPage })),
+);
+
+const InventoryStockPage = lazy(() => import("../pages/InventoryStockPage").then((module) => ({ default: module.InventoryStockPage })));
+const InventoryLedgerPage = lazy(() => import("../pages/InventoryLedgerPage").then((module) => ({ default: module.InventoryLedgerPage })));
+const InventoryTransfersPage = lazy(() => import("../pages/InventoryTransfersPage").then((module) => ({ default: module.InventoryTransfersPage })));
+const InventoryCountsPage = lazy(() => import("../pages/InventoryCountsPage").then((module) => ({ default: module.InventoryCountsPage })));
+const InventoryMastersPage = lazy(() => import("../pages/InventoryMastersPage").then((module) => ({ default: module.InventoryMastersPage })));
+
+const FinancePage = lazy(() => import("../pages/FinancePage").then((module) => ({ default: module.FinancePage })));
+const FinanceJournalsPage = lazy(() => import("../pages/FinanceJournalsPage").then((module) => ({ default: module.FinanceJournalsPage })));
+const FinanceBudgetsPage = lazy(() => import("../pages/FinanceBudgetsPage").then((module) => ({ default: module.FinanceBudgetsPage })));
+const FinanceMastersPage = lazy(() => import("../pages/FinanceMastersPage").then((module) => ({ default: module.FinanceMastersPage })));
+
+const ProductionOrdersPage = lazy(() => import("../pages/ProductionOrdersPage").then((module) => ({ default: module.ProductionOrdersPage })));
+const ProductionBomsPage = lazy(() => import("../pages/ProductionBomsPage").then((module) => ({ default: module.ProductionBomsPage })));
+const ProductionMrpPage = lazy(() => import("../pages/ProductionMrpPage").then((module) => ({ default: module.ProductionMrpPage })));
+const ProductionCostingPage = lazy(() => import("../pages/ProductionCostingPage").then((module) => ({ default: module.ProductionCostingPage })));
+const MaintenanceBoardPage = lazy(() => import("../pages/MaintenanceBoardPage").then((module) => ({ default: module.MaintenanceBoardPage })));
+const MaintenanceAssetsPage = lazy(() => import("../pages/MaintenanceAssetsPage").then((module) => ({ default: module.MaintenanceAssetsPage })));
+const MachineHealthPage = lazy(() => import("../pages/MachineHealthPage").then((module) => ({ default: module.MachineHealthPage })));
+
 function PageFallback() {
   return <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted">Loading…</div>;
 }
@@ -37,6 +73,28 @@ export const router = createBrowserRouter([
           { path: "admin/roles", element: page(<RolesPage />) },
           { path: "admin/sessions", element: page(<SessionsPage />) },
           { path: "audit", element: page(<AuditPage />) },
+          { path: "procurement/vendors", element: page(<ProcurementVendorsPage />) },
+          { path: "procurement/requisitions", element: page(<ProcurementRequisitionsPage />) },
+          { path: "procurement/purchase-orders", element: page(<ProcurementPurchaseOrdersPage />) },
+          { path: "procurement/goods-receipts", element: page(<ProcurementGoodsReceiptsPage />) },
+          { path: "procurement/three-way-match", element: page(<ProcurementThreeWayMatchPage />) },
+          { path: "procurement/payment-proposals", element: page(<ProcurementPaymentProposalsPage />) },
+          { path: "inventory/stock", element: page(<InventoryStockPage />) },
+          { path: "inventory/ledger", element: page(<InventoryLedgerPage />) },
+          { path: "inventory/transfers", element: page(<InventoryTransfersPage />) },
+          { path: "inventory/counts", element: page(<InventoryCountsPage />) },
+          { path: "inventory/masters", element: page(<InventoryMastersPage />) },
+          { path: "finance", element: page(<FinancePage />) },
+          { path: "finance/journals", element: page(<FinanceJournalsPage />) },
+          { path: "finance/budgets", element: page(<FinanceBudgetsPage />) },
+          { path: "finance/masters", element: page(<FinanceMastersPage />) },
+          { path: "production/orders", element: page(<ProductionOrdersPage />) },
+          { path: "production/boms", element: page(<ProductionBomsPage />) },
+          { path: "production/mrp", element: page(<ProductionMrpPage />) },
+          { path: "production/costing", element: page(<ProductionCostingPage />) },
+          { path: "maintenance", element: page(<MaintenanceBoardPage />) },
+          { path: "maintenance/assets", element: page(<MaintenanceAssetsPage />) },
+          { path: "maintenance/health", element: page(<MachineHealthPage />) },
         ],
       },
     ],

@@ -5,4 +5,10 @@
       document.documentElement.classList.add("dark");
     }
   } catch (error) {}
+  try {
+    var palette = localStorage.getItem("serp.palette");
+    if (palette && /^[a-z]{3,12}$/.test(palette)) {
+      document.documentElement.setAttribute("data-theme", palette);
+    }
+  } catch (error) {}
 })();

@@ -6,5 +6,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\Shared\Santechture.Shared.csproj" />
+    <ProjectReference Include="..\Inventory\Santechture.Modules.Inventory.csproj" />
+    <ProjectReference Include="..\Iam\Santechture.Modules.Iam.csproj" />
   </ItemGroup>
 </Project>

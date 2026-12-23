@@ -8,7 +8,7 @@ public sealed class CoreSeedContributor(SantechtureDbContext db) : ISeedContribu
 {
     public static readonly Guid DemoCompanyId = Guid.Parse("00000000-0000-0000-0000-000000000001");
 
-    public static readonly string[] DocumentTypes = ["PR", "PO", "GRN", "INV", "MO", "WO", "JE"];
+    public static readonly string[] DocumentTypes = ["PR", "PO", "GRN", "INV", "MO", "WO", "JE", "GRT", "TRF", "CNT", "PAY", "PP", "ISS", "LC"];
 
     public int Order => 0;
 

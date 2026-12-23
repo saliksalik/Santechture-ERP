@@ -530,24 +530,34 @@
       "santechture.modules.inventory": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Finance": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },
       "santechture.modules.maintenance": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Iam": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },
       "santechture.modules.procurement": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Finance": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
+          "Santechture.Modules.Workflow": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },
       "santechture.modules.production": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Finance": "[1.0.0, )",
+          "Santechture.Modules.Iam": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
+          "Santechture.Modules.Procurement": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },

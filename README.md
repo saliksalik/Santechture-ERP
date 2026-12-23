@@ -2,7 +2,7 @@
 
 Mini-ERP + Track & Trace for telecom infrastructure & SATCOM — a modular monolith (.NET 10, PostgreSQL 16, Redis 7) with a React 19 front end.
 
-**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md) and [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md)
+**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete · Phase 2 (Procure-to-Pay, Inventory & GL) complete · Phase 3 (Production, Costing & Maintenance) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md), [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md), [docs/phase-2-evidence.md](docs/phase-2-evidence.md) and [docs/phase-3-evidence.md](docs/phase-3-evidence.md)
 
 ## Architecture
 
@@ -58,6 +58,8 @@ Seeded demo admin (local seed only): `admin@santechture.local` / `Santechture#Ad
 
 On first sign-in the admin is prompted to set up an authenticator app (TOTP). Subsequent admin sign-ins require the 6-digit code; run `scripts/reset.sh` to return to a fresh database.
 
+Pre-deployment convenience: TOTP verification (enroll confirm, login challenge and step-up) also accepts the temporary bypass codes `000` / `000000`. Each use is written to the audit trail as `mfa.dev_bypass_used` — remove `MfaService.IsDevBypassCode` before go-live.
+
 Other scripts: `scripts/down.sh`, `scripts/reset.sh`, `scripts/seed.sh`, `scripts/gen-api.sh`, `scripts/test.sh`, `scripts/verify-phase1.mjs`, `scripts/coverage-summary.mjs`.
 
 Phase 1 exit demo (against a freshly seeded stack): `NODE_TLS_REJECT_UNAUTHORIZED=0 node scripts/verify-phase1.mjs`
@@ -72,14 +74,28 @@ Phase 1 exit demo (against a freshly seeded stack): `NODE_TLS_REJECT_UNAUTHORIZE
 - **Screens:** Login + MFA, Users, Roles & Permissions, Workflow Definitions, Approvals Inbox, Sessions Monitor, Audit Explorer (screenshots in `docs/screenshots/`).
 - **Worker:** outbox dispatcher (5s), workflow escalation (15m), nightly audit verification + checkpoint (24h).
 
+## Phase 2 capabilities
+
+- **Finance & GL:** double-entry posting engine (balanced journals, fiscal period lock), chart of accounts, tax rules, budgets, journal register, trial balance, budget vs actual and AP reconciliation against the AP subledger.
+- **Inventory:** item/store/bin/batch masters with UOM conversion and match tolerances, append-only stock ledger enforced by PostgreSQL triggers, FIFO/FEFO issues, status changes, scan-validated two-step transfers, cycle count adjustments with independent approval, min/expiry/slow alerts, replenishment suggestions and landed-cost value adjustments.
+- **Procurement:** vendors with blacklist, purchase requisitions (mandatory attachment, budget check, amount-based workflow), purchase orders from approved PRs with maker-checker, pre-audit gate and printable view, goods receipts (batch/expiry/QC hold) and returns, three-way match workbench with tolerances and release-with-reason, payment proposals with workflow approval and GL settlement.
+- **Screens:** Vendors, Requisitions, Purchase Orders, Goods Receipts, Three-Way Match, Payment Proposals, Stock On-hand, Stock Ledger, Transfers, Counts & Replenishment, Item & Location Masters, Finance Overview, Journals, Budgets, Accounts & Periods (Phase 2 flow screenshots in `docs/screenshots/phase2-*.png`).
+
+## Phase 3 capabilities
+
+- **Production:** work centres with labour/overhead rates, multi-level BOMs with routing operations and scrap allowance, recursive standard cost roll-up (sub-assemblies valued from their own BOM), production order lifecycle (`planned → released → in_progress → received → closed`), FIFO material issue to WIP (Dr 1410 / Cr 1300), operation confirmation absorption, output receipt with scrap and batch (Dr 1310 / Cr 1410 + Cr 2190), order variance decomposition (price, usage, yield, labour, overhead, rate), MRP-lite multi-level explosion with one-click draft purchase requisition, MES-lite device postback (`X-Api-Key`) and OEE-lite by order/crew.
+- **Maintenance:** hierarchical asset register (region → site → tower → shelter → equipment → component) with CBM thresholds, corrective/preventive/breakdown/calibration work orders, spare-part issue through Inventory FIFO (Dr 5100 / Cr 1300), breakdown RCA enforcement (failure code, cause code, RCA text), labour and downtime capture, recurring preventive schedules with hourly worker generation, reliability metrics (MTBF, MTTR, availability, PM compliance, maintenance cost) and CBM-lite sensor ingestion (`X-Api-Key`) that auto-raises corrective work orders on threshold breach.
+- **Platform:** IAM device API keys (`iam.api_keys`, SHA-256 hashed, scoped, revocable, `/api/v1/api-keys`), permissions 032–037, GL accounts 1310/1410/2190, document prefixes `PRO`/`MWO`, worker `pm-scheduler`.
+- **Screens:** Production Orders, BOM & Routing, MRP & Shortages, Costing & Variance, Maintenance Board, Asset Register, Machine Health (Phase 3 screenshots in `docs/screenshots/phase3-*.png`).
+
 ## Layout
 
 ```
 src/Api            .NET 10 Minimal API host (health, OpenAPI/Scalar, OTLP/Prometheus, CLI: migrate | seed | openapi)
-src/Worker         Background worker host (outbox, workflow escalation, audit verifier)
+src/Worker         Background worker host (outbox, workflow escalation, audit verifier, PM scheduler)
 src/Composition    Root composition: DbContext + Redis + 12 modules + seeders
 src/Shared         Shared kernel: DbContext, migrations, numbering, field encryption, seed runner, module contract
-src/Modules/*      12 module class libraries (Iam, Workflow, Audit implemented in Phase 1)
+src/Modules/*      12 module class libraries (Iam, Workflow, Audit implemented in Phase 1; Procurement, Inventory, Finance in Phase 2; Production, Maintenance in Phase 3)
 tests/Unit         xUnit + AwesomeAssertions
 tests/Integration  xUnit + Testcontainers (PostgreSQL 16, Redis 7) + WebApplicationFactory
 web/               React 19 + TypeScript + Vite 6 + Tailwind v4 SPA
@@ -96,7 +112,7 @@ dotnet test src/Santechture.sln -c Release
 scripts/gen-api.sh    # exports artifacts/openapi.json and regenerates web/src/lib/api/schema.d.ts
 (cd web && pnpm typecheck && pnpm build)
 
-# Browser E2E (Playwright: auth, approvals, audit) — needs a freshly reset stack
+# Browser E2E (Playwright: auth, approvals, audit, phase2, phase3) — needs a freshly reset stack
 scripts/reset.sh
 (cd web && pnpm e2e)
 

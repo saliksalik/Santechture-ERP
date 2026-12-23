@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { isValidMfaCodeInput } from "../lib/mfa";
 import { Button, CodeInput, ErrorText, Modal } from "./ui";
 
 type MfaDialogProps = {
@@ -28,7 +29,7 @@ export function MfaDialog({
     }
   }, [open]);
 
-  const canSubmit = code.trim().length >= 6 && !submitting;
+  const canSubmit = isValidMfaCodeInput(code) && !submitting;
 
   return (
     <Modal

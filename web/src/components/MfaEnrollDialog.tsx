@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { api, errorMessage, unwrap, type Schemas } from "../lib/api/client";
 import { useAuth } from "../lib/auth/AuthContext";
+import { isValidMfaCodeInput } from "../lib/mfa";
 import { Button, CodeInput, ErrorText, Modal, SuccessText } from "./ui";
 
 type Enrollment = Schemas["MfaEnrollResponse"];
@@ -87,7 +88,7 @@ export function MfaEnrollDialog({ open, onClose }: { open: boolean; onClose: () 
             <Button variant="secondary" onClick={handleClose} disabled={busy}>
               Cancel
             </Button>
-            <Button onClick={() => void confirm()} disabled={busy || code.trim().length < 6}>
+            <Button onClick={() => void confirm()} disabled={busy || !isValidMfaCodeInput(code)}>
               {busy ? "Working…" : "Confirm code"}
             </Button>
           </>

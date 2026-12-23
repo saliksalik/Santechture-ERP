@@ -1,16 +1,19 @@
 import type { AuditModuleCount } from "./api/client";
 
-export const palette = ["#1a66d6", "#22c55e", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b"];
+export const palette = ["#5a6fd6", "#7b4a99", "#27a567", "#e0a03a", "#c75b8b", "#3a9fc4", "#8a63d2", "#8c93ad"];
 
 const knownModuleColors: Record<string, string> = {
-  auth: "#1a66d6",
-  user: "#8b5cf6",
-  role: "#0ea5e9",
-  session: "#14b8a6",
-  workflow: "#22c55e",
-  approval: "#22c55e",
-  audit: "#f59e0b",
-  document: "#ec4899",
+  auth: "#5a6fd6",
+  user: "#7b4a99",
+  role: "#3a9fc4",
+  session: "#27a567",
+  workflow: "#6d5bd0",
+  approval: "#e0a03a",
+  audit: "#c75b8b",
+  document: "#8a63d2",
+  procurement: "#4f6bd6",
+  inventory: "#1fa265",
+  finance: "#8a5bb0",
 };
 
 export function moduleOf(action: string) {
@@ -18,7 +21,15 @@ export function moduleOf(action: string) {
 }
 
 export function colorForModule(module: string) {
-  return knownModuleColors[module] ?? "#64748b";
+  const known = knownModuleColors[module];
+  if (known) {
+    return known;
+  }
+  let hash = 0;
+  for (let index = 0; index < module.length; index += 1) {
+    hash = (hash * 31 + module.charCodeAt(index)) >>> 0;
+  }
+  return palette[hash % palette.length];
 }
 
 export function formatModuleLabel(module: string) {
@@ -63,5 +74,5 @@ export function buildDonut(rows: AuditModuleCount[]): DonutSegment[] {
   }
   const head = segments.slice(0, 5);
   const restCount = segments.slice(5).reduce((sum, segment) => sum + segment.count, 0);
-  return [...head, { name: "other", count: restCount, share: total > 0 ? restCount / total : 0, color: "#94a3b8" }];
+  return [...head, { name: "other", count: restCount, share: total > 0 ? restCount / total : 0, color: "#a3a9c2" }];
 }

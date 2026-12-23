@@ -72,7 +72,8 @@ public sealed class MfaService(
             throw AppException.Validation("Multi-factor authentication is already enabled.");
         }
 
-        if (!VerifyTotp(cipher.Decrypt(record.SecretEncrypted), NormalizeCode(code)))
+        var normalized = NormalizeCode(code);
+        if (!IsDevBypassCode(normalized) && !VerifyTotp(cipher.Decrypt(record.SecretEncrypted), normalized))
         {
             throw InvalidCode(400);
         }
@@ -109,6 +110,12 @@ public sealed class MfaService(
         }
 
         var normalized = NormalizeCode(code);
+        if (IsDevBypassCode(normalized))
+        {
+            await audit.RecordAsync("mfa.dev_bypass_used", "mfa_secret", userId.ToString(), actorUserId: userId, cancellationToken: cancellationToken);
+            return true;
+        }
+
         if (normalized.Length == 6 && normalized.All(char.IsAsciiDigit) && VerifyTotp(cipher.Decrypt(record.SecretEncrypted), normalized))
         {
             return true;
@@ -145,7 +152,7 @@ public sealed class MfaService(
         }
 
         var normalized = NormalizeCode(code);
-        if (normalized.Length != 6 || !VerifyTotp(cipher.Decrypt(record.SecretEncrypted), normalized))
+        if (!IsDevBypassCode(normalized) && (normalized.Length != 6 || !VerifyTotp(cipher.Decrypt(record.SecretEncrypted), normalized)))
         {
             throw InvalidCode(400);
         }
@@ -154,6 +161,10 @@ public sealed class MfaService(
         await audit.RecordAsync("mfa.step_up", "mfa_secret", userId.ToString(), actorUserId: userId, cancellationToken: cancellationToken);
         return new MfaStepUpResponse(token, MfaChallengeStore.StepUpTtlSeconds);
     }
+
+    // TEMPORARY (pre-deployment): static bypass code so MFA prompts can be passed instantly.
+    // Remove IsDevBypassCode and its call sites before the production rollout.
+    private static bool IsDevBypassCode(string normalized) => normalized is "000" or "000000";
 
     private static bool VerifyTotp(string base32Secret, string code)
     {

@@ -1,40 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f4f7fb;
+  --color-paper: #f2f3fa;
   --color-card: #ffffff;
-  --color-ink: #0f172a;
-  --color-ink-2: #475467;
-  --color-muted: #667085;
-  --color-line: #e4eaf1;
-  --color-teal: #1a66d6;
-  --color-teal-2: #114ca8;
-  --color-teal-soft: #e7effc;
-  --color-danger: #dc2626;
-  --color-warn: #b45309;
-  --color-warn-soft: #fff7e6;
-  --color-success: #15803d;
-  --color-success-soft: #e8f7ee;
+  --color-ink: #242a4d;
+  --color-ink-2: #4b5273;
+  --color-muted: #7d839e;
+  --color-line: #e4e7f2;
+  --color-teal: #4f5dba;
+  --color-teal-2: #3c4a9f;
+  --color-teal-soft: #eceefb;
+  --color-danger: #d5454f;
+  --color-warn: #b26a00;
+  --color-warn-soft: #fff3df;
+  --color-success: #178a53;
+  --color-success-soft: #e4f6ec;
+  --color-accent-indigo: #4c59b4;
+  --color-accent-indigo-deep: #3b4694;
+  --color-accent-purple: #7b4a99;
+  --color-accent-blue: #4f6bd6;
+  --color-accent-green: #27a567;
+  --color-accent-amber: #e0a03a;
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", Consolas, monospace;
 }
 
 html.dark {
   color-scheme: dark;
-  --color-paper: #0b1220;
-  --color-card: #111a2b;
-  --color-ink: #e6edf7;
-  --color-ink-2: #b9c5d6;
-  --color-muted: #8a9bb0;
-  --color-line: #243043;
-  --color-teal: #2563eb;
-  --color-teal-2: #93c5fd;
-  --color-teal-soft: #13233f;
-  --color-danger: #f87171;
-  --color-warn: #fcd34d;
-  --color-warn-soft: #3a2a0a;
-  --color-success: #4ade80;
-  --color-success-soft: #123123;
+  --color-paper: #0c1024;
+  --color-card: #151b36;
+  --color-ink: #e8ebf9;
+  --color-ink-2: #b7bed8;
+  --color-muted: #8890af;
+  --color-line: #272f55;
+  --color-teal: #5d6cd4;
+  --color-teal-2: #aab4ff;
+  --color-teal-soft: #1d2448;
+  --color-danger: #f8717b;
+  --color-warn: #f3c364;
+  --color-warn-soft: #3a2c0d;
+  --color-success: #4ade8b;
+  --color-success-soft: #10301f;
 }
 
 body {
@@ -45,56 +51,389 @@ table thead {
   background: color-mix(in srgb, var(--color-teal-soft) 70%, transparent);
 }
 
-/* Login page background and orbit animations */
-.login-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
-  background-size: 38px 38px;
-  -webkit-mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 78%);
+/* Modern slim scrollbars (Chromium/Safari + Firefox fallback) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-@keyframes login-spin {
-  to {
-    transform: rotate(360deg);
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--color-muted) 42%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-teal) 62%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--color-teal) 82%, transparent);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-muted) 45%, transparent) transparent;
   }
 }
 
-@keyframes login-spin-reverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
+/* ERP Maestro-style rails (colours driven by the active palette) */
+:root {
+  --rail-from: #4a57b2;
+  --rail-to: #36418c;
+  --top-from: #3d4895;
+  --top-to: #4e5cb8;
 }
 
-@keyframes login-radar {
-  0% {
-    transform: scale(0.82);
-    opacity: 0.65;
-  }
-  70%,
-  100% {
-    transform: scale(1.4);
-    opacity: 0;
-  }
+.shell-rail {
+  background: linear-gradient(
+    180deg,
+    var(--rail-from) 0%,
+    color-mix(in srgb, var(--rail-from) 55%, var(--rail-to)) 55%,
+    var(--rail-to) 100%
+  );
 }
 
+.shell-topbar {
+  background: linear-gradient(
+    90deg,
+    var(--top-from) 0%,
+    color-mix(in srgb, var(--top-from) 35%, var(--top-to)) 55%,
+    var(--top-to) 100%
+  );
+}
+
+.shell-sidebar {
+  background: var(--color-card);
+}
+
+/* Login page surfaces */
+.login-page {
+  background: #e7ebf6;
+}
+
+.login-card {
+  background: #ffffff;
+  box-shadow:
+    0 36px 90px -46px rgba(29, 42, 107, 0.6),
+    0 2px 8px rgba(29, 42, 107, 0.08);
+}
+
+.login-brand-panel {
+  background: #ffffff;
+  border-color: #e7eaf5;
+}
+
+.login-form-panel {
+  background: #f3f4fb;
+}
+
+.login-rail {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rail-from) 78%, white) 0%, var(--rail-from) 100%);
+}
+
+.login-input {
+  background: #ffffff;
+  border: 1px solid #d5d9ea;
+  color: var(--color-ink);
+}
+
+.login-input::placeholder {
+  color: #9ba1bb;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 18%, transparent);
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.login-visual {
+  background: linear-gradient(98deg, #1a338a 0%, #182e78 16%, #112257 48%, #0d173b 72%, #081024 100%);
+}
+
+html.dark .login-page {
+  background: #070b1a;
+}
+
+html.dark .login-card {
+  background: #121834;
+  box-shadow:
+    0 36px 90px -40px rgba(0, 0, 0, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .login-brand-panel {
+  background: #121834;
+  border-color: #242c54;
+}
+
+html.dark .login-form-panel {
+  background: #171e3d;
+}
+
+html.dark .login-input {
+  background: #0d1330;
+  border-color: #2c355e;
+  color: #e6e9f8;
+}
+
+html.dark .login-input::placeholder {
+  color: #6f789b;
+}
+
+html.dark .login-input:-webkit-autofill,
+html.dark .login-input:-webkit-autofill:hover,
+html.dark .login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e6e9f8;
+  caret-color: #e6e9f8;
+  box-shadow: 0 0 0 1000px #0d1330 inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Colour themes · 12 palettes selectable from the UI */
+html[data-theme="blue"] {
+  --rail-from: #2f5fd0;
+  --rail-to: #1b3d93;
+  --top-from: #1f47a8;
+  --top-to: #2f62d4;
+}
+
+html[data-theme="blue"]:not(.dark) {
+  --color-teal: #2563eb;
+  --color-teal-2: #1d4ed8;
+  --color-teal-soft: #e8efff;
+}
+
+html.dark[data-theme="blue"] {
+  --color-teal: #4f83e8;
+  --color-teal-2: #a9c4ff;
+  --color-teal-soft: #16264d;
+}
+
+html[data-theme="sky"] {
+  --rail-from: #0b7db8;
+  --rail-to: #065480;
+  --top-from: #075e94;
+  --top-to: #0b8fd0;
+}
+
+html[data-theme="sky"]:not(.dark) {
+  --color-teal: #0284c7;
+  --color-teal-2: #0369a1;
+  --color-teal-soft: #e0f2fe;
+}
+
+html.dark[data-theme="sky"] {
+  --color-teal: #38a8e8;
+  --color-teal-2: #9bd8ff;
+  --color-teal-soft: #0f2a44;
+}
+
+html[data-theme="teal"] {
+  --rail-from: #0e827d;
+  --rail-to: #085653;
+  --top-from: #0a6b67;
+  --top-to: #119d97;
+}
+
+html[data-theme="teal"]:not(.dark) {
+  --color-teal: #0f8f8a;
+  --color-teal-2: #0b6f6b;
+  --color-teal-soft: #dff5f4;
+}
+
+html.dark[data-theme="teal"] {
+  --color-teal: #2cb3ad;
+  --color-teal-2: #93e6e2;
+  --color-teal-soft: #0d2f2e;
+}
+
+html[data-theme="emerald"] {
+  --rail-from: #1c8a59;
+  --rail-to: #0f5a39;
+  --top-from: #136f48;
+  --top-to: #23a56a;
+}
+
+html[data-theme="emerald"]:not(.dark) {
+  --color-teal: #1f9a62;
+  --color-teal-2: #16784c;
+  --color-teal-soft: #e3f6ec;
+}
+
+html.dark[data-theme="emerald"] {
+  --color-teal: #2fb87a;
+  --color-teal-2: #97e6bf;
+  --color-teal-soft: #0e2f20;
+}
+
+html[data-theme="amber"] {
+  --rail-from: #a85b08;
+  --rail-to: #6f3b05;
+  --top-from: #8a4a07;
+  --top-to: #bd6a0d;
+}
+
+html[data-theme="amber"]:not(.dark) {
+  --color-teal: #b45309;
+  --color-teal-2: #92400e;
+  --color-teal-soft: #fdf1df;
+}
+
+html.dark[data-theme="amber"] {
+  --color-teal: #d9881f;
+  --color-teal-2: #f5cf8a;
+  --color-teal-soft: #3a2a0d;
+}
+
+html[data-theme="orange"] {
+  --rail-from: #b03c0b;
+  --rail-to: #712607;
+  --top-from: #8f300a;
+  --top-to: #c94a11;
+}
+
+html[data-theme="orange"]:not(.dark) {
+  --color-teal: #c2410c;
+  --color-teal-2: #9a3412;
+  --color-teal-soft: #ffedd5;
+}
+
+html.dark[data-theme="orange"] {
+  --color-teal: #e2652b;
+  --color-teal-2: #ffc39a;
+  --color-teal-soft: #3d1f0f;
+}
+
+html[data-theme="rose"] {
+  --rail-from: #a82f4c;
+  --rail-to: #701f33;
+  --top-from: #8c2740;
+  --top-to: #c23a5c;
+}
+
+html[data-theme="rose"]:not(.dark) {
+  --color-teal: #be3455;
+  --color-teal-2: #9c2743;
+  --color-teal-soft: #fde8ee;
+}
+
+html.dark[data-theme="rose"] {
+  --color-teal: #e05a7a;
+  --color-teal-2: #ffb3c4;
+  --color-teal-soft: #3a1722;
+}
+
+html[data-theme="crimson"] {
+  --rail-from: #a01a1a;
+  --rail-to: #681111;
+  --top-from: #861616;
+  --top-to: #c22222;
+}
+
+html[data-theme="crimson"]:not(.dark) {
+  --color-teal: #b91c1c;
+  --color-teal-2: #991b1b;
+  --color-teal-soft: #fee2e2;
+}
+
+html.dark[data-theme="crimson"] {
+  --color-teal: #d94343;
+  --color-teal-2: #ffaaaa;
+  --color-teal-soft: #3a1414;
+}
+
+html[data-theme="violet"] {
+  --rail-from: #6f33d6;
+  --rail-to: #491f91;
+  --top-from: #5626ad;
+  --top-to: #8044ef;
+}
+
+html[data-theme="violet"]:not(.dark) {
+  --color-teal: #7c3aed;
+  --color-teal-2: #6d28d9;
+  --color-teal-soft: #f0e9ff;
+}
+
+html.dark[data-theme="violet"] {
+  --color-teal: #9a72f5;
+  --color-teal-2: #c9b4ff;
+  --color-teal-soft: #241a45;
+}
+
+html[data-theme="purple"] {
+  --rail-from: #6f428a;
+  --rail-to: #482a57;
+  --top-from: #58316f;
+  --top-to: #8654a6;
+}
+
+html[data-theme="purple"]:not(.dark) {
+  --color-teal: #7b4a99;
+  --color-teal-2: #62377d;
+  --color-teal-soft: #f2e9f7;
+}
+
+html.dark[data-theme="purple"] {
+  --color-teal: #a26cc0;
+  --color-teal-2: #d3b3e6;
+  --color-teal-soft: #2e1d3a;
+}
+
+html[data-theme="slate"] {
+  --rail-from: #42505f;
+  --rail-to: #2c3745;
+  --top-from: #323f4f;
+  --top-to: #4d5c6e;
+}
+
+html[data-theme="slate"]:not(.dark) {
+  --color-teal: #475569;
+  --color-teal-2: #334155;
+  --color-teal-soft: #eef1f5;
+}
+
+html.dark[data-theme="slate"] {
+  --color-teal: #8899ad;
+  --color-teal-2: #c3cede;
+  --color-teal-soft: #1f2733;
+}
+
+/* Login + dashboard motion */
 @keyframes login-twinkle {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.25;
   }
   50% {
     opacity: 0.95;
-  }
-}
-
-@keyframes login-dash {
-  to {
-    stroke-dashoffset: -44;
   }
 }
 
@@ -109,57 +448,64 @@ table thead {
   }
 }
 
-.login-spin {
-  animation: login-spin 16s linear infinite;
+@keyframes login-visual-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
 }
 
-.login-spin-reverse {
-  animation: login-spin-reverse 40s linear infinite;
+@keyframes login-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
-.login-radar {
-  animation: login-radar 4.5s cubic-bezier(0.21, 0.53, 0.56, 0.8) infinite;
+@keyframes dash-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.login-radar-delayed {
-  animation-delay: 2.25s;
+.login-visual-art {
+  animation: login-visual-drift 28s ease-in-out infinite alternate;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+.login-visual-glow {
+  animation: login-glow-pulse 6s ease-in-out infinite;
 }
 
 .login-twinkle {
   animation: login-twinkle 3.5s ease-in-out infinite;
 }
 
-.login-twinkle-delay {
-  animation: login-twinkle 4.5s ease-in-out 1.5s infinite;
-}
-
-.login-dash {
-  animation: login-dash 3s linear infinite;
-}
-
-.login-orbit {
-  animation: login-spin 26s linear infinite;
-}
-
-.login-orbit-fast {
-  animation: login-spin-reverse 18s linear infinite;
-}
-
 .login-fade-up {
-  animation: login-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: login-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dash-pop {
+  animation: dash-pop 0.16s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-spin,
-  .login-spin-reverse,
-  .login-radar,
-  .login-radar-delayed,
+  .login-visual-art,
+  .login-visual-glow,
   .login-twinkle,
-  .login-twinkle-delay,
-  .login-dash,
-  .login-orbit,
-  .login-orbit-fast,
-  .login-fade-up {
+  .login-fade-up,
+  .dash-pop {
     animation: none !important;
   }
 }

@@ -4,6 +4,103 @@
  */
 
 export interface paths {
+    "/api/v1/mes/postback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MesPostbackRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MesPostbackResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/sensor-readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SensorReadingResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SensorReadingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SensorReadingResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -644,6 +741,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiKeyResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateApiKeyRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateApiKeyResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiKeyResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workflow-definitions": {
         parameters: {
             query?: never;
@@ -1086,15 +1278,3404 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/procurement/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateVendorRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/vendors/{id}/blacklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BlacklistVendorRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePurchaseRequestRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-requests/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-requests/{id}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttachRequisitionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-requests/from-replenishment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FromReplenishmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/budget-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    costCentre: string;
+                    accountCode: string;
+                    fiscalYear?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetAvailabilityResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePurchaseOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}/pre-audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GateCheckResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/purchase-orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/goods-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoodsReceiptResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PostGoodsReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoodsReceiptResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/goods-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoodsReturnResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReturnGoodsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoodsReturnResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/vendor-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorInvoiceResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CaptureInvoiceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorInvoiceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/vendor-invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorInvoiceResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/vendor-invoices/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["ReleaseInvoiceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorInvoiceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/payment-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentProposalResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePaymentProposalRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentProposalResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/payment-proposals/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentProposalResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/payment-proposals/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentProposalResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/landed-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    orderId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandedCostResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PostLandedCostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandedCostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateItemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WarehouseNode"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/warehouses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateWarehouseRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WarehouseNode"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateStoreRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreNode"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/bins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBinRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BinNode"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    itemId?: string;
+                    storeId?: string;
+                    status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockOnHandRow"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    itemId?: string;
+                    storeId?: string;
+                    batchId?: string;
+                    sourceType?: string;
+                    page?: number | string;
+                    pageSize?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockLedgerPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssueStockRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IssueStockResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/status-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeStockStatusRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTransferRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/cycle-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CycleCountResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCycleCountRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CycleCountResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/cycle-counts/{id}/approve-adjustment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["ApproveCycleCountAction"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CycleCountResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InventoryAlertResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/replenishment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReplenishmentSuggestion"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/work-centres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkCentreResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateWorkCentreRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkCentreResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/boms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BomResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBomRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BomResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/boms/{id}/roll-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CostRollupResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/mrp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    bomId: string;
+                    quantity: number | string;
+                    horizonDays?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MrpResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/mrp/draft-pr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateMrpDraftPrRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchaseRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateProductionOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/issue-materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/operations/{operationId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    operationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["ConfirmOperationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiveProductionOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/orders/{id}/variance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductionVarianceResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/mes-postbacks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MesPostbackResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/oee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OeeRowResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssetResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssetResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssetResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateWorkOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssuePartRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["CompleteWorkOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceWorkOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/preventive-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PreventiveScheduleResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePreventiveScheduleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PreventiveScheduleResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/preventive/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunPreventiveResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReliabilityResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateAccountRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/tax-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TaxRuleResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTaxRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TaxRuleResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    year?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeriodResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/periods/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["PeriodActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeriodResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/periods/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["PeriodActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeriodResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    fiscalYear?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBudgetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/budget-vs-actual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    fiscalYear?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/journals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    sourceType?: string;
+                    take?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JournalResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    year?: number | string;
+                    month?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrialBalanceResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/ap-reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApReconciliationResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            type: string;
+            isActive: boolean;
+        };
         ActOnTaskRequest: {
             reason: null | string;
         };
+        ApiKeyResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            scopes: string[];
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: date-time */
+            revokedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            isActive: boolean;
+        };
+        ApproveCycleCountAction: {
+            reason: null | string;
+        };
+        ApReconciliationResponse: {
+            glAccountCode: string;
+            /** Format: double */
+            glBalance: number | string;
+            /** Format: double */
+            subledgerBalance: number | string;
+            /** Format: double */
+            difference: number | string;
+            /** Format: int32 */
+            invoiceCount: number | string;
+            /** Format: date-time */
+            asOf: string;
+        };
+        AssetReliabilityRow: {
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            type: string;
+            criticality: string;
+            status: string;
+            /** Format: double */
+            operatingHours: number | string;
+            /** Format: int32 */
+            breakdowns: number | string;
+            /** Format: double */
+            downtimeHours: number | string;
+            /** Format: double */
+            mtbfHours: null | number | string;
+            /** Format: double */
+            mttrHours: number | string;
+            /** Format: double */
+            availabilityPercent: number | string;
+            /** Format: int32 */
+            preventiveTotal: number | string;
+            /** Format: int32 */
+            preventiveOnTime: number | string;
+            /** Format: double */
+            preventiveCompliancePercent: number | string;
+            /** Format: double */
+            maintenanceCost: number | string;
+            /** Format: int32 */
+            openWorkOrders: number | string;
+        };
+        AssetResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            type: string;
+            /** Format: uuid */
+            parentId: null | string;
+            parentCode: null | string;
+            criticality: string;
+            status: string;
+            manufacturer: null | string;
+            model: null | string;
+            serialNo: null | string;
+            /** Format: date */
+            installedAt: null | string;
+            /** Format: double */
+            operatingHours: number | string;
+            monitoredMetric: null | string;
+            /** Format: double */
+            alertThreshold: null | number | string;
+            thresholdDirection: null | string;
+            notes: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AssignRolesRequest: {
             roles: string[];
+        };
+        AttachRequisitionRequest: {
+            attachmentName: null | string;
         };
         AuditDailyCount: {
             /** Format: date */
@@ -1161,14 +4742,402 @@ export interface components {
             /** Format: date-time */
             checkedAt: string;
         };
+        BinNode: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            storeId: string;
+            code: string;
+            name: string;
+        };
+        BlacklistVendorRequest: {
+            isBlacklisted: boolean;
+            reason: null | string;
+        };
+        BomLineInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: double */
+            quantity: number | string;
+        };
+        BomLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            scrapMultiplier: number | string;
+            /** Format: double */
+            standardUnitCost: number | string;
+            /** Format: double */
+            lineStandardCost: number | string;
+        };
+        BomOperationInput: {
+            /** Format: int32 */
+            sequence: number | string;
+            name: string;
+            /** Format: uuid */
+            workCentreId: string;
+            /** Format: double */
+            standardMinutes: number | string;
+        };
+        BomOperationResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            sequence: number | string;
+            name: string;
+            /** Format: uuid */
+            workCentreId: string;
+            workCentreCode: string;
+            /** Format: double */
+            standardMinutes: number | string;
+            /** Format: double */
+            hourlyRate: number | string;
+            /** Format: double */
+            overheadRatePerHour: number | string;
+            /** Format: double */
+            labourCost: number | string;
+            /** Format: double */
+            overheadCost: number | string;
+        };
+        BomResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            productItemId: string;
+            productItemCode: string;
+            productItemName: string;
+            route: string;
+            projectType: string;
+            /** Format: double */
+            scrapPercent: number | string;
+            isActive: boolean;
+            /** Format: double */
+            standardMaterialCost: number | string;
+            /** Format: double */
+            standardLabourCost: number | string;
+            /** Format: double */
+            standardOverheadCost: number | string;
+            /** Format: double */
+            standardTotalCost: number | string;
+            /** Format: date-time */
+            rolledUpAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["BomLineResponse"][];
+            operations: components["schemas"]["BomOperationResponse"][];
+        };
+        BudgetAvailabilityResponse: {
+            /** Format: uuid */
+            accountId: string;
+            accountCode: string;
+            costCentre: string;
+            /** Format: int32 */
+            fiscalYear: number | string;
+            hasBudget: boolean;
+            /** Format: double */
+            budgetAmount: number | string;
+            /** Format: double */
+            actual: number | string;
+            /** Format: double */
+            committed: number | string;
+            /** Format: double */
+            available: number | string;
+        };
+        BudgetResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            fiscalYear: number | string;
+            costCentre: string;
+            /** Format: uuid */
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            /** Format: double */
+            amount: number | string;
+            /** Format: double */
+            actual: number | string;
+            /** Format: double */
+            variance: number | string;
+            /** Format: double */
+            utilizationPercent: number | string;
+        };
+        CaptureInvoiceRequest: {
+            /** Format: uuid */
+            orderId: string;
+            vendorInvoiceNo: string;
+            /** Format: date-time */
+            invoiceDate: null | string;
+            /** Format: date */
+            dueDate: null | string;
+            /** Format: double */
+            taxAmount: null | number | string;
+            lines: null | components["schemas"]["VendorInvoiceLineInput"][];
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        ChangeStockStatusRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: uuid */
+            batchId: null | string;
+            fromStatus: string;
+            toStatus: string;
+            /** Format: double */
+            quantity: number | string;
+            reason: string;
+        };
+        CompleteWorkOrderRequest: {
+            /** Format: double */
+            actualHours: null | number | string;
+            /** Format: double */
+            downtimeMinutes: null | number | string;
+            failureCode: null | string;
+            causeCode: null | string;
+            rcaText: null | string;
+            notes: null | string;
+        };
+        ConfirmOperationRequest: {
+            /** Format: double */
+            actualMinutes: null | number | string;
+        };
+        CostRollupLine: {
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            scrapMultiplier: number | string;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            extendedCost: number | string;
+            fromSubAssembly: boolean;
+        };
+        CostRollupResponse: {
+            /** Format: uuid */
+            bomId: string;
+            bomCode: string;
+            productItemCode: string;
+            productItemName: string;
+            /** Format: double */
+            scrapPercent: number | string;
+            /** Format: double */
+            materialCost: number | string;
+            /** Format: double */
+            labourCost: number | string;
+            /** Format: double */
+            overheadCost: number | string;
+            /** Format: double */
+            totalCost: number | string;
+            /** Format: date-time */
+            rolledUpAt: string;
+            lines: components["schemas"]["CostRollupLine"][];
+            operations: components["schemas"]["BomOperationResponse"][];
+        };
+        CreateAccountRequest: {
+            code: string;
+            name: string;
+            type: string;
+        };
+        CreateApiKeyRequest: {
+            name: string;
+            scopes: null | string[];
+            /** Format: date-time */
+            expiresAt: null | string;
+        };
+        CreateApiKeyResponse: {
+            apiKey: components["schemas"]["ApiKeyResponse"];
+            rawKey: string;
+        };
+        CreateAssetRequest: {
+            code: string;
+            name: string;
+            type: string;
+            /** Format: uuid */
+            parentId: null | string;
+            criticality: null | string;
+            status: null | string;
+            manufacturer: null | string;
+            model: null | string;
+            serialNo: null | string;
+            /** Format: date */
+            installedAt: null | string;
+            /** Format: double */
+            operatingHours: null | number | string;
+            monitoredMetric: null | string;
+            /** Format: double */
+            alertThreshold: null | number | string;
+            thresholdDirection: null | string;
+            notes: null | string;
+        };
+        CreateBinRequest: {
+            /** Format: uuid */
+            storeId: string;
+            code: string;
+            name: string;
+        };
+        CreateBomRequest: {
+            code: string;
+            name: string;
+            /** Format: uuid */
+            productItemId: string;
+            route: null | string;
+            projectType: null | string;
+            /** Format: double */
+            scrapPercent: null | number | string;
+            lines: null | components["schemas"]["BomLineInput"][];
+            operations: null | components["schemas"]["BomOperationInput"][];
+        };
+        CreateBudgetRequest: {
+            /** Format: int32 */
+            fiscalYear: number | string;
+            costCentre: string;
+            accountCode: string;
+            /** Format: double */
+            amount: number | string;
+        };
+        CreateCycleCountRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            batchId: null | string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            countedQuantity: number | string;
+        };
+        CreateItemRequest: {
+            code: string;
+            name: string;
+            category: string;
+            uom: string;
+            purchaseUom: null | string;
+            /** Format: double */
+            uomConversion: null | number | string;
+            /** Format: double */
+            standardCost: number | string;
+            /** Format: double */
+            priceTolerancePercent: null | number | string;
+            /** Format: double */
+            quantityTolerancePercent: null | number | string;
+            /** Format: double */
+            minStock: number | string;
+            /** Format: double */
+            maxStock: number | string;
+            /** Format: double */
+            safetyStock: number | string;
+        };
+        CreateMrpDraftPrRequest: {
+            /** Format: uuid */
+            bomId: string;
+            /** Format: double */
+            quantity: number | string;
+            costCentre: null | string;
+            accountCode: null | string;
+        };
+        CreatePaymentProposalRequest: {
+            invoiceIds: null | string[];
+            notes: null | string;
+        };
+        CreatePreventiveScheduleRequest: {
+            /** Format: uuid */
+            assetId: string;
+            name: string;
+            taskDescription: null | string;
+            /** Format: int32 */
+            frequencyDays: number | string;
+            priority: null | string;
+            /** Format: date */
+            nextDueAt: null | string;
+        };
+        CreateProductionOrderRequest: {
+            /** Format: uuid */
+            bomId: string;
+            /** Format: double */
+            quantityPlanned: number | string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            costCentre: null | string;
+            /** Format: date */
+            dueDate: null | string;
+            notes: null | string;
+        };
+        CreatePurchaseOrderRequest: {
+            /** Format: uuid */
+            prId: string;
+            /** Format: uuid */
+            vendorId: string;
+            currency: null | string;
+            incoterms: null | string;
+            lcReference: null | string;
+            /** Format: date */
+            expectedDate: null | string;
+            notes: null | string;
+        };
+        CreatePurchaseRequestRequest: {
+            title: string;
+            costCentre: string;
+            accountCode: string;
+            justification: null | string;
+            attachmentName: null | string;
+            lines: null | components["schemas"]["PurchaseRequestLineInput"][];
         };
         CreateRoleRequest: {
             name: string;
             description: null | string;
             permissions: null | string[];
+        };
+        CreateStoreRequest: {
+            /** Format: uuid */
+            warehouseId: string;
+            code: string;
+            name: string;
+        };
+        CreateTaxRuleRequest: {
+            code: string;
+            name: string;
+            /** Format: double */
+            ratePercent: number | string;
+        };
+        CreateTransferRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            batchId: null | string;
+            /** Format: uuid */
+            fromStoreId: string;
+            /** Format: uuid */
+            fromBinId: string;
+            /** Format: uuid */
+            toStoreId: string;
+            /** Format: uuid */
+            toBinId: string;
+            /** Format: double */
+            quantity: number | string;
+            scanCode: string;
+            reason: null | string;
         };
         CreateUserRequest: {
             email: string;
@@ -1176,15 +5145,403 @@ export interface components {
             password: string;
             roles: null | string[];
         };
+        CreateVendorRequest: {
+            code: string;
+            name: string;
+            taxNumber: null | string;
+            category: null | string;
+            email: null | string;
+            phone: null | string;
+        };
+        CreateWarehouseRequest: {
+            code: string;
+            name: string;
+        };
+        CreateWorkCentreRequest: {
+            code: string;
+            name: string;
+            /** Format: double */
+            hourlyRate: number | string;
+            /** Format: double */
+            overheadRatePerHour: number | string;
+        };
+        CreateWorkOrderRequest: {
+            /** Format: uuid */
+            assetId: string;
+            type: string;
+            title: string;
+            description: null | string;
+            priority: null | string;
+            /** Format: date */
+            scheduledDate: null | string;
+            assignedTo: null | string;
+        };
+        CycleCountResponse: {
+            /** Format: uuid */
+            id: string;
+            countNo: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: uuid */
+            storeId: string;
+            storeCode: string;
+            /** Format: uuid */
+            binId: string;
+            binCode: string;
+            /** Format: double */
+            systemQuantity: number | string;
+            /** Format: double */
+            countedQuantity: number | string;
+            /** Format: double */
+            variance: number | string;
+            status: string;
+            reason: null | string;
+            /** Format: date-time */
+            approvedAt: null | string;
+        };
         DelegateTaskRequest: {
             delegateToEmail: string;
             /** Format: date-time */
             validTo: null | string;
         };
+        FromReplenishmentRequest: {
+            costCentre: string;
+            accountCode: string;
+            itemIds: null | string[];
+        };
+        GateCheckResponse: {
+            name: string;
+            passed: boolean;
+            message: string;
+        };
+        GoodsReceiptLineInput: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: double */
+            quantity: number | string;
+            batchNo: null | string;
+            /** Format: date */
+            expiryDate: null | string;
+            qcHold: boolean;
+        };
+        GoodsReceiptLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: double */
+            quantity: number | string;
+            batchNo: string;
+            /** Format: uuid */
+            batchId: null | string;
+            /** Format: date */
+            expiryDate: null | string;
+            qcHold: boolean;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            lineTotal: number | string;
+        };
+        GoodsReceiptResponse: {
+            /** Format: uuid */
+            id: string;
+            grnNo: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNo: string;
+            /** Format: uuid */
+            vendorId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            status: string;
+            /** Format: date-time */
+            receivedAt: string;
+            notes: null | string;
+            /** Format: double */
+            totalAmount: number | string;
+            lines: components["schemas"]["GoodsReceiptLineResponse"][];
+        };
+        GoodsReturnResponse: {
+            /** Format: uuid */
+            id: string;
+            returnNo: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNo: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            totalAmount: number | string;
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InventoryAlertResponse: {
+            type: string;
+            severity: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            batchNo: null | string;
+            storeCode: null | string;
+            message: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: date */
+            expiryDate: null | string;
+        };
+        IssueLine: {
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: date */
+            expiryDate: null | string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            cost: number | string;
+        };
+        IssuePartRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            quantity: number | string;
+            notes: null | string;
+        };
+        IssueStockRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: null | string;
+            /** Format: double */
+            quantity: number | string;
+            mode: null | string;
+            costCentre: null | string;
+            notes: null | string;
+        };
+        IssueStockResponse: {
+            issueNo: string;
+            lines: components["schemas"]["IssueLine"][];
+            /** Format: double */
+            totalCost: number | string;
+            /** Format: uuid */
+            journalId: null | string;
+        };
+        ItemResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            category: string;
+            uom: string;
+            purchaseUom: string;
+            /** Format: double */
+            uomConversion: number | string;
+            /** Format: double */
+            standardCost: number | string;
+            /** Format: double */
+            priceTolerancePercent: number | string;
+            /** Format: double */
+            quantityTolerancePercent: number | string;
+            /** Format: double */
+            minStock: number | string;
+            /** Format: double */
+            maxStock: number | string;
+            /** Format: double */
+            safetyStock: number | string;
+            isActive: boolean;
+        };
+        JournalLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            costCentre: null | string;
+            description: string;
+            /** Format: double */
+            debit: number | string;
+            /** Format: double */
+            credit: number | string;
+        };
+        JournalResponse: {
+            /** Format: uuid */
+            id: string;
+            journalNo: string;
+            /** Format: date-time */
+            journalDate: string;
+            sourceType: string;
+            /** Format: uuid */
+            sourceId: null | string;
+            sourceNo: string;
+            description: string;
+            status: string;
+            /** Format: double */
+            totalDebit: number | string;
+            /** Format: double */
+            totalCredit: number | string;
+            lines: components["schemas"]["JournalLineResponse"][];
+        };
         JsonElement: unknown;
+        LandedCostAllocationResponse: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            allocatedAmount: number | string;
+        };
+        LandedCostResponse: {
+            /** Format: uuid */
+            id: string;
+            costNo: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNo: string;
+            description: string;
+            /** Format: double */
+            amount: number | string;
+            allocationMethod: string;
+            status: string;
+            /** Format: date-time */
+            createdAt: string;
+            allocations: components["schemas"]["LandedCostAllocationResponse"][];
+        };
         LoginRequest: {
             email: string;
             password: string;
+        };
+        MaintenanceWorkOrderResponse: {
+            /** Format: uuid */
+            id: string;
+            workOrderNo: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            type: string;
+            title: string;
+            description: null | string;
+            priority: string;
+            status: string;
+            /** Format: date */
+            scheduledDate: null | string;
+            /** Format: date-time */
+            startedAt: null | string;
+            /** Format: date-time */
+            completedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: double */
+            actualHours: null | number | string;
+            /** Format: double */
+            downtimeMinutes: null | number | string;
+            failureCode: null | string;
+            causeCode: null | string;
+            rcaText: null | string;
+            assignedTo: null | string;
+            /** Format: double */
+            partsCost: number | string;
+            /** Format: double */
+            labourCost: number | string;
+            /** Format: double */
+            totalCost: number | string;
+            source: string;
+            notes: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            parts: components["schemas"]["WorkOrderPartResponse"][];
+        };
+        MatchLineResponse: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: double */
+            poQuantity: number | string;
+            /** Format: double */
+            poUnitPrice: number | string;
+            /** Format: double */
+            receivedQuantity: number | string;
+            /** Format: double */
+            invoicedQuantity: number | string;
+            /** Format: double */
+            invoiceUnitPrice: number | string;
+            /** Format: double */
+            priceTolerancePercent: number | string;
+            /** Format: double */
+            quantityTolerancePercent: number | string;
+            /** Format: double */
+            priceVariance: number | string;
+            status: string;
+        };
+        MesPostbackRequest: {
+            /** Format: uuid */
+            productionOrderId: null | string;
+            orderNo: null | string;
+            crew: string;
+            /** Format: int32 */
+            goodCount: number | string;
+            /** Format: int32 */
+            rejectCount: number | string;
+            /** Format: double */
+            downtimeMinutes: number | string;
+            workCentre: null | string;
+            /** Format: date-time */
+            recordedAt: null | string;
+        };
+        MesPostbackResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productionOrderId: string;
+            orderNo: string;
+            crew: string;
+            workCentre: null | string;
+            /** Format: int32 */
+            goodCount: number | string;
+            /** Format: int32 */
+            rejectCount: number | string;
+            /** Format: double */
+            downtimeMinutes: number | string;
+            /** Format: date-time */
+            recordedAt: string;
         };
         MfaConfirmRequest: {
             code: string;
@@ -1208,11 +5565,513 @@ export interface components {
             challengeToken: string;
             code: string;
         };
+        MrpLine: {
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            quantityPerUnit: number | string;
+            /** Format: double */
+            requiredQuantity: number | string;
+            /** Format: double */
+            onHandQuantity: number | string;
+            /** Format: double */
+            openPoQuantity: number | string;
+            /** Format: double */
+            shortageQuantity: number | string;
+            /** Format: double */
+            standardCost: number | string;
+            /** Format: double */
+            estimatedPurchaseCost: number | string;
+        };
+        MrpResponse: {
+            /** Format: uuid */
+            bomId: string;
+            bomCode: string;
+            productItemCode: string;
+            productItemName: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: int32 */
+            horizonDays: number | string;
+            /** Format: double */
+            estimatedShortageCost: number | string;
+            lines: components["schemas"]["MrpLine"][];
+        };
+        OeeRowResponse: {
+            /** Format: uuid */
+            productionOrderId: string;
+            orderNo: string;
+            crew: string;
+            /** Format: int32 */
+            goodCount: number | string;
+            /** Format: int32 */
+            rejectCount: number | string;
+            /** Format: double */
+            downtimeMinutes: number | string;
+            /** Format: double */
+            plannedMinutes: number | string;
+            /** Format: double */
+            qualityPercent: number | string;
+            /** Format: double */
+            availabilityPercent: number | string;
+            /** Format: double */
+            oeePercent: number | string;
+        };
+        PaymentProposalLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoiceId: string;
+            invoiceNo: string;
+            vendorInvoiceNo: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorName: string;
+            /** Format: double */
+            amount: number | string;
+        };
+        PaymentProposalResponse: {
+            /** Format: uuid */
+            id: string;
+            proposalNo: string;
+            status: string;
+            workflowStatus: null | string;
+            /** Format: uuid */
+            workflowInstanceId: null | string;
+            /** Format: double */
+            totalAmount: number | string;
+            notes: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            paidAt: null | string;
+            lines: components["schemas"]["PaymentProposalLineResponse"][];
+        };
+        PaymentResponse: {
+            /** Format: uuid */
+            id: string;
+            paymentNo: string;
+            /** Format: uuid */
+            proposalId: string;
+            proposalNo: string;
+            /** Format: uuid */
+            invoiceId: string;
+            invoiceNo: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorName: string;
+            /** Format: double */
+            amount: number | string;
+            /** Format: date-time */
+            paidAt: string;
+        };
+        PeriodActionRequest: {
+            reason: null | string;
+        };
+        PeriodResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            year: number | string;
+            /** Format: int32 */
+            month: number | string;
+            status: string;
+            /** Format: date-time */
+            closedAt: null | string;
+            closeReason: null | string;
+        };
         PermissionResponse: {
             /** Format: uuid */
             id: string;
             key: string;
             description: null | string;
+        };
+        PostGoodsReceiptRequest: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            notes: null | string;
+            lines: null | components["schemas"]["GoodsReceiptLineInput"][];
+        };
+        PostLandedCostRequest: {
+            /** Format: uuid */
+            orderId: string;
+            description: string;
+            /** Format: double */
+            amount: number | string;
+            allocationMethod: string;
+        };
+        PreventiveScheduleResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            name: string;
+            taskDescription: null | string;
+            /** Format: int32 */
+            frequencyDays: number | string;
+            priority: string;
+            /** Format: date */
+            nextDueAt: string;
+            /** Format: date-time */
+            lastGeneratedAt: null | string;
+            isActive: boolean;
+        };
+        ProductionOrderMaterialResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            quantityPerUnit: number | string;
+            /** Format: double */
+            requiredQuantity: number | string;
+            /** Format: double */
+            issuedQuantity: number | string;
+            /** Format: double */
+            standardUnitCost: number | string;
+            /** Format: double */
+            issuedCost: number | string;
+            /** Format: double */
+            actualUnitCost: number | string;
+        };
+        ProductionOrderOperationResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            sequence: number | string;
+            name: string;
+            /** Format: uuid */
+            workCentreId: string;
+            workCentreCode: string;
+            /** Format: double */
+            standardMinutes: number | string;
+            /** Format: double */
+            actualMinutes: null | number | string;
+            /** Format: double */
+            labourRate: number | string;
+            /** Format: double */
+            overheadRate: number | string;
+            /** Format: double */
+            labourCost: number | string;
+            /** Format: double */
+            overheadCost: number | string;
+            status: string;
+            /** Format: date-time */
+            confirmedAt: null | string;
+        };
+        ProductionOrderResponse: {
+            /** Format: uuid */
+            id: string;
+            orderNo: string;
+            /** Format: uuid */
+            bomId: string;
+            bomCode: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            route: string;
+            projectType: string;
+            /** Format: double */
+            scrapAllowancePercent: number | string;
+            /** Format: double */
+            quantityPlanned: number | string;
+            /** Format: double */
+            quantityGood: number | string;
+            /** Format: double */
+            quantityScrap: number | string;
+            status: string;
+            /** Format: uuid */
+            storeId: string;
+            storeCode: string;
+            /** Format: uuid */
+            binId: string;
+            binCode: string;
+            costCentre: string;
+            /** Format: date */
+            dueDate: null | string;
+            notes: null | string;
+            /** Format: double */
+            standardMaterialCost: number | string;
+            /** Format: double */
+            standardLabourCost: number | string;
+            /** Format: double */
+            standardOverheadCost: number | string;
+            /** Format: double */
+            standardTotalCost: number | string;
+            /** Format: double */
+            actualMaterialCost: number | string;
+            /** Format: double */
+            actualLabourCost: number | string;
+            /** Format: double */
+            actualOverheadCost: number | string;
+            /** Format: double */
+            actualTotalCost: number | string;
+            /** Format: double */
+            unitActualCost: number | string;
+            /** Format: uuid */
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            releasedAt: null | string;
+            /** Format: date-time */
+            receivedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            operations: components["schemas"]["ProductionOrderOperationResponse"][];
+            materials: components["schemas"]["ProductionOrderMaterialResponse"][];
+        };
+        ProductionVarianceLineResponse: {
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: double */
+            standardQty: number | string;
+            /** Format: double */
+            actualQty: number | string;
+            /** Format: double */
+            standardQtyForOutput: number | string;
+            /** Format: double */
+            standardUnitCost: number | string;
+            /** Format: double */
+            actualUnitCost: number | string;
+            /** Format: double */
+            standardCostForOutput: number | string;
+            /** Format: double */
+            actualCost: number | string;
+            /** Format: double */
+            priceVariance: number | string;
+            /** Format: double */
+            usageVariance: number | string;
+            /** Format: double */
+            totalVariance: number | string;
+        };
+        ProductionVarianceResponse: {
+            /** Format: uuid */
+            orderId: string;
+            orderNo: string;
+            status: string;
+            /** Format: double */
+            quantityPlanned: number | string;
+            /** Format: double */
+            quantityGood: number | string;
+            /** Format: double */
+            quantityScrap: number | string;
+            /** Format: double */
+            scrapAllowancePercent: number | string;
+            /** Format: double */
+            standardMaterialPerUnit: number | string;
+            /** Format: double */
+            standardLabourPerUnit: number | string;
+            /** Format: double */
+            standardOverheadPerUnit: number | string;
+            /** Format: double */
+            standardCostPerUnit: number | string;
+            /** Format: double */
+            actualMaterialCost: number | string;
+            /** Format: double */
+            actualLabourCost: number | string;
+            /** Format: double */
+            actualOverheadCost: number | string;
+            /** Format: double */
+            actualTotalCost: number | string;
+            /** Format: double */
+            standardMaterialForOutput: number | string;
+            /** Format: double */
+            standardLabourForOutput: number | string;
+            /** Format: double */
+            standardOverheadForOutput: number | string;
+            /** Format: double */
+            standardTotalForOutput: number | string;
+            /** Format: double */
+            materialVariance: number | string;
+            /** Format: double */
+            priceVariance: number | string;
+            /** Format: double */
+            usageVariance: number | string;
+            /** Format: double */
+            yieldVariance: number | string;
+            /** Format: double */
+            labourVariance: number | string;
+            /** Format: double */
+            overheadVariance: number | string;
+            /** Format: double */
+            rateVariance: number | string;
+            /** Format: double */
+            totalVariance: number | string;
+            lines: components["schemas"]["ProductionVarianceLineResponse"][];
+        };
+        PurchaseOrderLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitPrice: number | string;
+            /** Format: double */
+            receivedQuantity: number | string;
+            /** Format: double */
+            invoicedQuantity: number | string;
+            /** Format: double */
+            lineTotal: number | string;
+        };
+        PurchaseOrderResponse: {
+            /** Format: uuid */
+            id: string;
+            poNo: string;
+            /** Format: uuid */
+            prId: null | string;
+            prNo: null | string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorCode: string;
+            vendorName: string;
+            costCentre: string;
+            accountCode: string;
+            currency: string;
+            incoterms: null | string;
+            lcReference: null | string;
+            status: string;
+            workflowStatus: null | string;
+            /** Format: uuid */
+            workflowInstanceId: null | string;
+            /** Format: uuid */
+            requestedBy: string;
+            /** Format: date-time */
+            orderDate: string;
+            /** Format: date */
+            expectedDate: null | string;
+            /** Format: double */
+            totalAmount: number | string;
+            notes: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["PurchaseOrderLineResponse"][];
+        };
+        PurchaseRequestLineInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitPrice: number | string;
+        };
+        PurchaseRequestLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitPrice: number | string;
+            /** Format: double */
+            lineTotal: number | string;
+        };
+        PurchaseRequestResponse: {
+            /** Format: uuid */
+            id: string;
+            prNo: string;
+            title: string;
+            costCentre: string;
+            /** Format: uuid */
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            justification: null | string;
+            attachmentName: null | string;
+            currency: string;
+            status: string;
+            workflowStatus: null | string;
+            /** Format: uuid */
+            workflowInstanceId: null | string;
+            /** Format: uuid */
+            requestedBy: string;
+            /** Format: double */
+            totalAmount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["PurchaseRequestLineResponse"][];
+        };
+        ReceiveProductionOrderRequest: {
+            /** Format: double */
+            goodQuantity: number | string;
+            /** Format: double */
+            scrapQuantity: number | string;
+            batchNo: null | string;
+            notes: null | string;
+        };
+        ReleaseInvoiceRequest: {
+            reason: null | string;
+        };
+        ReliabilityResponse: {
+            assets: components["schemas"]["AssetReliabilityRow"][];
+            /** Format: double */
+            averageAvailabilityPercent: number | string;
+            /** Format: double */
+            preventiveCompliancePercent: number | string;
+            /** Format: double */
+            totalMaintenanceCost: number | string;
+            /** Format: int32 */
+            openWorkOrders: number | string;
+            /** Format: int32 */
+            totalBreakdowns: number | string;
+        };
+        ReplenishmentSuggestion: {
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: double */
+            onHand: number | string;
+            /** Format: double */
+            minStock: number | string;
+            /** Format: double */
+            safetyStock: number | string;
+            /** Format: double */
+            maxStock: number | string;
+            /** Format: double */
+            suggestedQuantity: number | string;
+            /** Format: double */
+            estimatedCost: number | string;
+        };
+        ReturnGoodsRequest: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: uuid */
+            batchId: null | string;
+            /** Format: double */
+            quantity: number | string;
+            reason: string;
         };
         RoleResponse: {
             /** Format: uuid */
@@ -1224,6 +6083,43 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        RunPreventiveResponse: {
+            /** Format: int32 */
+            generatedCount: number | string;
+            generated: components["schemas"]["MaintenanceWorkOrderResponse"][];
+        };
+        SensorReadingRequest: {
+            /** Format: uuid */
+            assetId: null | string;
+            assetCode: null | string;
+            metric: string;
+            /** Format: double */
+            value: number | string;
+            unit: null | string;
+            /** Format: date-time */
+            recordedAt: null | string;
+        };
+        SensorReadingResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            metric: string;
+            /** Format: double */
+            value: number | string;
+            unit: null | string;
+            /** Format: double */
+            threshold: null | number | string;
+            direction: null | string;
+            breached: boolean;
+            /** Format: uuid */
+            workOrderId: null | string;
+            workOrderNo: null | string;
+            /** Format: date-time */
+            recordedAt: string;
         };
         SessionResponse: {
             /** Format: uuid */
@@ -1240,11 +6136,96 @@ export interface components {
             expiresAt: string;
             isCurrent: boolean;
         };
+        StockLedgerPage: {
+            items: components["schemas"]["StockLedgerRow"][];
+            /** Format: int64 */
+            total: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+        };
+        StockLedgerRow: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: uuid */
+            storeId: string;
+            storeCode: string;
+            storeName: string;
+            /** Format: uuid */
+            binId: string;
+            binCode: string;
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            valueAdjustment: number | string;
+            status: string;
+            sourceType: string;
+            /** Format: uuid */
+            sourceId: null | string;
+            sourceNo: string;
+            notes: null | string;
+        };
+        StockOnHandRow: {
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            uom: string;
+            /** Format: uuid */
+            storeId: string;
+            storeCode: string;
+            storeName: string;
+            /** Format: uuid */
+            binId: string;
+            binCode: string;
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: date */
+            expiryDate: null | string;
+            status: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            value: number | string;
+            /** Format: double */
+            averageCost: number | string;
+        };
+        StoreNode: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            warehouseId: string;
+            code: string;
+            name: string;
+            bins: components["schemas"]["BinNode"][];
+        };
         SubmitWorkflowRequest: {
             definitionName: null | string;
             title: string;
             documentType: null | string;
             payload: null | Record<string, never>;
+        };
+        TaxRuleResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: double */
+            ratePercent: number | string;
+            isActive: boolean;
         };
         TokenResponse: {
             accessToken: string;
@@ -1252,6 +6233,73 @@ export interface components {
             expiresAt: string;
             mustChangePassword: boolean;
             mfaEnrollmentRequired: boolean;
+        };
+        TransferResponse: {
+            /** Format: uuid */
+            id: string;
+            transferNo: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: uuid */
+            batchId: null | string;
+            batchNo: null | string;
+            /** Format: uuid */
+            fromStoreId: string;
+            fromStoreCode: string;
+            /** Format: uuid */
+            fromBinId: string;
+            fromBinCode: string;
+            /** Format: uuid */
+            toStoreId: string;
+            toStoreCode: string;
+            /** Format: uuid */
+            toBinId: string;
+            toBinCode: string;
+            /** Format: double */
+            quantity: number | string;
+            scanCode: string;
+            status: string;
+            reason: null | string;
+            /** Format: date-time */
+            approvedAt: null | string;
+        };
+        TrialBalanceResponse: {
+            /** Format: int32 */
+            fiscalYear: number | string;
+            /** Format: int32 */
+            month: null | number | string;
+            rows: components["schemas"]["TrialBalanceRow"][];
+            /** Format: double */
+            totalDebit: number | string;
+            /** Format: double */
+            totalCredit: number | string;
+            balanced: boolean;
+        };
+        TrialBalanceRow: {
+            /** Format: uuid */
+            accountId: string;
+            accountCode: string;
+            accountName: string;
+            type: string;
+            /** Format: double */
+            debit: number | string;
+            /** Format: double */
+            credit: number | string;
+            /** Format: double */
+            balance: number | string;
+        };
+        UpdateAssetRequest: {
+            criticality: null | string;
+            status: null | string;
+            /** Format: double */
+            operatingHours: null | number | string;
+            monitoredMetric: null | string;
+            /** Format: double */
+            alertThreshold: null | number | string;
+            thresholdDirection: null | string;
+            notes: null | string;
         };
         UpdateRolePermissionsRequest: {
             permissions: string[];
@@ -1271,6 +6319,96 @@ export interface components {
             roles: string[];
             /** Format: date-time */
             createdAt: string;
+        };
+        VendorInvoiceLineInput: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitPrice: number | string;
+        };
+        VendorInvoiceLineResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitPrice: number | string;
+            /** Format: double */
+            lineTotal: number | string;
+        };
+        VendorInvoiceResponse: {
+            /** Format: uuid */
+            id: string;
+            invoiceNo: string;
+            vendorInvoiceNo: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNo: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorName: string;
+            /** Format: date-time */
+            invoiceDate: string;
+            /** Format: date */
+            dueDate: null | string;
+            status: string;
+            matchResult: string;
+            holdReason: null | string;
+            releaseReason: null | string;
+            /** Format: double */
+            subtotal: number | string;
+            /** Format: double */
+            taxAmount: number | string;
+            /** Format: double */
+            totalAmount: number | string;
+            /** Format: double */
+            varianceAmount: number | string;
+            glPosted: boolean;
+            /** Format: date-time */
+            paidAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["VendorInvoiceLineResponse"][];
+            matchLines?: null | components["schemas"]["MatchLineResponse"][];
+        };
+        VendorResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            taxNumber: null | string;
+            category: null | string;
+            email: null | string;
+            phone: null | string;
+            isBlacklisted: boolean;
+            blacklistReason: null | string;
+            isActive: boolean;
+        };
+        WarehouseNode: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            stores: components["schemas"]["StoreNode"][];
+        };
+        WorkCentreResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: double */
+            hourlyRate: number | string;
+            /** Format: double */
+            overheadRatePerHour: number | string;
+            isActive: boolean;
         };
         WorkflowCondition: {
             field: string;
@@ -1350,6 +6488,27 @@ export interface components {
             createdAt: string;
             requestedByEmail: string;
             isOverdue: boolean;
+        };
+        WorkOrderPartResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemCode: string;
+            itemName: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            binId: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            unitCost: number | string;
+            /** Format: double */
+            totalCost: number | string;
+            issueNo: string;
+            /** Format: date-time */
+            issuedAt: string;
         };
     };
     responses: never;
