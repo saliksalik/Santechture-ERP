@@ -121,7 +121,7 @@ function InspectionsContent() {
           },
         }),
       );
-      setSuccess(`Inspection ${created.inspectionNo} recorded for ${created.unitSerial} at ${humanize(created.stageCode)} — record a disposition to clear or block the QC gate.`);
+      setSuccess(`Inspection ${created.inspectionNo} recorded for ${created.unitSerial} at ${humanize(created.stageCode)} - record a disposition to clear or block the QC gate.`);
       setUnitSerial("");
       setNotes("");
       setDefectCodeId("");
@@ -137,7 +137,7 @@ function InspectionsContent() {
     <div className="space-y-5">
       <PageHeader
         title="Quality Inspections"
-        subtitle="Stage checklists, pass/fail results and QC dispositions — an accepted disposition clears the TESTING gate; block/reject auto-raises an NCM"
+        subtitle="Stage checklists, pass/fail results and QC dispositions - an accepted disposition clears the TESTING gate; block/reject auto-raises an NCM"
       />
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
@@ -305,7 +305,7 @@ function InspectionsContent() {
                         <Badge tone="warn">Pending</Badge>
                       )}
                     </Td>
-                    <Td className="font-mono text-[11px] text-ink-2">{inspection.ncmNo ?? "—"}</Td>
+                    <Td className="font-mono text-[11px] text-ink-2">{inspection.ncmNo ?? "-"}</Td>
                     <Td className="whitespace-nowrap text-[11px] text-muted">{formatDateTime(inspection.inspectedAt)}</Td>
                     <Td>
                       {canRecord && !inspection.disposition ? (
@@ -387,7 +387,7 @@ function DispositionModal({
   return (
     <Modal
       open
-      title={`Disposition — ${inspection.inspectionNo}`}
+      title={`Disposition - ${inspection.inspectionNo}`}
       onClose={onClose}
       footer={
         <>
@@ -407,10 +407,10 @@ function DispositionModal({
         <label className="block text-sm">
           <span className="mb-1 block text-ink-2">Disposition</span>
           <Select value={disposition} onChange={(event) => setDisposition(event.target.value)}>
-            <option value="accept">Accept — clears QC gate</option>
+            <option value="accept">Accept - clears QC gate</option>
             <option value="rework">Rework</option>
-            <option value="block">Block — raises NCM</option>
-            <option value="reject">Reject — raises NCM</option>
+            <option value="block">Block - raises NCM</option>
+            <option value="reject">Reject - raises NCM</option>
           </Select>
         </label>
         <label className="block text-sm">

@@ -40,7 +40,7 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await expect(page.getByText(`Confirmed 2 operations for ${orderNo}.`)).toBeVisible();
 
     await orderRow.getByRole("button", { name: "Receive output", exact: true }).click();
-    const receiveDialog = page.getByRole("dialog", { name: `Receive output — ${orderNo}` });
+    const receiveDialog = page.getByRole("dialog", { name: `Receive output - ${orderNo}` });
     await expect(receiveDialog).toBeVisible();
     await receiveDialog.getByLabel("Good quantity", { exact: true }).fill("2");
     await receiveDialog.getByLabel("Scrap quantity", { exact: true }).fill("0.06");
@@ -66,7 +66,7 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await expect(
       page.getByText(/Cost rolled up for BOM-FG: material 896\.01, labour 67\.50, overhead 25\.00, total 988\.51 per unit\./u),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Cost roll-up result — BOM-FG/u })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Cost roll-up result - BOM-FG/u })).toBeVisible();
     await expect(page.getByText("Sub-assembly", { exact: true })).toBeVisible();
     await screenshot(page, "phase3-boms.png");
 
@@ -135,7 +135,7 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await expect(page.getByText(new RegExp(`Work order ${mwoNo} started`, "u"))).toBeVisible();
 
     await woRow.getByRole("button", { name: "Issue part", exact: true }).click();
-    const partDialog = page.getByRole("dialog", { name: `Issue part — ${mwoNo}` });
+    const partDialog = page.getByRole("dialog", { name: `Issue part - ${mwoNo}` });
     await expect(partDialog).toBeVisible();
     await selectByText(partDialog.getByLabel("Spare item"), "ITM-9000");
     await partDialog.getByLabel("Store").selectOption({ label: "ST-CENTRAL · Central Store" });
@@ -143,10 +143,10 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await partDialog.getByLabel("Quantity", { exact: true }).fill("1");
     await partDialog.getByLabel("Notes", { exact: true }).fill("Replace failed fan");
     await partDialog.getByRole("button", { name: "Issue part", exact: true }).click();
-    await expect(page.getByText(`Part issued to ${mwoNo} — parts cost 35.00.`)).toBeVisible();
+    await expect(page.getByText(`Part issued to ${mwoNo} - parts cost 35.00.`)).toBeVisible();
 
     await woRow.getByRole("button", { name: "Complete", exact: true }).click();
-    const completeDialog = page.getByRole("dialog", { name: `Complete work order — ${mwoNo}` });
+    const completeDialog = page.getByRole("dialog", { name: `Complete work order - ${mwoNo}` });
     await expect(completeDialog).toBeVisible();
     await completeDialog.getByLabel("Failure code", { exact: true }).fill("FAN_FAIL");
     await completeDialog.getByLabel("Cause code", { exact: true }).fill("BEARING_WEAR");
@@ -156,7 +156,7 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await completeDialog.getByLabel("Actual hours", { exact: true }).fill("2");
     await completeDialog.getByLabel("Downtime minutes", { exact: true }).fill("150");
     await completeDialog.getByRole("button", { name: "Complete work order", exact: true }).click();
-    await expect(page.getByText(`Work order ${mwoNo} completed — labour 90.00, downtime 150 min.`)).toBeVisible();
+    await expect(page.getByText(`Work order ${mwoNo} completed - labour 90.00, downtime 150 min.`)).toBeVisible();
 
     await woRow.getByRole("button", { name: "Close", exact: true }).click();
     await expect(page.getByText(`Work order ${mwoNo} closed.`)).toBeVisible();
@@ -208,7 +208,7 @@ test.describe("Phase 3 · Production, Costing & Maintenance", () => {
     await expect(newAssetRow).toContainText("temperature > 70");
 
     await newAssetRow.getByRole("button", { name: "Edit", exact: true }).click();
-    const editDialog = page.getByRole("dialog", { name: "Edit asset — EQ-ANT-01" });
+    const editDialog = page.getByRole("dialog", { name: "Edit asset - EQ-ANT-01" });
     await expect(editDialog).toBeVisible();
     await editDialog.getByLabel("Asset status").selectOption("maintenance");
     await editDialog.getByRole("button", { name: "Save changes", exact: true }).click();

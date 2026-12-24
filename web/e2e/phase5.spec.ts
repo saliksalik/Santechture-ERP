@@ -21,7 +21,7 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     await expect(desertPriceRow).toContainText("640.00");
 
     await customersCard.locator("tr", { hasText: "CUST-1002" }).getByRole("button", { name: "Exposure", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Exposure & statement — Desert Site Contractors", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Exposure & statement - Desert Site Contractors", exact: true })).toBeVisible();
     await expect(page.getByText("8,000.00").first()).toBeVisible();
     await customersCard.locator("tr", { hasText: "CUST-1002" }).getByRole("button", { name: "Hide", exact: true }).click();
 
@@ -78,7 +78,7 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     const orderRow = ordersCard.locator("tr", { hasText: soNo });
     await expect(orderRow).toContainText("Credit Hold");
     await orderRow.getByRole("button", { name: "Release credit", exact: true }).click();
-    const releaseDialog = page.getByRole("dialog", { name: `Release credit hold — ${soNo}` });
+    const releaseDialog = page.getByRole("dialog", { name: `Release credit hold - ${soNo}` });
     await expect(releaseDialog).toBeVisible();
     await releaseDialog.getByLabel("Release notes", { exact: true }).fill("Finance approved strategic override");
     await releaseDialog.getByRole("button", { name: "Release order", exact: true }).click();
@@ -134,7 +134,7 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     await partialReceiptDialog.getByLabel("Receipt method", { exact: true }).selectOption("bank_transfer");
     await partialReceiptDialog.getByLabel("Reference", { exact: true }).fill("TT-E2E-1");
     await partialReceiptDialog.getByRole("button", { name: "Record receipt", exact: true }).click();
-    await expect(page.getByText(/Receipt RCPT-\d{4}-\d{6} recorded for 5,000\.00 — allocated 5,000\.00, unallocated 0\.00\./u)).toBeVisible();
+    await expect(page.getByText(/Receipt RCPT-\d{4}-\d{6} recorded for 5,000\.00 - allocated 5,000\.00, unallocated 0\.00\./u)).toBeVisible();
     await expect(ageingCard.locator("tr", { hasText: "CUST-1002" })).toContainText("4,484.80");
 
     await page.getByRole("button", { name: "New receipt", exact: true }).click();
@@ -144,8 +144,8 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     await finalReceiptDialog.getByLabel("Receipt amount", { exact: true }).fill("4484.8");
     await finalReceiptDialog.getByLabel("Reference", { exact: true }).fill("TT-E2E-2");
     await finalReceiptDialog.getByRole("button", { name: "Record receipt", exact: true }).click();
-    await expect(page.getByText(/Receipt RCPT-\d{4}-\d{6} recorded for 4,484\.80 — allocated 4,484\.80, unallocated 0\.00\./u)).toBeVisible();
-    await expect(ageingCard.getByText("No outstanding receivables — all invoices settled.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Receipt RCPT-\d{4}-\d{6} recorded for 4,484\.80 - allocated 4,484\.80, unallocated 0\.00\./u)).toBeVisible();
+    await expect(ageingCard.getByText("No outstanding receivables - all invoices settled.", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Log complaint", exact: true }).click();
     const complaintDialog = page.getByRole("dialog", { name: "Log customer complaint" });
@@ -165,7 +165,7 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     const complaintRow = complaintsCard.locator("tr", { hasText: cmpNo });
     await expect(complaintRow).toContainText("Open");
     await complaintRow.getByRole("button", { name: "Resolve", exact: true }).click();
-    const resolveDialog = page.getByRole("dialog", { name: `Resolve complaint — ${cmpNo}` });
+    const resolveDialog = page.getByRole("dialog", { name: `Resolve complaint - ${cmpNo}` });
     await expect(resolveDialog).toBeVisible();
     await resolveDialog.getByLabel("Resolution notes", { exact: true }).fill("Replaced connector and credited handling");
     await resolveDialog.getByRole("button", { name: "Resolve complaint", exact: true }).click();
@@ -204,7 +204,7 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     await expect(newAssetCard).toBeVisible();
     await expect(newAssetCard.locator("svg").first()).toBeVisible();
     await newAssetCard.getByRole("button", { name: "Assign custody", exact: true }).click();
-    const custodyDialog = page.getByRole("dialog", { name: `Assign custody — ${faNo}` });
+    const custodyDialog = page.getByRole("dialog", { name: `Assign custody - ${faNo}` });
     await expect(custodyDialog).toBeVisible();
     await custodyDialog.getByLabel("Custodian", { exact: true }).fill("Field Ops");
     await custodyDialog.getByLabel("Location", { exact: true }).fill("Riyadh DC");
@@ -212,12 +212,12 @@ test.describe("Phase 5 · Order-to-Cash, Fixed Assets & Reporting", () => {
     await expect(page.getByText(`Custody of ${faNo} assigned to Field Ops (Riyadh DC).`, { exact: true })).toBeVisible();
 
     await newAssetCard.getByRole("button", { name: "Dispose", exact: true }).click();
-    const disposeDialog = page.getByRole("dialog", { name: `Dispose asset — ${faNo}` });
+    const disposeDialog = page.getByRole("dialog", { name: `Dispose asset - ${faNo}` });
     await expect(disposeDialog).toBeVisible();
     await disposeDialog.getByLabel("Proceeds", { exact: true }).fill("5500");
     await disposeDialog.getByLabel("Reason", { exact: true }).fill("Replaced by newer model");
     await disposeDialog.getByRole("button", { name: "Dispose asset", exact: true }).click();
-    await expect(page.getByText(/Asset FA-\d{4}-\d{6} disposed for 5,500\.00 — loss 500\.00\./u)).toBeVisible();
+    await expect(page.getByText(/Asset FA-\d{4}-\d{6} disposed for 5,500\.00 - loss 500\.00\./u)).toBeVisible();
     await screenshot(page, "phase5-fixed-assets.png");
 
     // Executive dashboard refresh with drill-through KPI cards

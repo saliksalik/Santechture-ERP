@@ -122,7 +122,7 @@ function AssetsContent() {
                 const makeParts = [asset.manufacturer, asset.model, asset.serialNo].filter(Boolean);
                 const cbm = asset.monitoredMetric
                   ? `${asset.monitoredMetric} ${asset.thresholdDirection === "below" ? "<" : ">"} ${qty(asset.alertThreshold ?? 0)}`
-                  : "—";
+                  : "-";
                 return (
                   <Tr key={asset.id}>
                     <Td>
@@ -143,8 +143,8 @@ function AssetsContent() {
                     <Td>
                       <Badge tone={statusTone(asset.status)}>{humanize(asset.status)}</Badge>
                     </Td>
-                    <Td className="font-mono text-[11px] text-muted">{asset.parentCode ?? "—"}</Td>
-                    <Td className="max-w-[200px] text-[11px] text-muted">{makeParts.length > 0 ? makeParts.join(" · ") : "—"}</Td>
+                    <Td className="font-mono text-[11px] text-muted">{asset.parentCode ?? "-"}</Td>
+                    <Td className="max-w-[200px] text-[11px] text-muted">{makeParts.length > 0 ? makeParts.join(" · ") : "-"}</Td>
                     <Td className="whitespace-nowrap text-right text-xs">{qty(asset.operatingHours)}</Td>
                     <Td className="whitespace-nowrap font-mono text-[11px] text-ink-2">{cbm}</Td>
                     {canManage && (
@@ -286,7 +286,7 @@ function AssetModal({
   return (
     <Modal
       open
-      title={asset ? `Edit asset — ${asset.code}` : "New asset"}
+      title={asset ? `Edit asset - ${asset.code}` : "New asset"}
       onClose={onClose}
       footer={
         <>

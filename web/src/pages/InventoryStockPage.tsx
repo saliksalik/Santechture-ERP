@@ -83,7 +83,7 @@ function StockContent() {
     <div className="space-y-5">
       <PageHeader
         title="Stock On-hand"
-        subtitle="Live balances derived from the append-only stock ledger — by item, store, bin, batch and status"
+        subtitle="Live balances derived from the append-only stock ledger - by item, store, bin, batch and status"
         actions={
           canIssue ? (
             <Button onClick={() => setIssueOpen(true)}>Issue stock</Button>
@@ -179,7 +179,7 @@ function StockContent() {
                     </div>
                   </Td>
                   <Td>
-                    <div className="font-mono text-xs">{row.batchNo ?? "—"}</div>
+                    <div className="font-mono text-xs">{row.batchNo ?? "-"}</div>
                     <div className="text-xs text-muted">{row.expiryDate ? `Exp ${dateOnly(row.expiryDate)}` : "No expiry"}</div>
                   </Td>
                   <Td>
@@ -353,8 +353,8 @@ function IssueStockModal({
         <label className="block text-sm">
           <span className="mb-1 block text-ink-2">Costing method</span>
           <Select value={mode} onChange={(event) => setMode(event.target.value)}>
-            <option value="fifo">FIFO — first in, first out</option>
-            <option value="fefo">FEFO — earliest expiry first</option>
+            <option value="fifo">FIFO - first in, first out</option>
+            <option value="fefo">FEFO - earliest expiry first</option>
           </Select>
         </label>
         <label className="block text-sm">
@@ -427,7 +427,7 @@ function ChangeStatusModal({
   return (
     <Modal
       open
-      title={`Change status — ${row.itemCode}`}
+      title={`Change status - ${row.itemCode}`}
       onClose={onClose}
       footer={
         <>
@@ -445,7 +445,7 @@ function ChangeStatusModal({
           {row.itemCode} · {row.itemName}
         </div>
         <div className="mt-1 text-xs text-muted">
-          {row.storeCode} / {row.binCode} · Batch {row.batchNo ?? "—"} · Current status {humanize(row.status)} · On hand {qty(row.quantity)} {row.uom}
+          {row.storeCode} / {row.binCode} · Batch {row.batchNo ?? "-"} · Current status {humanize(row.status)} · On hand {qty(row.quantity)} {row.uom}
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

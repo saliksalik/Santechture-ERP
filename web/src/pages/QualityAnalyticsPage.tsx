@@ -111,7 +111,7 @@ function AnalyticsContent() {
             </div>
             <Badge>{pareto.reduce((total, row) => total + num(row.count), 0)} NCMs</Badge>
           </div>
-          {data && pareto.length === 0 && <p className="text-xs text-muted">No NCMs recorded yet — Pareto appears after the first non-conformance.</p>}
+          {data && pareto.length === 0 && <p className="text-xs text-muted">No NCMs recorded yet - Pareto appears after the first non-conformance.</p>}
           {pareto.length > 0 && (
             <>
               <div className="space-y-2.5">

@@ -97,9 +97,9 @@ function VendorsContent() {
                   <Td>
                     <Badge>{vendor.category ?? "general"}</Badge>
                   </Td>
-                  <Td className="font-mono text-xs">{vendor.taxNumber ?? "—"}</Td>
+                  <Td className="font-mono text-xs">{vendor.taxNumber ?? "-"}</Td>
                   <Td className="text-xs">
-                    <div>{vendor.email ?? "—"}</div>
+                    <div>{vendor.email ?? "-"}</div>
                     <div className="text-muted">{vendor.phone ?? ""}</div>
                   </Td>
                   <Td>
@@ -149,7 +149,7 @@ function VendorsContent() {
 
       <Modal
         open={blacklistTarget !== null}
-        title={`Blacklist vendor${blacklistTarget ? ` — ${blacklistTarget.code}` : ""}`}
+        title={`Blacklist vendor${blacklistTarget ? ` - ${blacklistTarget.code}` : ""}`}
         onClose={() => setBlacklistTarget(null)}
         footer={
           <>

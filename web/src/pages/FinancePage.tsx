@@ -70,7 +70,7 @@ function FinanceOverview() {
     {
       label: "Trial balance",
       description: "Posted journal debits must equal credits for the fiscal year.",
-      value: trial.data ? (trial.data.balanced ? "Balanced" : "Out of balance") : "—",
+      value: trial.data ? (trial.data.balanced ? "Balanced" : "Out of balance") : "-",
       hint: trial.data ? `Debit ${money(trial.data.totalDebit)} · Credit ${money(trial.data.totalCredit)}` : "Loading ledger…",
       hintTone: trial.data ? (trial.data.balanced ? "success" : "warn") : "muted",
       icon: Scale,
@@ -78,7 +78,7 @@ function FinanceOverview() {
     {
       label: "AP outstanding",
       description: "Released vendor invoices not yet paid, matched to GL AP Control account 2100.",
-      value: recon ? money(recon.subledgerBalance) : "—",
+      value: recon ? money(recon.subledgerBalance) : "-",
       hint: recon ? `Difference to GL ${money(recon.difference)} · ${recon.invoiceCount} open invoice(s)` : "Loading subledger…",
       hintTone: recon ? (recon.difference === 0 ? "success" : "warn") : "muted",
       icon: HandCoins,
@@ -87,7 +87,7 @@ function FinanceOverview() {
     {
       label: "Budget utilization",
       description: "Posted GL actuals against configured budgets for the selected fiscal year.",
-      value: totalBudget > 0 ? percent((totalActual / totalBudget) * 100) : "—",
+      value: totalBudget > 0 ? percent((totalActual / totalBudget) * 100) : "-",
       hint: totalBudget > 0 ? `${money(totalActual)} of ${money(totalBudget)} consumed` : "No budgets configured",
       hintTone: totalBudget > 0 && totalActual > totalBudget ? "warn" : "muted",
       icon: Wallet,
@@ -96,7 +96,7 @@ function FinanceOverview() {
     {
       label: "Current fiscal period",
       description: "Postings are only accepted while the current month is open.",
-      value: currentPeriod ? humanize(currentPeriod.status) : "—",
+      value: currentPeriod ? humanize(currentPeriod.status) : "-",
       hint: currentPeriod ? `${currentPeriod.year}-${String(currentPeriod.month).padStart(2, "0")} · ${periods.data?.length ?? 0} periods configured` : "Loading periods…",
       hintTone: currentPeriod?.status === "open" ? "success" : "warn",
       icon: CalendarClock,
@@ -147,7 +147,7 @@ function FinanceOverview() {
                   <Th className="text-right">Balance</Th>
                 </THead>
                 <TBody>
-                  {trial.data.rows.length === 0 && <EmptyRow colSpan={5} message="No posted journals yet — post a goods receipt or invoice to see entries." />}
+                  {trial.data.rows.length === 0 && <EmptyRow colSpan={5} message="No posted journals yet - post a goods receipt or invoice to see entries." />}
                   {trial.data.rows.map((row) => (
                     <Tr key={row.accountId}>
                       <Td>

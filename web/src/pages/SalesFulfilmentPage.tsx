@@ -124,7 +124,7 @@ function FulfilmentContent() {
                   </Td>
                   <Td className="whitespace-nowrap text-xs">{formatDateTime(delivery.dispatchedAt)}</Td>
                   <Td className="text-[11px] text-muted">
-                    <div>{delivery.carrier ?? "—"}</div>
+                    <div>{delivery.carrier ?? "-"}</div>
                     {delivery.trackingNo && <div className="font-mono">{delivery.trackingNo}</div>}
                   </Td>
                   <Td className="text-[11px]">

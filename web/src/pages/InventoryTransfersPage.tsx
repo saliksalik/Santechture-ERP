@@ -96,7 +96,7 @@ function TransfersContent() {
       return;
     }
     if (!scanCode.trim()) {
-      setError("Scan code is required — scan or type the item code or batch number.");
+      setError("Scan code is required - scan or type the item code or batch number.");
       return;
     }
     setBusy(true);
@@ -314,13 +314,13 @@ function TransfersContent() {
                       <Td className="font-mono text-xs">
                         {transfer.fromStoreCode}/{transfer.fromBinCode} → {transfer.toStoreCode}/{transfer.toBinCode}
                       </Td>
-                      <Td className="font-mono text-xs">{transfer.batchNo ?? "—"}</Td>
+                      <Td className="font-mono text-xs">{transfer.batchNo ?? "-"}</Td>
                       <Td className="text-right font-mono">{qty(transfer.quantity)}</Td>
                       <Td className="font-mono text-xs">{transfer.scanCode}</Td>
                       <Td>
                         <Badge tone={statusTone(transfer.status)}>{humanize(transfer.status)}</Badge>
                       </Td>
-                      <Td className="max-w-[160px] truncate text-xs text-muted">{transfer.reason ?? "—"}</Td>
+                      <Td className="max-w-[160px] truncate text-xs text-muted">{transfer.reason ?? "-"}</Td>
                       <Td>
                         {canApprove && transfer.status === "pending" && (
                           <Button size="sm" onClick={() => void approveTransfer(transfer)} disabled={approvingId === transfer.id}>

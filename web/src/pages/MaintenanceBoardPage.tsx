@@ -83,7 +83,7 @@ function BoardContent() {
       const updated = await unwrap<MaintenanceWorkOrderResponse>(
         api.POST("/api/v1/maintenance/work-orders/{id}/start", { params: { path: { id: order.id } } }),
       );
-      setSuccess(`Work order ${updated.workOrderNo} started — asset ${updated.assetCode} is now ${updated.type === "breakdown" ? "down" : "under maintenance"}.`);
+      setSuccess(`Work order ${updated.workOrderNo} started - asset ${updated.assetCode} is now ${updated.type === "breakdown" ? "down" : "under maintenance"}.`);
       invalidate();
     } catch (caught) {
       setError(errorMessage(caught));
@@ -224,7 +224,7 @@ function BoardContent() {
                       )}
                       {(order.failureCode || order.causeCode) && (
                         <div className="mt-0.5 text-[11px] text-muted">
-                          {order.failureCode ?? "—"} / {order.causeCode ?? "—"}
+                          {order.failureCode ?? "-"} / {order.causeCode ?? "-"}
                           {order.rcaText ? ` · ${order.rcaText}` : ""}
                         </div>
                       )}
@@ -305,7 +305,7 @@ function BoardContent() {
                       <div className="mt-0.5 font-mono text-[11px] text-muted">{schedule.assetCode}</div>
                     </Td>
                     <Td className="text-xs">{schedule.name}</Td>
-                    <Td className="max-w-[220px] truncate text-xs text-muted">{schedule.taskDescription ?? "—"}</Td>
+                    <Td className="max-w-[220px] truncate text-xs text-muted">{schedule.taskDescription ?? "-"}</Td>
                     <Td className="whitespace-nowrap text-right text-xs">every {schedule.frequencyDays}d</Td>
                     <Td className="text-xs">{humanize(schedule.priority)}</Td>
                     <Td className="whitespace-nowrap text-xs">
@@ -659,7 +659,7 @@ function IssuePartModal({
           },
         }),
       );
-      onDone(`Part issued to ${updated.workOrderNo} — parts cost ${money(updated.partsCost)}.`);
+      onDone(`Part issued to ${updated.workOrderNo} - parts cost ${money(updated.partsCost)}.`);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -670,7 +670,7 @@ function IssuePartModal({
   return (
     <Modal
       open
-      title={`Issue part — ${order.workOrderNo}`}
+      title={`Issue part - ${order.workOrderNo}`}
       onClose={onClose}
       footer={
         <>
@@ -777,7 +777,7 @@ function CompleteWorkOrderModal({
         }),
       );
       onDone(
-        `Work order ${updated.workOrderNo} completed — labour ${money(updated.labourCost)}, downtime ${qty(updated.downtimeMinutes ?? 0)} min.`,
+        `Work order ${updated.workOrderNo} completed - labour ${money(updated.labourCost)}, downtime ${qty(updated.downtimeMinutes ?? 0)} min.`,
       );
     } catch (caught) {
       setError(errorMessage(caught));
@@ -789,7 +789,7 @@ function CompleteWorkOrderModal({
   return (
     <Modal
       open
-      title={`Complete work order — ${order.workOrderNo}`}
+      title={`Complete work order - ${order.workOrderNo}`}
       onClose={onClose}
       footer={
         <>

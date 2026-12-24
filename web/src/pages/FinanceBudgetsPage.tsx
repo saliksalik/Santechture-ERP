@@ -81,7 +81,7 @@ function BudgetsContent() {
     <div className="space-y-5">
       <PageHeader
         title="Budgets"
-        subtitle="Budget vs posted GL actuals per cost centre and account — checks block requisitions and purchase order confirmation"
+        subtitle="Budget vs posted GL actuals per cost centre and account - checks block requisitions and purchase order confirmation"
         actions={
           <label className="flex items-center gap-2 text-sm text-ink-2">
             Fiscal year

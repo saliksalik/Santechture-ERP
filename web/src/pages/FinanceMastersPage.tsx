@@ -288,7 +288,7 @@ function MastersContent() {
                     <Badge tone={statusTone(period.status)}>{humanize(period.status)}</Badge>
                   </Td>
                   <Td className="text-xs">{formatDateTime(period.closedAt)}</Td>
-                  <Td className="text-xs text-muted">{period.closeReason ?? "—"}</Td>
+                  <Td className="text-xs text-muted">{period.closeReason ?? "-"}</Td>
                   <Td>
                     {canManagePeriod && (
                       <Button

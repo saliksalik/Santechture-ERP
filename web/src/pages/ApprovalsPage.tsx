@@ -331,7 +331,7 @@ function ApprovalsContent() {
         {dialog?.kind === "reject" || dialog?.kind === "return" ? (
           <>
             <p className="text-sm text-ink-2">
-              {dialog.task.documentNo} — {dialog.task.title}
+              {dialog.task.documentNo} - {dialog.task.title}
             </p>
             <label className="block text-sm">
               <span className="mb-1 block text-ink-2">Reason</span>
@@ -343,7 +343,7 @@ function ApprovalsContent() {
         {dialog?.kind === "delegate" ? (
           <>
             <p className="text-sm text-ink-2">
-              {dialog.task.documentNo} — {dialog.task.title}
+              {dialog.task.documentNo} - {dialog.task.title}
             </p>
             <label className="block text-sm">
               <span className="mb-1 block text-ink-2">Delegate to email</span>
@@ -374,7 +374,7 @@ function ApprovalsContent() {
             {history.data && (
               <div className="space-y-3">
                 <div className="text-sm">
-                  <span className="font-mono text-xs text-teal">{history.data.documentNo}</span> — {history.data.title}{" "}
+                  <span className="font-mono text-xs text-teal">{history.data.documentNo}</span> - {history.data.title}{" "}
                   <Badge>{history.data.status}</Badge>
                 </div>
                 <div className="text-xs text-muted">

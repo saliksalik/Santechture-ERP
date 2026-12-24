@@ -120,7 +120,7 @@ function ScanConsoleContent() {
       );
       setResult(response);
       setSuccess(
-        `${response.unitSerial} ${humanize(response.scanType)} @ ${humanize(response.stageCode)} accepted${response.nextStageCode ? ` — next stage ${humanize(response.nextStageCode)}` : ""}.`,
+        `${response.unitSerial} ${humanize(response.scanType)} @ ${humanize(response.stageCode)} accepted${response.nextStageCode ? ` - next stage ${humanize(response.nextStageCode)}` : ""}.`,
       );
       setIdempotencyKey(newKey("ui-scan"));
       invalidate();
@@ -161,7 +161,7 @@ function ScanConsoleContent() {
         ),
       );
       setOverrideSuccess(
-        `Override request ${response.outcome.toUpperCase()} for ${response.unitSerial} at ${humanize(response.stageCode)} — request ID ${response.id}. Awaiting approval by ${response.secondApproverEmail}.`,
+        `Override request ${response.outcome.toUpperCase()} for ${response.unitSerial} at ${humanize(response.stageCode)} - request ID ${response.id}. Awaiting approval by ${response.secondApproverEmail}.`,
       );
       setOverrideReason("");
       invalidate();
@@ -221,11 +221,11 @@ function ScanConsoleContent() {
             <label className="block text-sm">
               <span className="mb-1 block text-ink-2">Scan type</span>
               <Select aria-label="Scan type" value={scanType} onChange={(event) => setScanType(event.target.value)}>
-                <option value="out">Out — leave current stage / advance</option>
-                <option value="in">In — arrival acknowledgement / advance</option>
+                <option value="out">Out - leave current stage / advance</option>
+                <option value="in">In - arrival acknowledgement / advance</option>
                 <option value="qc">QC scan</option>
-                <option value="pack">Pack — consume child serials</option>
-                <option value="unpack">Unpack — release children</option>
+                <option value="pack">Pack - consume child serials</option>
+                <option value="unpack">Unpack - release children</option>
                 <option value="consume">Consume</option>
                 <option value="decommission">Decommission scan</option>
               </Select>
@@ -310,13 +310,13 @@ function ScanConsoleContent() {
                     Scan: <span className="text-ink">{humanize(result.scanType)}</span> @ {humanize(result.stageCode)}
                   </div>
                   <div>
-                    Next stage: <span className="text-ink">{result.nextStageCode ? humanize(result.nextStageCode) : "—"}</span>
+                    Next stage: <span className="text-ink">{result.nextStageCode ? humanize(result.nextStageCode) : "-"}</span>
                   </div>
                   <div>
                     Affected units: <span className="text-ink">{result.affectedUnits}</span>
                   </div>
                   <div>
-                    Asset tag: <span className="font-mono text-ink">{result.assetTag ?? "—"}</span>
+                    Asset tag: <span className="font-mono text-ink">{result.assetTag ?? "-"}</span>
                   </div>
                 </div>
                 {result.message && <p className="mt-1.5 text-muted">{result.message}</p>}
@@ -441,7 +441,7 @@ function ScanConsoleContent() {
               <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-paper/50 px-3 py-2 text-xs">
                 <span className="font-mono text-[11px] font-semibold text-ink">{item.exceptionNo}</span>
                 <Badge tone={item.exceptionType === "duplicate_scan" ? "warn" : "bad"}>{humanize(item.exceptionType)}</Badge>
-                <span className="font-mono text-[11px] text-ink-2">{item.unitSerial ?? "—"}</span>
+                <span className="font-mono text-[11px] text-ink-2">{item.unitSerial ?? "-"}</span>
                 <span className="text-muted">{item.message}</span>
                 <span className="ml-auto text-[11px] text-muted">{formatDateTime(item.createdAt)}</span>
               </div>

@@ -219,7 +219,7 @@ function BomsContent() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-[15px] font-semibold text-ink">
-                  Components — {selectedBom.code} · {selectedBom.name}
+                  Components - {selectedBom.code} · {selectedBom.name}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted">
                   {selectedBom.productItemCode} · {selectedBom.route} · {humanize(selectedBom.projectType)} · scrap allowance {qty(selectedBom.scrapPercent)}%
@@ -282,7 +282,7 @@ function BomsContent() {
 
           <Card>
             <div className="mb-3">
-              <h2 className="text-[15px] font-semibold text-ink">Cost roll-up result{selectedRollup ? ` — ${selectedRollup.bomCode}` : ""}</h2>
+              <h2 className="text-[15px] font-semibold text-ink">Cost roll-up result{selectedRollup ? ` - ${selectedRollup.bomCode}` : ""}</h2>
               <p className="mt-0.5 text-xs text-muted">Recursive valuation: sub-assemblies are costed from their own BOM, other components at standard cost</p>
             </div>
             {!selectedRollup && (
@@ -446,7 +446,7 @@ function NewBomModal({
           },
         }),
       );
-      onDone(`BOM ${created.code} created — standard cost ${money(created.standardTotalCost)} per unit.`, created.id);
+      onDone(`BOM ${created.code} created - standard cost ${money(created.standardTotalCost)} per unit.`, created.id);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

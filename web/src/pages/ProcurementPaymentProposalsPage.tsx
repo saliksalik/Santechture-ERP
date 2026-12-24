@@ -133,7 +133,7 @@ function PaymentProposalsContent() {
       const paid = await unwrap<PaymentProposalResponse>(
         api.POST("/api/v1/procurement/payment-proposals/{id}/pay", { params: { path: { id: payTarget.id } } }),
       );
-      setSuccess(`Payment proposal ${paid.proposalNo} paid for ${money(paid.totalAmount)} — invoices settled and GL Dr 2100 / Cr 1000 posted.`);
+      setSuccess(`Payment proposal ${paid.proposalNo} paid for ${money(paid.totalAmount)} - invoices settled and GL Dr 2100 / Cr 1000 posted.`);
       setError(null);
       setPayTarget(null);
       refresh();
@@ -263,7 +263,7 @@ function PaymentProposalsContent() {
                       ))}
                     </Td>
                     <Td className="text-right font-mono font-semibold">{money(proposal.totalAmount)}</Td>
-                    <Td className="max-w-[160px] truncate text-xs text-muted">{proposal.notes ?? "—"}</Td>
+                    <Td className="max-w-[160px] truncate text-xs text-muted">{proposal.notes ?? "-"}</Td>
                     <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(proposal.createdAt)}</Td>
                     <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(proposal.paidAt)}</Td>
                     <Td>
@@ -330,7 +330,7 @@ function PaymentProposalsContent() {
 
       <Modal
         open={payTarget !== null}
-        title={`Post payment run — ${payTarget?.proposalNo ?? ""}`}
+        title={`Post payment run - ${payTarget?.proposalNo ?? ""}`}
         onClose={() => setPayTarget(null)}
         footer={
           <>

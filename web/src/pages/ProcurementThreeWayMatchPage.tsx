@@ -192,7 +192,7 @@ function ThreeWayMatchContent() {
                   <Td className="max-w-[220px] text-xs">
                     {invoice.holdReason && <div className="text-warn">{invoice.holdReason}</div>}
                     {invoice.releaseReason && <div className="text-muted">Release: {invoice.releaseReason}</div>}
-                    {!invoice.holdReason && !invoice.releaseReason && <span className="text-muted">—</span>}
+                    {!invoice.holdReason && !invoice.releaseReason && <span className="text-muted">-</span>}
                   </Td>
                   <Td>
                     <Badge tone={invoice.glPosted ? "good" : "neutral"}>{invoice.glPosted ? "Posted" : "Not posted"}</Badge>
@@ -229,7 +229,7 @@ function ThreeWayMatchContent() {
 
       <Modal
         open={releaseTarget !== null}
-        title={`Release invoice${releaseTarget ? ` — ${releaseTarget.invoiceNo}` : ""}`}
+        title={`Release invoice${releaseTarget ? ` - ${releaseTarget.invoiceNo}` : ""}`}
         onClose={() => setReleaseTarget(null)}
         footer={
           <>
@@ -367,7 +367,7 @@ function CaptureInvoiceCard({
         }),
       );
       if (invoice.status === "released") {
-        onDone(`Invoice ${invoice.invoiceNo} matched clean (${humanize(invoice.matchResult)}) and was released automatically — GL posted.`, false);
+        onDone(`Invoice ${invoice.invoiceNo} matched clean (${humanize(invoice.matchResult)}) and was released automatically - GL posted.`, false);
       } else {
         onDone(`Invoice ${invoice.invoiceNo} is ${humanize(invoice.status)}: ${invoice.holdReason ?? humanize(invoice.matchResult)}`, false);
       }
@@ -503,7 +503,7 @@ function CaptureInvoiceCard({
                     />
                   </td>
                   <td className="px-3 py-2 text-right font-mono">
-                    {line.include ? money((Number(line.quantity) || 0) * (Number(line.unitPrice) || 0)) : "—"}
+                    {line.include ? money((Number(line.quantity) || 0) * (Number(line.unitPrice) || 0)) : "-"}
                   </td>
                 </tr>
               ))}
@@ -532,7 +532,7 @@ function MatchDetailModal({ invoiceId, onClose }: { invoiceId: string; onClose: 
   });
 
   return (
-    <Modal open title={`Match detail — ${detail.data?.invoiceNo ?? "loading"}`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+    <Modal open title={`Match detail - ${detail.data?.invoiceNo ?? "loading"}`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
       {detail.isLoading && <LoadingText />}
       {detail.isError && <ErrorText message={errorMessage(detail.error)} />}
       {detail.data && (
@@ -543,7 +543,7 @@ function MatchDetailModal({ invoiceId, onClose }: { invoiceId: string; onClose: 
             <span>
               {detail.data.vendorName} · {detail.data.vendorInvoiceNo} · PO {detail.data.orderNo}
             </span>
-            <span>Due {detail.data.dueDate ? dateOnly(detail.data.dueDate) : "—"}</span>
+            <span>Due {detail.data.dueDate ? dateOnly(detail.data.dueDate) : "-"}</span>
           </div>
           {(detail.data.holdReason || detail.data.releaseReason) && (
             <div className="rounded-xl border border-line bg-paper/60 p-3 text-xs">
@@ -578,7 +578,7 @@ function MatchDetailModal({ invoiceId, onClose }: { invoiceId: string; onClose: 
                   <Td className="text-right font-mono text-xs">
                     ±{line.priceTolerancePercent}% / ±{line.quantityTolerancePercent}%
                   </Td>
-                  <Td className="text-right font-mono">{num(line.priceVariance) > 0 ? money(line.priceVariance) : "—"}</Td>
+                  <Td className="text-right font-mono">{num(line.priceVariance) > 0 ? money(line.priceVariance) : "-"}</Td>
                   <Td>
                     <Badge tone={line.status === "ok" ? "good" : line.status === "missing_receipt" ? "bad" : "warn"}>{humanize(line.status)}</Badge>
                   </Td>

@@ -220,7 +220,7 @@ function UsersContent() {
                       </td>
                       <td className="py-2 pr-3">
                         <div className="flex flex-wrap gap-1">
-                          {user.roles.length > 0 ? user.roles.map((role) => <Badge key={role}>{role}</Badge>) : <span className="text-xs text-muted">—</span>}
+                          {user.roles.length > 0 ? user.roles.map((role) => <Badge key={role}>{role}</Badge>) : <span className="text-xs text-muted">-</span>}
                         </div>
                       </td>
                       <td className="py-2 pr-3">

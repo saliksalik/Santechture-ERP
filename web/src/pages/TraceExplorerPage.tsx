@@ -177,14 +177,14 @@ function ExplorerContent() {
                   </Td>
                   <Td className="text-xs">
                     <div>{humanize(item.unitType)}</div>
-                    <div className="mt-0.5 text-[11px] text-muted">{item.productName ?? item.productCode ?? "—"}</div>
+                    <div className="mt-0.5 text-[11px] text-muted">{item.productName ?? item.productCode ?? "-"}</div>
                   </Td>
                   <Td className="text-xs">{humanize(item.stageCode)}</Td>
                   <Td>
                     <Badge tone={statusTone(item.status)}>{humanize(item.status)}</Badge>
                   </Td>
-                  <Td className="font-mono text-[11px] text-ink-2">{item.parentSerial ?? "—"}</Td>
-                  <Td className="font-mono text-[11px] text-ink-2">{item.assetTag ?? "—"}</Td>
+                  <Td className="font-mono text-[11px] text-ink-2">{item.parentSerial ?? "-"}</Td>
+                  <Td className="font-mono text-[11px] text-ink-2">{item.assetTag ?? "-"}</Td>
                   <Td className="text-xs">{item.labelPrintCount}</Td>
                   <Td>
                     <div className="flex flex-wrap gap-1.5">
@@ -215,7 +215,7 @@ function ExplorerContent() {
                 <div>
                   <h2 className="text-lg font-bold tracking-tight text-ink">{unit.unit.serial}</h2>
                   <p className="mt-0.5 text-xs text-muted">
-                    {humanize(unit.unit.unitType)} · {unit.unit.productName ?? unit.unit.productCode ?? "No product"} · route {unit.unit.routeCode ?? "—"}
+                    {humanize(unit.unit.unitType)} · {unit.unit.productName ?? unit.unit.productCode ?? "No product"} · route {unit.unit.routeCode ?? "-"}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ function ExplorerContent() {
                     Prefix {unit.assetSerialRange.prefix} · year {unit.assetSerialRange.year} · range{" "}
                     <span className="font-mono text-ink">{unit.assetSerialRange.fromSerial}</span> →{" "}
                     <span className="font-mono text-ink">{unit.assetSerialRange.toSerial}</span> · {unit.assetSerialRange.count} serial(s) ·{" "}
-                    {unit.assetSerialRange.productCode ?? "—"}
+                    {unit.assetSerialRange.productCode ?? "-"}
                   </p>
                 </div>
               )}
@@ -251,7 +251,7 @@ function ExplorerContent() {
                     <div>
                       <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Ancestors (supplier carton → parent)</div>
                       {unit.ancestors.length === 0 ? (
-                        <p className="text-xs text-muted">No parent units — this is a top-level unit.</p>
+                        <p className="text-xs text-muted">No parent units - this is a top-level unit.</p>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           {unit.ancestors.map((ancestor, index) => (
@@ -335,7 +335,7 @@ function ExplorerContent() {
                             <Td>
                               <Badge tone={statusTone(event.status)}>{humanize(event.status)}</Badge>
                             </Td>
-                            <Td className="font-mono text-[10px] text-muted">{event.deviceId ?? "—"}</Td>
+                            <Td className="font-mono text-[10px] text-muted">{event.deviceId ?? "-"}</Td>
                           </Tr>
                         ))}
                       </TBody>

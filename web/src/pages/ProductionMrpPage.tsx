@@ -77,7 +77,7 @@ function MrpContent() {
       setResult(mrp);
       const shortages = mrp.lines.filter((line) => num(line.shortageQuantity) > 0).length;
       setSuccess(
-        `MRP exploded ${mrp.lines.length} leaf item(s) for ${mrp.productItemCode} × ${qty(mrp.quantity)} — ${shortages} shortage(s) worth ${money(mrp.estimatedShortageCost)}.`,
+        `MRP exploded ${mrp.lines.length} leaf item(s) for ${mrp.productItemCode} × ${qty(mrp.quantity)} - ${shortages} shortage(s) worth ${money(mrp.estimatedShortageCost)}.`,
       );
     } catch (caught) {
       setError(errorMessage(caught));

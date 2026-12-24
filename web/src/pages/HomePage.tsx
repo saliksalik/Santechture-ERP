@@ -224,7 +224,7 @@ export function HomePage() {
       items.push({
         label: "Open approvals",
         description: "Workflow tasks waiting in your Approvals Inbox or matching your approver permission.",
-        value: failed || approvals.isLoading ? "—" : String(tasks.length),
+        value: failed || approvals.isLoading ? "-" : String(tasks.length),
         hint: failed
           ? "Could not load approvals"
           : approvals.isLoading
@@ -247,7 +247,7 @@ export function HomePage() {
       items.push({
         label: "Active workflows",
         description: "Workflow definitions that are currently active. Publishing the same name again creates a new version.",
-        value: failed || definitions.isLoading ? "—" : String(active),
+        value: failed || definitions.isLoading ? "-" : String(active),
         hint: failed
           ? "Could not load workflows"
           : definitions.isLoading
@@ -264,7 +264,7 @@ export function HomePage() {
       items.push({
         label: "Active sessions",
         description: "User sessions that are currently valid across all accounts.",
-        value: failed || sessions.isLoading ? "—" : String(sessions.data?.length ?? 0),
+        value: failed || sessions.isLoading ? "-" : String(sessions.data?.length ?? 0),
         hint: failed ? "Could not load sessions" : sessions.isLoading ? "Loading from Sessions API…" : "Signed-in devices",
         hintTone: failed ? "warn" : "muted",
         icon: MonitorSmartphone,
@@ -277,7 +277,7 @@ export function HomePage() {
       items.push({
         label: "Audit events",
         description: "Total events stored in the append-only, hash-chained audit log.",
-        value: failed || auditStats.isLoading ? "—" : Number(auditStats.data?.totalEvents ?? 0).toLocaleString(),
+        value: failed || auditStats.isLoading ? "-" : Number(auditStats.data?.totalEvents ?? 0).toLocaleString(),
         hint: failed
           ? "Could not load audit stats"
           : auditStats.isLoading
@@ -297,7 +297,7 @@ export function HomePage() {
       items.push({
         label: "Users",
         description: "User accounts in the directory with how many are active and how many roles exist.",
-        value: failed || users.isLoading ? "—" : String(list.length),
+        value: failed || users.isLoading ? "-" : String(list.length),
         hint: failed
           ? "Could not load users"
           : users.isLoading
@@ -315,7 +315,7 @@ export function HomePage() {
       items.push({
         label: "Roles",
         description: "Roles configured in the permission catalogue.",
-        value: failed || roles.isLoading ? "—" : String(roles.data?.length ?? 0),
+        value: failed || roles.isLoading ? "-" : String(roles.data?.length ?? 0),
         hint: failed ? "Could not load roles" : "Role catalogue",
         hintTone: failed ? "warn" : "muted",
         icon: ShieldCheck,
@@ -722,7 +722,7 @@ export function HomePage() {
                       <div>
                         <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Peak day</div>
                         <div className="mt-1 text-[20px] font-bold leading-none text-ink">{peakDay?.count ?? 0}</div>
-                        <div className="mt-1 text-[11px] text-muted">{peakDay?.label ?? "—"}</div>
+                        <div className="mt-1 text-[11px] text-muted">{peakDay?.label ?? "-"}</div>
                       </div>
                     </div>
                   </div>

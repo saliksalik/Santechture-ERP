@@ -118,9 +118,9 @@ function CustomersContent() {
                 <Tr key={customer.id}>
                   <Td className="font-mono text-[11px] font-semibold text-ink">{customer.code}</Td>
                   <Td className="text-xs font-medium text-ink">{customer.name}</Td>
-                  <Td className="text-xs">{customer.contactName ?? "—"}</Td>
+                  <Td className="text-xs">{customer.contactName ?? "-"}</Td>
                   <Td className="text-xs text-muted">
-                    <div>{customer.email ?? "—"}</div>
+                    <div>{customer.email ?? "-"}</div>
                     <div>{customer.phone ?? ""}</div>
                   </Td>
                   <Td className="text-right text-xs">{money(customer.creditLimit)}</Td>
@@ -144,7 +144,7 @@ function CustomersContent() {
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-semibold text-ink">Exposure & statement — {exposure.data?.name ?? "…"}</h2>
+              <h2 className="text-[15px] font-semibold text-ink">Exposure & statement - {exposure.data?.name ?? "…"}</h2>
               <p className="mt-0.5 text-xs text-muted">Open orders plus outstanding invoices compared against the approved credit limit</p>
             </div>
             {exposure.data && (
@@ -273,7 +273,7 @@ function CustomersContent() {
                       <Td className="font-mono text-[11px] font-semibold text-ink">{receipt.receiptNo}</Td>
                       <Td className="text-xs">{formatDateTime(receipt.receiptDate)}</Td>
                       <Td className="text-xs">{humanize(receipt.method)}</Td>
-                      <Td className="text-xs">{receipt.reference ?? "—"}</Td>
+                      <Td className="text-xs">{receipt.reference ?? "-"}</Td>
                       <Td className="text-right text-xs">{money(receipt.amount)}</Td>
                       <Td className="text-right text-xs">{money(receipt.unallocatedAmount)}</Td>
                     </Tr>

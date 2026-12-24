@@ -50,7 +50,7 @@ test.describe("Phase 2 · Procure-to-Pay, Inventory & GL", () => {
     const approvedPrRow = page.locator("tr", { hasText: prNo });
     await expect(approvedPrRow.getByText("Approved", { exact: true })).toBeVisible();
     await approvedPrRow.getByRole("button", { name: "Create PO" }).click();
-    const poDialog = page.getByRole("dialog", { name: `Create purchase order — ${prNo}` });
+    const poDialog = page.getByRole("dialog", { name: `Create purchase order - ${prNo}` });
     await expect(poDialog).toBeVisible();
     await poDialog.getByLabel("Vendor").selectOption({ label: "V-1000 · Etisalat Wholesale Supplies" });
     await poDialog.getByRole("button", { name: "Create PO" }).click();
@@ -79,7 +79,7 @@ test.describe("Phase 2 · Procure-to-Pay, Inventory & GL", () => {
     const approvedPoRow = page.locator("tr", { hasText: poNo });
     await expect(approvedPoRow.getByText("Approved", { exact: true })).toBeVisible();
     await approvedPoRow.getByRole("button", { name: "Pre-audit" }).click();
-    const gateDialog = page.getByRole("dialog", { name: `Pre-audit gate — ${poNo}` });
+    const gateDialog = page.getByRole("dialog", { name: `Pre-audit gate - ${poNo}` });
     await expect(gateDialog).toBeVisible();
     await expect(gateDialog.getByText("Current fiscal period is open.")).toBeVisible();
     await expect(gateDialog.getByText(/Available budget/u)).toBeVisible();

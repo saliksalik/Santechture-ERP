@@ -68,7 +68,7 @@ public sealed class MaintenanceSeedContributor(SantechtureDbContext db) : ISeedC
         (Guid Id, string Code, string Name, string Type, Guid? ParentId, string Criticality, string Status, string? Manufacturer, string? Model, string? SerialNo, decimal OperatingHours, string? Metric, decimal? Threshold, string? Direction)[] assets =
         [
             (RegionId, "RG-NORTH", "Northern Region", "region", null, "medium", "operational", null, null, null, 0m, null, null, null),
-            (SiteId, "SITE-42", "Site 42 — Riyadh North", "site", RegionId, "high", "operational", null, null, null, 0m, null, null, null),
+            (SiteId, "SITE-42", "Site 42 - Riyadh North", "site", RegionId, "high", "operational", null, null, null, 0m, null, null, null),
             (TowerId, "TWR-42", "Tower T-42", "tower", SiteId, "high", "operational", null, null, null, 0m, null, null, null),
             (ShelterId, "SHL-42", "Shelter S-42", "shelter", TowerId, "high", "operational", null, null, null, 0m, null, null, null),
             (RadioUnitId, "EQ-GNB-42", "5G gNodeB Radio Unit", "equipment", ShelterId, "high", "operational", "Nokia", "AirScale ABIA", "SN-GNB-0042", 2160m, "temperature", 75m, "above"),

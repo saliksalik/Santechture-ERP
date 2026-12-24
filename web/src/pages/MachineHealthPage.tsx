@@ -53,29 +53,29 @@ function HealthContent() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           label="Average availability"
-          value={r ? `${num(r.averageAvailabilityPercent).toFixed(1)}%` : "—"}
+          value={r ? `${num(r.averageAvailabilityPercent).toFixed(1)}%` : "-"}
           hint="Across equipment and components"
           hintTone={r && num(r.averageAvailabilityPercent) < 95 ? "warn" : "good"}
         />
         <StatCard
           label="PM compliance"
-          value={r ? `${num(r.preventiveCompliancePercent).toFixed(1)}%` : "—"}
+          value={r ? `${num(r.preventiveCompliancePercent).toFixed(1)}%` : "-"}
           hint="Preventive work orders completed on time"
           hintTone={r && num(r.preventiveCompliancePercent) < 90 ? "warn" : "good"}
         />
         <StatCard
           label="Open work orders"
-          value={r ? String(r.openWorkOrders) : "—"}
+          value={r ? String(r.openWorkOrders) : "-"}
           hint="Open or in progress"
           hintTone={r && num(r.openWorkOrders) > 0 ? "warn" : "good"}
         />
         <StatCard
           label="Total breakdowns"
-          value={r ? String(r.totalBreakdowns) : "—"}
+          value={r ? String(r.totalBreakdowns) : "-"}
           hint="All recorded breakdown work orders"
           hintTone={r && num(r.totalBreakdowns) > 0 ? "warn" : "good"}
         />
-        <StatCard label="Maintenance cost" value={r ? money(r.totalMaintenanceCost) : "—"} hint="Parts issued + labour captured" />
+        <StatCard label="Maintenance cost" value={r ? money(r.totalMaintenanceCost) : "-"} hint="Parts issued + labour captured" />
       </div>
 
       <Card>
@@ -129,7 +129,7 @@ function HealthContent() {
                       {row.breakdowns}
                     </Td>
                     <Td className="whitespace-nowrap text-right text-xs">{qty(row.downtimeHours)}</Td>
-                    <Td className="whitespace-nowrap text-right text-xs">{row.mtbfHours === null ? "—" : `${qty(row.mtbfHours)} h`}</Td>
+                    <Td className="whitespace-nowrap text-right text-xs">{row.mtbfHours === null ? "-" : `${qty(row.mtbfHours)} h`}</Td>
                     <Td className="whitespace-nowrap text-right text-xs">{qty(row.mttrHours)} h</Td>
                     <Td className={`whitespace-nowrap text-right text-xs font-semibold ${availability >= 99 ? "text-success" : availability >= 95 ? "text-warn" : "text-danger"}`}>
                       {availability.toFixed(1)}%
@@ -187,13 +187,13 @@ function HealthContent() {
                     </Td>
                     <Td className="whitespace-nowrap text-right text-xs text-muted">
                       {reading.threshold === null
-                        ? "—"
+                        ? "-"
                         : `${reading.direction === "below" ? "<" : ">"} ${qty(reading.threshold)}`}
                     </Td>
                     <Td>
                       <Badge tone={reading.breached ? "bad" : "good"}>{reading.breached ? "Breached" : "Normal"}</Badge>
                     </Td>
-                    <Td className="font-mono text-[11px] text-ink-2">{reading.workOrderNo ?? "—"}</Td>
+                    <Td className="font-mono text-[11px] text-ink-2">{reading.workOrderNo ?? "-"}</Td>
                     <Td className="whitespace-nowrap text-[11px] text-muted">{formatDateTime(reading.recordedAt)}</Td>
                   </Tr>
                 ))}

@@ -276,7 +276,7 @@ function RequisitionsContent() {
 
       <Modal
         open={attachTarget !== null}
-        title={`Attachment — ${attachTarget?.prNo ?? ""}`}
+        title={`Attachment - ${attachTarget?.prNo ?? ""}`}
         onClose={() => setAttachTarget(null)}
         footer={
           <>
@@ -590,7 +590,7 @@ function CreatePoModal({
   return (
     <Modal
       open
-      title={`Create purchase order — ${request.prNo}`}
+      title={`Create purchase order - ${request.prNo}`}
       onClose={onClose}
       footer={
         <>

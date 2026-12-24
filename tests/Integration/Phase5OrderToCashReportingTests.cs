@@ -72,7 +72,7 @@ public sealed class Phase5OrderToCashReportingTests(ApiFixture fixture)
 
             var outsiderRelease = await TestApi.SendAsync(fixture, HttpMethod.Post, $"/api/v1/sales/orders/{order.Id}/release-credit", outsiderToken, new { notes = "No access" });
             outsiderRelease.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-            var released = await PostOk<SalesOrderResponse>($"/api/v1/sales/orders/{order.Id}/release-credit", salesToken, new { notes = "Approved credit override — strategic account", advanceReceived = (decimal?)null });
+            var released = await PostOk<SalesOrderResponse>($"/api/v1/sales/orders/{order.Id}/release-credit", salesToken, new { notes = "Approved credit override - strategic account", advanceReceived = (decimal?)null });
             released.Status.Should().Be("confirmed");
             released.CreditHoldReason.Should().BeNull();
             released.ReleasedBy.Should().NotBeNull();

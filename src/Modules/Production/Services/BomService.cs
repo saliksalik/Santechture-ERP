@@ -350,7 +350,7 @@ public sealed class BomService(SantechtureDbContext db, RequisitionService requi
         var shortages = mrp.Lines.Where(line => line.ShortageQuantity > 0).ToList();
         if (shortages.Count == 0)
         {
-            throw AppException.Validation("No material shortages found — a draft requisition is not required.");
+            throw AppException.Validation("No material shortages found - a draft requisition is not required.");
         }
 
         var lines = shortages
@@ -358,7 +358,7 @@ public sealed class BomService(SantechtureDbContext db, RequisitionService requi
             .ToList();
         var pr = await requisitions.CreateAsync(
             new CreatePurchaseRequestRequest(
-                $"MRP draft — {mrp.ProductItemCode} × {request.Quantity:0.##} ({mrp.BomCode})",
+                $"MRP draft - {mrp.ProductItemCode} × {request.Quantity:0.##} ({mrp.BomCode})",
                 string.IsNullOrWhiteSpace(request.CostCentre) ? "CC-OPS" : request.CostCentre.Trim().ToUpperInvariant(),
                 string.IsNullOrWhiteSpace(request.AccountCode) ? "6100" : request.AccountCode.Trim(),
                 $"Auto-generated from MRP shortages for {mrp.BomCode}",

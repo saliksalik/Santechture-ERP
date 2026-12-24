@@ -120,10 +120,10 @@ function legendItem(x, y, number, label) {
 
 function buildSvg() {
   rect(0, 0, W, H, { fill: C.board, rx: 0 });
-  text(60, 78, "Santechture ERP — System Architecture", { size: 34, weight: 700, fill: "#0f172a", anchor: "start" });
+  text(60, 78, "Santechture ERP - System Architecture", { size: 34, weight: 700, fill: "#0f172a", anchor: "start" });
   add(
     `<text x="60" y="107" font-family="${FONT}" font-size="13.5" fill="#1f2937">` +
-      `${esc("Phase 1 complete · modular monolith on .NET 10 · PostgreSQL 16 · Redis 7 · React 19 — for module details see ")}` +
+      `${esc("Phase 1 complete · modular monolith on .NET 10 · PostgreSQL 16 · Redis 7 · React 19 - for module details see ")}` +
       `<tspan fill="#2563eb" text-decoration="underline">${esc("docs/phase-1-evidence.md")}</tspan></text>`,
   );
 
@@ -156,17 +156,17 @@ function buildSvg() {
 
   innerGroup(870, 380, 840, 420, "modules & shared kernel");
   rect(890, 403, 800, 42, { fill: "#e8f3ef", stroke: "#0f766e", sw: 1.1, rx: 6 });
-  text(1290, 429, "Composition root · Santechture.Composition — DbContext + AuditSaveChangesInterceptor + Redis + module registry", { size: 11.2, weight: 600, fill: "#115e59" });
+  text(1290, 429, "Composition root · Santechture.Composition - DbContext + AuditSaveChangesInterceptor + Redis + module registry", { size: 11.2, weight: 600, fill: "#115e59" });
   card(890, 465, 390, 120, {
-    color: "#3b48cc", mono: "IAM", title: "IAM — identity & access", badgeNumber: 5,
+    color: "#3b48cc", mono: "IAM", title: "IAM - identity & access", badgeNumber: 5,
     lines: ["Argon2id passwords · policy · reuse · lockout", "JWT RS256 15m · refresh rotation · reuse detection", "sessions ≤3 · idle 30m · absolute 8h · Redis denylist", "MFA TOTP · recovery codes · step-up · RBAC + SoD"],
   });
   card(1300, 465, 390, 120, {
-    color: "#ed7100", mono: "WF", title: "Workflow — maker-checker", badgeNumber: 6,
+    color: "#ed7100", mono: "WF", title: "Workflow - maker-checker", badgeNumber: 6,
     lines: ["versioned JSON definitions (v1, v2, …)", "sequential · parallel · conditional steps", "approvals inbox · approve/reject/return/delegate", "SLA due dates · escalation · outbox per step"],
   });
   card(890, 600, 390, 120, {
-    color: "#dd344c", mono: "AUD", title: "Audit — hash chain", badgeNumber: 7,
+    color: "#dd344c", mono: "AUD", title: "Audit - hash chain", badgeNumber: 7,
     lines: ["EF SaveChanges interceptor (before/after, actor, IP)", "audit.append_event() · advisory lock · SHA-256 chain", "append-only trigger blocks UPDATE / DELETE / TRUNCATE", "verify endpoint · nightly checkpoint · outbox events"],
   });
   card(1300, 600, 390, 120, {
@@ -174,7 +174,7 @@ function buildSvg() {
     lines: ["gap-free numbers (PR/PO/GRN/INV/WF-YYYY-NNNNNN)", "AES-256-GCM field cipher (MFA secrets) · seeds", "module contract · correlation · health checks", "12 modules wired via Santechture.Composition"],
   });
   rect(890, 738, 800, 44, { fill: "#f7f6f1", stroke: "#b8bdc4", sw: 1.2, rx: 4, dash: "5 4" });
-  text(1290, 758, "Phase 2 planned — Procurement · Inventory · Finance (GL) plug into the same modules,", { size: 10.8, fill: "#6b7280" });
+  text(1290, 758, "Phase 2 planned - Procurement · Inventory · Finance (GL) plug into the same modules,", { size: 10.8, fill: "#6b7280" });
   text(1290, 773, "permissions, workflow engine, audit chain and gap-free numbering", { size: 10.8, fill: "#6b7280" });
 
   innerGroup(870, 825, 840, 185, "worker host · Santechture.Worker");
@@ -222,7 +222,7 @@ function buildSvg() {
     name: "audit",
     lines: [
       "audit_events (append-only trigger · hash chain) · audit_checkpoints · outbox_messages",
-      "audit.append_event(jsonb) — advisory xact lock + SHA-256(prev_hash + canonical event)",
+      "audit.append_event(jsonb) - advisory xact lock + SHA-256(prev_hash + canonical event)",
     ],
   });
   schemaBlock(1834, 803, 482, 54, {
@@ -239,9 +239,9 @@ function buildSvg() {
   text(1902, 966, "Redis 7", { size: 14, weight: 700, fill: "#1f2937", anchor: "start" });
   text(1902, 981, "StackExchange.Redis · AbortOnConnectFail=false", { size: 9.6, fill: C.sub, anchor: "start" });
   [
-    "iam:revoked:sid:{id} — session denylist (TTL until session expiry)",
-    "iam:lockout:{email} — failed-login counter (15 min lockout)",
-    "iam:mfa:challenge:{token} · iam:mfa:stepup:{token} — 5 min TTL",
+    "iam:revoked:sid:{id} - session denylist (TTL until session expiry)",
+    "iam:lockout:{email} - failed-login counter (15 min lockout)",
+    "iam:mfa:challenge:{token} · iam:mfa:stepup:{token} - 5 min TTL",
     "health: /health/ready pings PostgreSQL + Redis",
   ].forEach((lineText, index) =>
     text(1846, 1014 + index * 16, lineText, { size: 10, fill: "#5b6470", anchor: "start", font: index === 3 ? FONT : MONO }),
@@ -263,21 +263,21 @@ function buildSvg() {
   outerGroup(50, 1170, 750, 220, "numbered architecture map");
   innerGroup(68, 1212, 714, 162, null);
   const legendLeft = [
-    [1, "Web SPA — 7 screens + light/dark theme"],
+    [1, "Web SPA - 7 screens + light/dark theme"],
     [2, "API client + auth context (JWT, refresh)"],
-    [3, "NGINX edge — TLS, SPA, API proxy, CSP"],
-    [4, "API host — permission + step-up filters"],
-    [5, "IAM — Argon2id, sessions, MFA, RBAC/SoD"],
-    [6, "Workflow — definitions, approvals, SLA"],
-    [7, "Audit — interceptor + SHA-256 hash chain"],
+    [3, "NGINX edge - TLS, SPA, API proxy, CSP"],
+    [4, "API host - permission + step-up filters"],
+    [5, "IAM - Argon2id, sessions, MFA, RBAC/SoD"],
+    [6, "Workflow - definitions, approvals, SLA"],
+    [7, "Audit - interceptor + SHA-256 hash chain"],
   ];
   const legendRight = [
-    [8, "Shared — numbering, field cipher, seeds"],
-    [9, "PostgreSQL 16 — schemas + append-only log"],
-    [10, "Redis 7 — denylist, lockout, MFA tokens"],
-    [11, "Worker — outbox, escalation, audit verify"],
-    [12, "Observability — OTel, Prometheus, Grafana"],
-    [13, "CI — API · Web · E2E · Images (passing)"],
+    [8, "Shared - numbering, field cipher, seeds"],
+    [9, "PostgreSQL 16 - schemas + append-only log"],
+    [10, "Redis 7 - denylist, lockout, MFA tokens"],
+    [11, "Worker - outbox, escalation, audit verify"],
+    [12, "Observability - OTel, Prometheus, Grafana"],
+    [13, "CI - API · Web · E2E · Images (passing)"],
   ];
   legendLeft.forEach(([number, label], index) => legendItem(88, 1236 + index * 21, number, label));
   legendRight.forEach(([number, label], index) => legendItem(440, 1236 + index * 21, number, label));
@@ -300,7 +300,7 @@ function buildSvg() {
   rect(60, 1424, 30, 30, { fill: "#0f766e", rx: 7 });
   text(75, 1445, "S", { size: 18, weight: 700, fill: "#ffffff" });
   text(102, 1447, "SANTECHTURE ERP", { size: 19, weight: 700, fill: "#0f766e", anchor: "start", font: MONO, spacing: 1.5 });
-  text(60, 1476, "© 2026 Santechture ERP · Phase 1 architecture — Identity · Workflow · Audit · built on .NET 10", { size: 11, fill: C.muted, anchor: "start" });
+  text(60, 1476, "© 2026 Santechture ERP · Phase 1 architecture - Identity · Workflow · Audit · built on .NET 10", { size: 11, fill: C.muted, anchor: "start" });
 }
 
 const defs = `<defs>
@@ -319,7 +319,7 @@ async function main() {
   const htmlPath = path.join(outputDir, "architecture.html");
   fs.writeFileSync(
     htmlPath,
-    `<!doctype html><html><head><meta charset="utf-8"><title>Santechture ERP — System Architecture</title><style>html,body{margin:0;padding:0;background:${C.board}}svg{display:block}</style></head><body>${svgMarkup}</body></html>`,
+    `<!doctype html><html><head><meta charset="utf-8"><title>Santechture ERP - System Architecture</title><style>html,body{margin:0;padding:0;background:${C.board}}svg{display:block}</style></head><body>${svgMarkup}</body></html>`,
   );
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });

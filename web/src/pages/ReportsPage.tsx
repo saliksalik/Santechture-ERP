@@ -102,8 +102,8 @@ function ProcurementReport() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total spend" value={money(data.totalSpend)} hint="Committed PO value (submitted onwards)" />
         <StatCard label="Purchase orders" value={String(num(data.purchaseOrderCount))} hint="Active and closed orders" />
-        <StatCard label="Avg PR → PO days" value={data.averagePrToPoDays == null ? "—" : `${num(data.averagePrToPoDays)} d`} hint="Request to order cycle" />
-        <StatCard label="Median PR → PO days" value={data.medianPrToPoDays == null ? "—" : `${num(data.medianPrToPoDays)} d`} hint="Typical cycle time" />
+        <StatCard label="Avg PR → PO days" value={data.averagePrToPoDays == null ? "-" : `${num(data.averagePrToPoDays)} d`} hint="Request to order cycle" />
+        <StatCard label="Median PR → PO days" value={data.medianPrToPoDays == null ? "-" : `${num(data.medianPrToPoDays)} d`} hint="Typical cycle time" />
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
@@ -400,7 +400,7 @@ function MaintenanceReport() {
                 <Td className="text-right text-xs">{num(row.operatingHours)}</Td>
                 <Td className="text-right text-xs">{num(row.breakdowns)}</Td>
                 <Td className="text-right text-xs">{num(row.downtimeHours)}</Td>
-                <Td className="text-right text-xs">{row.mtbfHours == null ? "—" : num(row.mtbfHours)}</Td>
+                <Td className="text-right text-xs">{row.mtbfHours == null ? "-" : num(row.mtbfHours)}</Td>
                 <Td className="text-right text-xs">{num(row.mttrHours)}</Td>
                 <Td className="text-right text-xs font-semibold">{percent(row.availabilityPercent)}</Td>
                 <Td className="text-right text-xs">{percent(row.preventiveCompliancePercent)}</Td>

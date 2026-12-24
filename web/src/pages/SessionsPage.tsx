@@ -112,7 +112,7 @@ function SessionsContent() {
                       {session.isCurrent ? (
                         <Badge tone="good">This session</Badge>
                       ) : (
-                        <PermissionGate permission="iam.session.revoke" fallback={<span className="text-xs text-muted">—</span>}>
+                        <PermissionGate permission="iam.session.revoke" fallback={<span className="text-xs text-muted">-</span>}>
                           <Button variant="danger" onClick={() => void revoke(session)} disabled={isPending}>
                             {isPending ? "Revoking…" : "Force logout"}
                           </Button>
@@ -129,7 +129,7 @@ function SessionsContent() {
                     </div>
                     <div>
                       <dt className="text-muted">IP address</dt>
-                      <dd className="font-mono">{session.ipAddress ?? "—"}</dd>
+                      <dd className="font-mono">{session.ipAddress ?? "-"}</dd>
                     </div>
                     <div>
                       <dt className="text-muted">Created</dt>

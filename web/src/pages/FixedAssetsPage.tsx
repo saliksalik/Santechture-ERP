@@ -241,7 +241,7 @@ function FixedAssetsContent() {
                     {entry.year}-{String(entry.month).padStart(2, "0")}
                   </Td>
                   <Td className="text-right text-xs font-semibold">{money(entry.amount)}</Td>
-                  <Td className="font-mono text-[11px]">{entry.journalId ? entry.journalId.slice(0, 8) : "—"}</Td>
+                  <Td className="font-mono text-[11px]">{entry.journalId ? entry.journalId.slice(0, 8) : "-"}</Td>
                   <Td className="text-[11px] text-muted">{formatDateTime(entry.postedAt)}</Td>
                 </Tr>
               ))}
@@ -432,7 +432,7 @@ function RunDepreciationModal({ onClose, onDone }: { onClose: () => void; onDone
       );
       onDone(
         num(result.assetsProcessed) === 0
-          ? `Depreciation for ${result.year}-${String(result.month).padStart(2, "0")} already posted — no new entries.`
+          ? `Depreciation for ${result.year}-${String(result.month).padStart(2, "0")} already posted - no new entries.`
           : `Depreciation run ${result.runNo} posted ${money(result.totalDepreciation)} across ${result.assetsProcessed} asset(s) for ${result.year}-${String(result.month).padStart(2, "0")}.`,
       );
     } catch (caught) {
@@ -496,7 +496,7 @@ function CustodyModal({ asset, onClose, onDone }: { asset: FixedAssetResponse; o
           body: { custodian: custodian.trim(), location: location.trim() || null },
         }),
       );
-      onDone(`Custody of ${updated.assetNo} assigned to ${updated.custodian ?? "—"}${updated.location ? ` (${updated.location})` : ""}.`);
+      onDone(`Custody of ${updated.assetNo} assigned to ${updated.custodian ?? "-"}${updated.location ? ` (${updated.location})` : ""}.`);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -507,7 +507,7 @@ function CustodyModal({ asset, onClose, onDone }: { asset: FixedAssetResponse; o
   return (
     <Modal
       open
-      title={`Assign custody — ${asset.assetNo}`}
+      title={`Assign custody - ${asset.assetNo}`}
       onClose={onClose}
       footer={
         <>
@@ -557,7 +557,7 @@ function DisposeModal({ asset, onClose, onDone }: { asset: FixedAssetResponse; o
       );
       const gainLoss = num(disposed.gainLoss);
       onDone(
-        `Asset ${disposed.assetNo} disposed for ${money(disposed.disposalProceeds ?? 0)} — ${gainLoss >= 0 ? "gain" : "loss"} ${money(Math.abs(gainLoss))}.`,
+        `Asset ${disposed.assetNo} disposed for ${money(disposed.disposalProceeds ?? 0)} - ${gainLoss >= 0 ? "gain" : "loss"} ${money(Math.abs(gainLoss))}.`,
       );
     } catch (caught) {
       setError(errorMessage(caught));
@@ -569,7 +569,7 @@ function DisposeModal({ asset, onClose, onDone }: { asset: FixedAssetResponse; o
   return (
     <Modal
       open
-      title={`Dispose asset — ${asset.assetNo}`}
+      title={`Dispose asset - ${asset.assetNo}`}
       onClose={onClose}
       footer={
         <>

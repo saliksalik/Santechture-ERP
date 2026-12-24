@@ -24,7 +24,7 @@ SIZE="$("${PG[@]}" sh -c "wc -c < /backups/$NAME" | tr -d ' \r\n')"
 TOC="$("${PG[@]}" sh -c "pg_restore --list /backups/$NAME | wc -l" | tr -d ' \r\n')"
 
 if [ "${SIZE:-0}" -lt 1024 ]; then
-  echo "Backup file is unexpectedly small ($SIZE bytes) — removing it." >&2
+  echo "Backup file is unexpectedly small ($SIZE bytes) - removing it." >&2
   "${PG[@]}" rm -f "/backups/$NAME"
   exit 1
 fi

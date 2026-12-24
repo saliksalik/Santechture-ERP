@@ -196,7 +196,7 @@ function AuditContent() {
                     <td className="py-2 pr-3 font-mono">{item.id}</td>
                     <td className="whitespace-nowrap py-2 pr-3">{formatDateTime(item.occurredAt)}</td>
                     <td className="py-2 pr-3">
-                      <div>{item.actorRole ?? "—"}</div>
+                      <div>{item.actorRole ?? "-"}</div>
                       <div className="font-mono text-[10px] text-muted">{item.actorUserId ? item.actorUserId.slice(0, 8) : "system"}</div>
                     </td>
                     <td className="py-2 pr-3 font-mono">{item.action}</td>
@@ -206,7 +206,7 @@ function AuditContent() {
                         {item.entityId}
                       </div>
                     </td>
-                    <td className="py-2 pr-3 font-mono">{item.ip ?? "—"}</td>
+                    <td className="py-2 pr-3 font-mono">{item.ip ?? "-"}</td>
                     <td className="py-2 font-mono" title={item.eventHash}>
                       {item.eventHash.slice(0, 12)}…
                     </td>
@@ -232,17 +232,17 @@ function AuditContent() {
         </div>
       </Card>
 
-      <Modal open={Boolean(selected)} title={selected ? `Event #${selected.id} — ${selected.action}` : "Event"} onClose={() => setSelected(null)} footer={<Button onClick={() => setSelected(null)}>Close</Button>}>
+      <Modal open={Boolean(selected)} title={selected ? `Event #${selected.id} - ${selected.action}` : "Event"} onClose={() => setSelected(null)} footer={<Button onClick={() => setSelected(null)}>Close</Button>}>
         {selected && (
           <div className="space-y-3">
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
               <div><dt className="text-muted">Occurred at</dt><dd>{formatDateTime(selected.occurredAt)}</dd></div>
-              <div><dt className="text-muted">Actor role</dt><dd>{selected.actorRole ?? "—"}</dd></div>
-              <div><dt className="text-muted">Actor user id</dt><dd className="break-all font-mono">{selected.actorUserId ?? "—"}</dd></div>
+              <div><dt className="text-muted">Actor role</dt><dd>{selected.actorRole ?? "-"}</dd></div>
+              <div><dt className="text-muted">Actor user id</dt><dd className="break-all font-mono">{selected.actorUserId ?? "-"}</dd></div>
               <div><dt className="text-muted">Correlation id</dt><dd className="break-all font-mono">{selected.correlationId}</dd></div>
               <div><dt className="text-muted">Entity</dt><dd className="break-all font-mono">{selected.entityType} / {selected.entityId}</dd></div>
-              <div><dt className="text-muted">IP</dt><dd className="font-mono">{selected.ip ?? "—"}</dd></div>
-              <div className="col-span-2"><dt className="text-muted">User agent</dt><dd className="break-all">{selected.userAgent ?? "—"}</dd></div>
+              <div><dt className="text-muted">IP</dt><dd className="font-mono">{selected.ip ?? "-"}</dd></div>
+              <div className="col-span-2"><dt className="text-muted">User agent</dt><dd className="break-all">{selected.userAgent ?? "-"}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Previous hash</dt><dd className="break-all font-mono text-[11px]">{selected.prevHash}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Event hash</dt><dd className="break-all font-mono text-[11px]">{selected.eventHash}</dd></div>
             </dl>

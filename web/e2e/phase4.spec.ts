@@ -88,7 +88,7 @@ test.describe("Phase 4 · Track & Trace + Quality", () => {
     const dispose = async (inspectionNo: string) => {
       const row = page.locator("tr", { hasText: inspectionNo });
       await row.getByRole("button", { name: "Disposition", exact: true }).click();
-      const dialog = page.getByRole("dialog", { name: `Disposition — ${inspectionNo}` });
+      const dialog = page.getByRole("dialog", { name: `Disposition - ${inspectionNo}` });
       await expect(dialog).toBeVisible();
       await dialog.getByLabel("Defect code").selectOption("");
       await dialog.getByLabel("Notes").fill("Accepted for acceptance testing");
@@ -127,7 +127,7 @@ test.describe("Phase 4 · Track & Trace + Quality", () => {
     await expect(mfaDialog).toBeVisible();
     await mfaDialog.getByPlaceholder("123456").fill(totp(state.adminSecret));
     await mfaDialog.getByRole("button", { name: "Verify", exact: true }).click();
-    const pendingOverride = page.getByText(new RegExp(`Override request PENDING for ${device2} at TESTING — request ID [0-9a-f-]{36}`, "u"));
+    const pendingOverride = page.getByText(new RegExp(`Override request PENDING for ${device2} at TESTING - request ID [0-9a-f-]{36}`, "u"));
     await expect(pendingOverride).toBeVisible();
     const overrideId = ((await pendingOverride.textContent()) ?? "").match(/request ID ([0-9a-f-]{36})/u)?.[1] ?? "";
     expect(overrideId).not.toBe("");
@@ -194,7 +194,7 @@ test.describe("Phase 4 · Track & Trace + Quality", () => {
 
     const ncmCard = page.locator("section", { hasText: ncmNo }).first();
     await ncmCard.getByRole("button", { name: "Add CAPA", exact: true }).click();
-    const capaDialog = page.getByRole("dialog", { name: `Add CAPA — ${ncmNo}` });
+    const capaDialog = page.getByRole("dialog", { name: `Add CAPA - ${ncmNo}` });
     await expect(capaDialog).toBeVisible();
     await capaDialog.getByLabel("Owner", { exact: true }).fill("Quality Engineering");
     await capaDialog.getByLabel("Description", { exact: true }).fill("Re-flash firmware and verify checksum");
@@ -207,7 +207,7 @@ test.describe("Phase 4 · Track & Trace + Quality", () => {
     const capaNo = ((await capaRow.textContent()) ?? "").match(/CAPA-\d{4}-\d{6}/u)?.[0] ?? "";
     expect(capaNo).not.toBe("");
     await capaRow.getByRole("button", { name: "Close", exact: true }).click();
-    const closeCapaDialog = page.getByRole("dialog", { name: `Close CAPA — ${capaNo}` });
+    const closeCapaDialog = page.getByRole("dialog", { name: `Close CAPA - ${capaNo}` });
     await expect(closeCapaDialog).toBeVisible();
     await closeCapaDialog.getByLabel("Evidence file name", { exact: true }).fill("reflash-log.txt");
     await closeCapaDialog.getByLabel("Closure notes", { exact: true }).fill("Verified boot and firmware checksum");

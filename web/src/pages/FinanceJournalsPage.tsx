@@ -115,10 +115,10 @@ function JournalsContent() {
                                   <td className="px-3 py-2">
                                     <span className="font-mono text-muted">{line.accountCode}</span> {line.accountName}
                                   </td>
-                                  <td className="px-3 py-2 font-mono">{line.costCentre ?? "—"}</td>
+                                  <td className="px-3 py-2 font-mono">{line.costCentre ?? "-"}</td>
                                   <td className="px-3 py-2">{line.description}</td>
-                                  <td className="px-3 py-2 text-right font-mono">{num(line.debit) > 0 ? money(line.debit) : "—"}</td>
-                                  <td className="px-3 py-2 text-right font-mono">{num(line.credit) > 0 ? money(line.credit) : "—"}</td>
+                                  <td className="px-3 py-2 text-right font-mono">{num(line.debit) > 0 ? money(line.debit) : "-"}</td>
+                                  <td className="px-3 py-2 text-right font-mono">{num(line.credit) > 0 ? money(line.credit) : "-"}</td>
                                 </tr>
                               ))}
                             </tbody>

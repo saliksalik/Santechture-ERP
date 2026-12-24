@@ -393,7 +393,7 @@ function PackingContent() {
               <Th className="text-right">Labels</Th>
             </THead>
             <TBody>
-              {unitList.length === 0 && <EmptyRow colSpan={7} message="No units yet — receive a carton or provision a unit." />}
+              {unitList.length === 0 && <EmptyRow colSpan={7} message="No units yet - receive a carton or provision a unit." />}
               {unitList.slice(0, 60).map((unit) => (
                 <Tr key={unit.id}>
                   <Td>
@@ -402,14 +402,14 @@ function PackingContent() {
                   </Td>
                   <Td className="text-xs">
                     <div>{humanize(unit.unitType)}</div>
-                    <div className="mt-0.5 text-[11px] text-muted">{unit.productName ?? unit.productCode ?? "—"}</div>
+                    <div className="mt-0.5 text-[11px] text-muted">{unit.productName ?? unit.productCode ?? "-"}</div>
                   </Td>
                   <Td className="text-xs">{humanize(unit.stageCode)}</Td>
                   <Td>
                     <Badge tone={statusTone(unit.status)}>{humanize(unit.status)}</Badge>
                   </Td>
-                  <Td className="font-mono text-[11px] text-ink-2">{unit.parentSerial ?? "—"}</Td>
-                  <Td className="font-mono text-[11px] text-ink-2">{unit.assetTag ?? "—"}</Td>
+                  <Td className="font-mono text-[11px] text-ink-2">{unit.parentSerial ?? "-"}</Td>
+                  <Td className="font-mono text-[11px] text-ink-2">{unit.assetTag ?? "-"}</Td>
                   <Td className="text-right text-xs">{unit.labelPrintCount}</Td>
                 </Tr>
               ))}

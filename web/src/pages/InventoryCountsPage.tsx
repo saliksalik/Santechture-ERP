@@ -340,7 +340,7 @@ function CountsContent() {
                       <Td className="font-mono text-xs">
                         {count.storeCode}/{count.binCode}
                       </Td>
-                      <Td className="font-mono text-xs">{count.batchNo ?? "—"}</Td>
+                      <Td className="font-mono text-xs">{count.batchNo ?? "-"}</Td>
                       <Td className="text-right font-mono">{qty(count.systemQuantity)}</Td>
                       <Td className="text-right font-mono">{qty(count.countedQuantity)}</Td>
                       <Td className={`text-right font-mono ${num(count.variance) < 0 ? "text-danger" : num(count.variance) > 0 ? "text-success" : ""}`}>
@@ -350,7 +350,7 @@ function CountsContent() {
                       <Td>
                         <Badge tone={statusTone(count.status)}>{humanize(count.status)}</Badge>
                       </Td>
-                      <Td className="max-w-[160px] truncate text-xs text-muted">{count.reason ?? "—"}</Td>
+                      <Td className="max-w-[160px] truncate text-xs text-muted">{count.reason ?? "-"}</Td>
                       <Td>
                         {canApprove && count.status === "counted" && (
                           <Button
@@ -487,11 +487,11 @@ function CountsContent() {
                       <div className="text-xs">{alert.itemName}</div>
                     </Td>
                     <Td className="font-mono text-xs">
-                      {alert.batchNo ?? "—"} / {alert.storeCode ?? "—"}
+                      {alert.batchNo ?? "-"} / {alert.storeCode ?? "-"}
                     </Td>
                     <Td className="text-xs">{alert.message}</Td>
                     <Td className="text-right font-mono">{qty(alert.quantity)}</Td>
-                    <Td className="text-xs">{alert.expiryDate ? dateOnly(alert.expiryDate) : "—"}</Td>
+                    <Td className="text-xs">{alert.expiryDate ? dateOnly(alert.expiryDate) : "-"}</Td>
                   </Tr>
                 ))}
               </TBody>
@@ -502,7 +502,7 @@ function CountsContent() {
 
       <Modal
         open={approveTarget !== null}
-        title={`Approve count adjustment${approveTarget ? ` — ${approveTarget.countNo}` : ""}`}
+        title={`Approve count adjustment${approveTarget ? ` - ${approveTarget.countNo}` : ""}`}
         onClose={() => setApproveTarget(null)}
         footer={
           <>
@@ -521,7 +521,7 @@ function CountsContent() {
               {approveTarget.itemCode} · {approveTarget.itemName}
             </div>
             <div className="mt-1 text-xs text-muted">
-              {approveTarget.storeCode}/{approveTarget.binCode} · Batch {approveTarget.batchNo ?? "—"} · System {qty(approveTarget.systemQuantity)} → Counted{" "}
+              {approveTarget.storeCode}/{approveTarget.binCode} · Batch {approveTarget.batchNo ?? "-"} · System {qty(approveTarget.systemQuantity)} → Counted{" "}
               {qty(approveTarget.countedQuantity)} (variance {num(approveTarget.variance) > 0 ? "+" : ""}
               {qty(approveTarget.variance)})
             </div>

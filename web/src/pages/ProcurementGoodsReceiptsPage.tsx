@@ -185,7 +185,7 @@ function GoodsReceiptsContent() {
       );
       const order = (orders.data ?? []).find((entry) => entry.id === orderId);
       setSuccess(
-        `Goods receipt ${receipt.grnNo} posted for ${money(receipt.totalAmount)} — stock ledger updated, GL accrual Dr 1300 / Cr 2150 posted${order ? `, order ${order.poNo} now ${humanize(order.status === "confirmed" ? "partially received" : order.status)}` : ""}.`,
+        `Goods receipt ${receipt.grnNo} posted for ${money(receipt.totalAmount)} - stock ledger updated, GL accrual Dr 1300 / Cr 2150 posted${order ? `, order ${order.poNo} now ${humanize(order.status === "confirmed" ? "partially received" : order.status)}` : ""}.`,
       );
       setOrderId("");
       setLineDrafts([]);
@@ -229,7 +229,7 @@ function GoodsReceiptsContent() {
           },
         }),
       );
-      setSuccess(`Return to vendor ${created.returnNo} posted for ${money(created.totalAmount)} — stock removed and GL reversal posted.`);
+      setSuccess(`Return to vendor ${created.returnNo} posted for ${money(created.totalAmount)} - stock removed and GL reversal posted.`);
       setReturnQuantity("1");
       setReturnReason("");
       setReturnBatchKey("");
@@ -300,7 +300,7 @@ function GoodsReceiptsContent() {
                 <span>
                   {selectedOrder.poNo} · {selectedOrder.vendorName} · status {humanize(selectedOrder.status)}
                 </span>
-                <span>Remaining quantities are prefilled — reduce for partial deliveries.</span>
+                <span>Remaining quantities are prefilled - reduce for partial deliveries.</span>
               </div>
               {lineDrafts.length === 0 ? (
                 <p className="rounded-xl border border-line bg-paper/60 p-3 text-sm text-muted">All lines on this order are already fully received.</p>
@@ -400,7 +400,7 @@ function GoodsReceiptsContent() {
                   <Td>
                     <Badge>{receipt.lines.length} line(s)</Badge>
                   </Td>
-                  <Td className="max-w-[200px] truncate text-xs text-muted">{receipt.notes ?? "—"}</Td>
+                  <Td className="max-w-[200px] truncate text-xs text-muted">{receipt.notes ?? "-"}</Td>
                   <Td>
                     <Button size="sm" variant="secondary" onClick={() => setViewReceipt(receipt)}>
                       View
@@ -526,7 +526,7 @@ function GoodsReceiptsContent() {
                 <label className="block text-sm">
                   <span className="mb-1 block text-ink-2">Batch (optional)</span>
                   <Select value={returnBatchKey} onChange={(event) => setReturnBatchKey(event.target.value)}>
-                    <option value="">FIFO — oldest unrestricted batch</option>
+                    <option value="">FIFO - oldest unrestricted batch</option>
                     {returnBatchOptions.map((batch) => (
                       <option key={batch.id} value={batch.id}>
                         {batch.label}
@@ -586,7 +586,7 @@ function GoodsReceiptsContent() {
                       </td>
                       <td className="px-3 py-2 text-right font-mono">{qty(line.quantity)}</td>
                       <td className="px-3 py-2 font-mono text-xs">{line.batchNo}</td>
-                      <td className="px-3 py-2 text-xs">{line.expiryDate ? dateOnly(line.expiryDate) : "—"}</td>
+                      <td className="px-3 py-2 text-xs">{line.expiryDate ? dateOnly(line.expiryDate) : "-"}</td>
                       <td className="px-3 py-2">{line.qcHold ? <Badge tone="warn">QC hold</Badge> : <Badge tone="good">Released</Badge>}</td>
                       <td className="px-3 py-2 text-right font-mono">{money(line.unitCost)}</td>
                       <td className="px-3 py-2 text-right font-mono font-semibold">{money(line.lineTotal)}</td>

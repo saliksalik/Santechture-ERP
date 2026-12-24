@@ -76,7 +76,7 @@ const columnIndex = Object.fromEntries(header.map((name, index) => [name, index]
 const errors = [];
 const seenIds = new Set();
 const counts = { Built: 0, Partial: 0, Out: 0 };
-const missing = (value) => !value || value.trim() === "" || value.trim() === "—" || value.trim() === "-";
+const missing = (value) => !value || value.trim() === "" || value.trim() === "-" || value.trim() === "-";
 
 for (const [index, record] of records.entries()) {
   const get = (name) => (record[columnIndex[name]] ?? "").trim();

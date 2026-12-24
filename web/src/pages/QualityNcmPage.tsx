@@ -148,7 +148,7 @@ function NcmContent() {
                       <Td className="max-w-[200px] text-[11px] text-muted">
                         {capa.evidenceName && <div className="font-mono">{capa.evidenceName}</div>}
                         {capa.closureNotes && <div>{capa.closureNotes}</div>}
-                        {!capa.evidenceName && !capa.closureNotes && "—"}
+                        {!capa.evidenceName && !capa.closureNotes && "-"}
                       </Td>
                       <Td>
                         {canManage && capa.status !== "closed" ? (
@@ -365,7 +365,7 @@ function AddCapaModal({
   return (
     <Modal
       open
-      title={`Add CAPA — ${ncm.ncmNo}`}
+      title={`Add CAPA - ${ncm.ncmNo}`}
       onClose={onClose}
       footer={
         <>
@@ -453,7 +453,7 @@ function CloseCapaModal({
   return (
     <Modal
       open
-      title={`Close CAPA — ${capa.capaNo}`}
+      title={`Close CAPA - ${capa.capaNo}`}
       onClose={onClose}
       footer={
         <>

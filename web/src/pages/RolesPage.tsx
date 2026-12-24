@@ -187,7 +187,7 @@ function RolesContent() {
               ))}
             </div>
           </Card>
-          <Card title={selectedRole ? `Permission matrix — ${selectedRole.name}` : "Permission matrix"}>
+          <Card title={selectedRole ? `Permission matrix - ${selectedRole.name}` : "Permission matrix"}>
             {!selectedRole ? (
               <p className="text-sm text-muted">Select a role to view its permissions.</p>
             ) : permissions.data ? (
@@ -214,7 +214,7 @@ function RolesContent() {
                             />
                           </td>
                           <td className="py-1.5 pr-3 font-mono">{permission.key}</td>
-                          <td className="py-1.5 text-muted">{permission.description ?? "—"}</td>
+                          <td className="py-1.5 text-muted">{permission.description ?? "-"}</td>
                         </tr>
                       ))}
                     </tbody>

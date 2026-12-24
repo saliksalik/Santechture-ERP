@@ -134,7 +134,7 @@ function OrdersContent() {
                       </div>
                     ))}
                   </Td>
-                  <Td className="font-mono text-[11px]">{quotation.convertedOrderNo ?? "—"}</Td>
+                  <Td className="font-mono text-[11px]">{quotation.convertedOrderNo ?? "-"}</Td>
                   <Td>
                     {canQuote && quotation.status === "draft" && (
                       <Button size="sm" variant="secondary" onClick={() => setConverting(quotation)}>
@@ -270,7 +270,7 @@ function OrderRows({
               {order.releaseNotes ? ` · ${order.releaseNotes}` : ""}
             </div>
           )}
-          {!order.creditHoldReason && !order.releasedAt && <span className="text-muted">—</span>}
+          {!order.creditHoldReason && !order.releasedAt && <span className="text-muted">-</span>}
         </Td>
         <Td>
           <div className="flex flex-wrap gap-1.5">
@@ -578,7 +578,7 @@ function ReleaseCreditModal({
   return (
     <Modal
       open
-      title={`Release credit hold — ${order.orderNo}`}
+      title={`Release credit hold - ${order.orderNo}`}
       onClose={onClose}
       footer={
         <>

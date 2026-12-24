@@ -30,7 +30,7 @@ export function percent(value: Numeric, digits = 1): string {
 
 export function humanize(value: string | null | undefined): string {
   if (!value) {
-    return "—";
+    return "-";
   }
   return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
@@ -112,7 +112,7 @@ export function todayIso(): string {
 
 export function dateOnly(value: string | null | undefined): string {
   if (!value) {
-    return "—";
+    return "-";
   }
   return value.slice(0, 10);
 }

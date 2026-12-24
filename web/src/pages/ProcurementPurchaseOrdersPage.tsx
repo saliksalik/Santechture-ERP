@@ -107,7 +107,7 @@ function PurchaseOrdersContent() {
               <Th />
             </THead>
             <TBody>
-              {orders.data.length === 0 && <EmptyRow colSpan={7} message="No purchase orders yet — approve a requisition and convert it." />}
+              {orders.data.length === 0 && <EmptyRow colSpan={7} message="No purchase orders yet - approve a requisition and convert it." />}
               {orders.data.map((order) => {
                 const ordered = order.lines.reduce((sum, line) => sum + num(line.quantity), 0);
                 const received = order.lines.reduce((sum, line) => sum + num(line.receivedQuantity), 0);
@@ -302,7 +302,7 @@ function PurchaseOrderDocument({ order }: { order: PurchaseOrderResponse }) {
         </div>
         <div>
           <dt className="text-xs text-muted">Source requisition</dt>
-          <dd className="font-mono text-xs">{order.prNo ?? "—"}</dd>
+          <dd className="font-mono text-xs">{order.prNo ?? "-"}</dd>
         </div>
       </dl>
       <div className="overflow-x-auto rounded-xl border border-line">
@@ -347,7 +347,7 @@ function PreAuditModal({ orderId, poNo, onClose }: { orderId: string; poNo: stri
     queryFn: () => unwrap<GateCheckResponse[]>(api.GET("/api/v1/procurement/purchase-orders/{id}/pre-audit", { params: { path: { id: orderId } } })),
   });
   return (
-    <Modal open title={`Pre-audit gate — ${poNo}`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+    <Modal open title={`Pre-audit gate - ${poNo}`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
       <p className="text-sm text-ink-2">
         Confirmation is blocked unless vendor status, blacklist, available budget and the current fiscal period all pass.
       </p>
@@ -414,7 +414,7 @@ function LandedCostModal({
   return (
     <Modal
       open
-      title={`Post landed cost — ${order.poNo}`}
+      title={`Post landed cost - ${order.poNo}`}
       onClose={onClose}
       footer={
         <>

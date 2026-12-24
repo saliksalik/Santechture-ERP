@@ -139,7 +139,7 @@ function OrdersContent() {
         <StatCard label="Planned orders" value={String(plannedCount)} hint="Waiting for release" />
         <StatCard label="Released / in progress" value={String(activeCount)} hint="Materials, operations and output" />
         <StatCard label="Received / closed" value={String(finishedCount)} hint="Output posted to finished goods" />
-        <StatCard label="Average OEE-lite" value={avgOee === null ? "—" : `${avgOee.toFixed(1)}%`} hint="From MES postbacks" />
+        <StatCard label="Average OEE-lite" value={avgOee === null ? "-" : `${avgOee.toFixed(1)}%`} hint="From MES postbacks" />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
@@ -517,7 +517,7 @@ function ReceiveModal({
   return (
     <Modal
       open
-      title={`Receive output — ${order.orderNo}`}
+      title={`Receive output - ${order.orderNo}`}
       onClose={onClose}
       footer={
         <>

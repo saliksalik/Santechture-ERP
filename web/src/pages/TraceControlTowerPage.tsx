@@ -141,7 +141,7 @@ function TowerContent() {
                         <div className="text-xs font-semibold text-ink">{humanize(stage.stageCode)}</div>
                         <div className="mt-0.5 text-[11px] text-muted">{stage.stageName}</div>
                       </Td>
-                      <Td>{stage.requiresInspection ? <Badge tone="warn">QC gate</Badge> : <span className="text-xs text-muted">—</span>}</Td>
+                      <Td>{stage.requiresInspection ? <Badge tone="warn">QC gate</Badge> : <span className="text-xs text-muted">-</span>}</Td>
                       <Td className="text-right text-xs">{stage.inCount}</Td>
                       <Td className="text-right text-xs">{stage.outCount}</Td>
                       <Td className="text-right text-xs font-semibold text-ink">{stage.wip}</Td>
@@ -225,8 +225,8 @@ function TowerContent() {
                           <Badge tone={item.exceptionType === "duplicate_scan" ? "warn" : "bad"}>{humanize(item.exceptionType)}</Badge>
                         </Td>
                         <Td className="text-xs">
-                          <div className="font-mono text-[11px] text-ink">{item.unitSerial ?? "—"}</div>
-                          <div className="mt-0.5 text-[11px] text-muted">{item.stageCode ?? "—"}</div>
+                          <div className="font-mono text-[11px] text-ink">{item.unitSerial ?? "-"}</div>
+                          <div className="mt-0.5 text-[11px] text-muted">{item.stageCode ?? "-"}</div>
                         </Td>
                         <Td className="max-w-[240px] text-[11px] text-muted">{item.message}</Td>
                         <Td className="whitespace-nowrap text-[11px] text-muted">{formatDateTime(item.createdAt)}</Td>
@@ -327,7 +327,7 @@ function TowerContent() {
                     <Td>
                       <Badge tone={statusTone(event.status)}>{humanize(event.status)}</Badge>
                     </Td>
-                    <Td className="font-mono text-[11px] text-muted">{event.deviceId ?? "—"}</Td>
+                    <Td className="font-mono text-[11px] text-muted">{event.deviceId ?? "-"}</Td>
                   </Tr>
                 ))}
               </TBody>
@@ -477,7 +477,7 @@ function ReleaseHoldModal({
       }
     >
       <p className="text-sm text-ink-2">
-        {hold.unitSerial ? `Unit ${hold.unitSerial}` : "Stage"} · {hold.stageCode ? humanize(hold.stageCode) : "any stage"} — {hold.reason}
+        {hold.unitSerial ? `Unit ${hold.unitSerial}` : "Stage"} · {hold.stageCode ? humanize(hold.stageCode) : "any stage"} - {hold.reason}
       </p>
       <label className="block text-sm">
         <span className="mb-1 block text-ink-2">Release reason</span>

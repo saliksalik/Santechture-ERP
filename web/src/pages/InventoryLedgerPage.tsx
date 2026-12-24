@@ -149,13 +149,13 @@ function LedgerContent() {
                     <Td className="text-xs">
                       <span className="font-mono">{row.storeCode}</span> / <span className="font-mono">{row.binCode}</span>
                     </Td>
-                    <Td className="font-mono text-xs">{row.batchNo ?? "—"}</Td>
+                    <Td className="font-mono text-xs">{row.batchNo ?? "-"}</Td>
                     <Td className={`text-right font-mono font-semibold ${num(row.quantity) < 0 ? "text-danger" : num(row.quantity) > 0 ? "text-success" : ""}`}>
                       {num(row.quantity) > 0 ? "+" : ""}
                       {qty(row.quantity)}
                     </Td>
-                    <Td className="text-right font-mono">{num(row.unitCost) > 0 ? money(row.unitCost) : "—"}</Td>
-                    <Td className="text-right font-mono">{num(row.valueAdjustment) !== 0 ? money(row.valueAdjustment) : "—"}</Td>
+                    <Td className="text-right font-mono">{num(row.unitCost) > 0 ? money(row.unitCost) : "-"}</Td>
+                    <Td className="text-right font-mono">{num(row.valueAdjustment) !== 0 ? money(row.valueAdjustment) : "-"}</Td>
                     <Td>
                       <Badge tone={statusTone(row.status)}>{humanize(row.status)}</Badge>
                     </Td>
@@ -165,7 +165,7 @@ function LedgerContent() {
                     </Td>
                     <Td className="max-w-[180px] text-xs text-muted">
                       <span className="block truncate" title={row.notes ?? ""}>
-                        {row.notes ?? "—"}
+                        {row.notes ?? "-"}
                       </span>
                     </Td>
                   </Tr>

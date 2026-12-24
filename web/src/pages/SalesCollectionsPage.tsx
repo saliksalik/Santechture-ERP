@@ -90,7 +90,7 @@ function CollectionsContent() {
         <StatCard label="Total outstanding" value={money(ageingData?.totalOutstanding ?? 0)} hint="Open customer receivable" hintTone={num(ageingData?.totalOutstanding ?? 0) > 0 ? "warn" : "good"} />
         <StatCard label="Receipts captured" value={String(receiptList.length)} hint={`${collectedTotal > 0 ? money(collectedTotal) : "0.00"} collected`} />
         <StatCard label="Open complaints" value={String(openComplaints)} hint={`${complaintList.length} total logged`} hintTone={openComplaints > 0 ? "warn" : "good"} />
-        <StatCard label="AR ageing as of" value={ageingData ? formatDateTime(ageingData.generatedAt).split(",")[0] : "—"} hint="Buckets 0-30 / 31-60 / 61-90 / 90+" />
+        <StatCard label="AR ageing as of" value={ageingData ? formatDateTime(ageingData.generatedAt).split(",")[0] : "-"} hint="Buckets 0-30 / 31-60 / 61-90 / 90+" />
       </div>
 
       <Card>
@@ -111,7 +111,7 @@ function CollectionsContent() {
               <Th className="text-right">Total</Th>
             </THead>
             <TBody>
-              {ageingData.rows.length === 0 && <EmptyRow colSpan={6} message="No outstanding receivables — all invoices settled." />}
+              {ageingData.rows.length === 0 && <EmptyRow colSpan={6} message="No outstanding receivables - all invoices settled." />}
               {ageingData.rows.map((row) => (
                 <Tr key={row.customerId}>
                   <Td className="text-xs">
@@ -161,7 +161,7 @@ function CollectionsContent() {
                   </Td>
                   <Td className="whitespace-nowrap text-xs">{formatDateTime(receipt.receiptDate)}</Td>
                   <Td className="text-xs">{humanize(receipt.method)}</Td>
-                  <Td className="text-xs">{receipt.reference ?? "—"}</Td>
+                  <Td className="text-xs">{receipt.reference ?? "-"}</Td>
                   <Td className="text-right text-xs font-semibold">{money(receipt.amount)}</Td>
                   <Td className="text-right text-xs">{money(receipt.unallocatedAmount)}</Td>
                   <Td className="text-[11px] text-muted">
@@ -214,10 +214,10 @@ function CollectionsContent() {
                     <span className="font-mono text-[11px] font-semibold text-ink">{complaint.customerCode}</span> · {complaint.customerName}
                   </Td>
                   <Td className="text-[11px] text-muted">
-                    <div className="font-mono text-ink">{complaint.orderNo ?? "—"}</div>
+                    <div className="font-mono text-ink">{complaint.orderNo ?? "-"}</div>
                     <div className="font-mono">{complaint.invoiceNo ?? ""}</div>
                   </Td>
-                  <Td className="font-mono text-[11px]">{complaint.batchNo ?? "—"}</Td>
+                  <Td className="font-mono text-[11px]">{complaint.batchNo ?? "-"}</Td>
                   <Td>
                     <Badge tone={statusTone(complaint.severity)}>{humanize(complaint.severity)}</Badge>
                   </Td>
@@ -357,7 +357,7 @@ function NewReceiptModal({
       );
       const allocatedTotal = created.allocations.reduce((total, row) => total + num(row.amount), 0);
       onDone(
-        `Receipt ${created.receiptNo} recorded for ${money(created.amount)} — allocated ${money(allocatedTotal)}, unallocated ${money(created.unallocatedAmount)}.`,
+        `Receipt ${created.receiptNo} recorded for ${money(created.amount)} - allocated ${money(allocatedTotal)}, unallocated ${money(created.unallocatedAmount)}.`,
       );
     } catch (caught) {
       setError(errorMessage(caught));
@@ -611,7 +611,7 @@ function ResolveComplaintModal({
   return (
     <Modal
       open
-      title={`Resolve complaint — ${complaint.complaintNo}`}
+      title={`Resolve complaint - ${complaint.complaintNo}`}
       onClose={onClose}
       footer={
         <>

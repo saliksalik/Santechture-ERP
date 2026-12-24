@@ -1,6 +1,6 @@
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) {
-    return "—";
+    return "-";
   }
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
@@ -8,7 +8,7 @@ export function formatDateTime(value: string | null | undefined): string {
 
 export function formatJson(value: unknown): string {
   if (value === null || value === undefined) {
-    return "—";
+    return "-";
   }
   try {
     return JSON.stringify(value, null, 2);
