@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +45,7 @@ public sealed class MaintenanceModule : IModule
         group.MapGet("/reliability", GetReliabilityAsync).RequireAnyPermission(ReadPermissions);
         group.MapGet("/sensor-readings", ListSensorReadingsAsync).RequireAnyPermission(ReadPermissions);
 
-        endpoints.MapPost("/api/v1/maintenance/sensor-readings", RecordSensorReadingAsync).WithTags("Maintenance").AllowAnonymous();
+        endpoints.MapPost("/api/v1/maintenance/sensor-readings", RecordSensorReadingAsync).WithTags("Maintenance").AllowAnonymous().RequireRateLimiting("device");
     }
 
     private static Task<List<AssetResponse>> ListAssetsAsync(MaintenanceService maintenance, CancellationToken cancellationToken) =>

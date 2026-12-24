@@ -148,16 +148,25 @@ public sealed class PaymentService(
 
     public async Task<PaymentProposalResponse> PayProposalAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.PaymentProposalKey(id), cancellationToken);
         var proposal = await db.Set<PaymentProposal>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Payment proposal not found.");
+        var invoiceIds = proposal.Lines.Select(line => line.InvoiceId).Distinct().OrderBy(invoiceId => invoiceId).ToList();
+        foreach (var invoiceId in invoiceIds)
+        {
+            await DbLocks.AcquireAsync(db, DbLocks.VendorInvoiceKey(invoiceId), cancellationToken);
+        }
+
         var effective = await ProcurementHelpers.EffectiveStatusAsync(db, proposal.Status, proposal.WorkflowInstanceId, cancellationToken);
         if (effective != "approved")
         {
             throw AppException.Validation($"Payment proposal must be approved before payment (current status: {effective}).");
         }
 
-        var invoiceIds = proposal.Lines.Select(line => line.InvoiceId).ToList();
         var invoices = await db.Set<VendorInvoice>().Where(invoice => invoiceIds.Contains(invoice.Id)).ToDictionaryAsync(invoice => invoice.Id, cancellationToken);
         if (invoices.Count != invoiceIds.Count)
         {
@@ -175,7 +184,6 @@ public sealed class PaymentService(
 
         var now = DateTimeOffset.UtcNow;
         await ledger.RequireOpenPeriodAsync(now, cancellationToken);
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var proposalLines = proposal.Lines.ToList();
         var paymentNumbers = await numbers.NextManyAsync("PAY", proposalLines.Count, cancellationToken);
         for (var index = 0; index < proposalLines.Count; index++)
@@ -217,7 +225,11 @@ public sealed class PaymentService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapProposalsAsync([proposal], cancellationToken)).Single();
     }
 

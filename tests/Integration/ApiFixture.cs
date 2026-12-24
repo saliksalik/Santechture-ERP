@@ -29,6 +29,10 @@ public sealed class ApiFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__Postgres", _postgres.GetConnectionString());
         Environment.SetEnvironmentVariable("ConnectionStrings__Redis", _redis.GetConnectionString());
         Environment.SetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT", string.Empty);
+        Environment.SetEnvironmentVariable("Security__RateLimits__AuthPermitLimit", "100000");
+        Environment.SetEnvironmentVariable("Security__RateLimits__ScansPermitLimit", "100000");
+        Environment.SetEnvironmentVariable("Security__RateLimits__DevicePermitLimit", "100000");
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
 
         _factory = new WebApplicationFactory<Program>();
         Client = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -60,6 +64,10 @@ public sealed class ApiFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__Postgres", null);
         Environment.SetEnvironmentVariable("ConnectionStrings__Redis", null);
         Environment.SetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT", null);
+        Environment.SetEnvironmentVariable("Security__RateLimits__AuthPermitLimit", null);
+        Environment.SetEnvironmentVariable("Security__RateLimits__ScansPermitLimit", null);
+        Environment.SetEnvironmentVariable("Security__RateLimits__DevicePermitLimit", null);
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", null);
         await _redis.DisposeAsync();
         await _postgres.DisposeAsync();
     }

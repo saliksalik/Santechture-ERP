@@ -19,13 +19,13 @@ public sealed class IamAdminService(
     AuditService audit)
 {
     public Task<List<PermissionResponse>> ListPermissionsAsync(CancellationToken cancellationToken = default) =>
-        db.Set<Permission>().AsNoTracking().OrderBy(p => p.Key)
+        db.Set<Permission>().AsNoTracking().OrderBy(p => p.Key).Take(500)
             .Select(p => new PermissionResponse(p.Id, p.Key, p.Description))
             .ToListAsync(cancellationToken);
 
     public async Task<List<RoleResponse>> ListRolesAsync(CancellationToken cancellationToken = default)
     {
-        var roles = await db.Set<Role>().AsNoTracking().OrderBy(r => r.Name).ToListAsync(cancellationToken);
+        var roles = await db.Set<Role>().AsNoTracking().OrderBy(r => r.Name).Take(200).ToListAsync(cancellationToken);
         var permissions = await PermissionKeysByRoleAsync(cancellationToken);
         return roles.Select(role => ToRoleResponse(role, permissions.GetValueOrDefault(role.Id, []))).ToList();
     }
@@ -106,12 +106,17 @@ public sealed class IamAdminService(
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        foreach (var userId in assignedUserIds)
+        {
+            await sessions.RevokeAllForUserAsync(userId, "role_permissions_changed", cancellationToken);
+        }
+
         return ToRoleResponse(role, keys.Order(StringComparer.Ordinal).ToList());
     }
 
     public async Task<List<UserResponse>> ListUsersAsync(CancellationToken cancellationToken = default)
     {
-        var users = await db.Set<User>().AsNoTracking().OrderBy(u => u.Email).ToListAsync(cancellationToken);
+        var users = await db.Set<User>().AsNoTracking().OrderBy(u => u.Email).Take(500).ToListAsync(cancellationToken);
         var roles = await RoleNamesByUserAsync(cancellationToken);
         var mfaEnabled = (await db.Set<MfaSecret>().AsNoTracking()
             .Where(m => m.ConfirmedAt != null)
@@ -226,6 +231,7 @@ public sealed class IamAdminService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await sessions.RevokeAllForUserAsync(userId, "roles_changed", cancellationToken);
         return ToUserResponse(user, roles.Select(r => r.Name).Order(StringComparer.Ordinal).ToList(), await mfa.IsEnabledAsync(userId, cancellationToken));
     }
 

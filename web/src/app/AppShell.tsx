@@ -20,7 +20,6 @@ import {
   GitBranch,
   HandCoins,
   Inbox,
-  KeyRound,
   Landmark,
   LayoutDashboard,
   Layers,
@@ -199,9 +198,10 @@ export function AppShell() {
   const searchWrapRef = useRef<HTMLDivElement>(null);
 
   const canReadApprovals = hasPermission("workflow.task.read");
+  const setupRequired = mustChangePassword || mfaEnrollmentRequired;
   const approvals = useQuery({
     queryKey: ["approvals", "me"],
-    enabled: canReadApprovals,
+    enabled: canReadApprovals && !setupRequired,
     queryFn: () => unwrap<WorkflowTaskResponse[]>(api.GET("/api/v1/approvals", { params: { query: { assignee: "me" } } })),
   });
   const openApprovals = approvals.data?.length ?? 0;
@@ -230,6 +230,14 @@ export function AppShell() {
     () => (trimmedSearch ? visibleItems.filter((item) => item.label.toLowerCase().includes(trimmedSearch)) : []),
     [trimmedSearch, visibleItems],
   );
+
+  useEffect(() => {
+    if (mustChangePassword) {
+      setPasswordOpen(true);
+    } else if (mfaEnrollmentRequired) {
+      setMfaSetupOpen(true);
+    }
+  }, [mustChangePassword, mfaEnrollmentRequired]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -463,18 +471,7 @@ export function AppShell() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {mustChangePassword && <Badge tone="warn">Password change required</Badge>}
-            {mfaEnrollmentRequired && (
-              <Button variant="secondary" size="sm" onClick={() => setMfaSetupOpen(true)}>
-                <ShieldCheck size={14} aria-hidden="true" />
-                Set up authenticator
-              </Button>
-            )}
-            {mustChangePassword && (
-              <Button variant="secondary" size="sm" onClick={() => setPasswordOpen(true)}>
-                <KeyRound size={14} aria-hidden="true" />
-                Change password
-              </Button>
-            )}
+            {mfaEnrollmentRequired && <Badge tone="warn">Authenticator setup required</Badge>}
             {canReadApprovals && (
               <Link
                 to="/approvals"
@@ -526,7 +523,26 @@ export function AppShell() {
 
         <main className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 p-4 sm:p-5 lg:p-6">
-            <Outlet />
+            {setupRequired ? (
+              <div className="mx-auto flex min-h-[40vh] max-w-md flex-col items-center justify-center gap-3 rounded-lg border border-line bg-card p-8 text-center shadow-sm">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-teal-soft text-teal">
+                  <ShieldCheck size={22} aria-hidden="true" />
+                </span>
+                <h2 className="text-lg font-semibold text-ink">
+                  {mustChangePassword ? "Change your password to continue" : "Set up multi-factor authentication"}
+                </h2>
+                <p className="text-sm leading-relaxed text-muted">
+                  {mustChangePassword
+                    ? "Your account is using a temporary password. Change it before accessing the rest of SERP."
+                    : "Your role requires MFA. Set up an authenticator app before accessing the rest of SERP."}
+                </p>
+                <Button variant="secondary" onClick={() => (mustChangePassword ? setPasswordOpen(true) : setMfaSetupOpen(true))}>
+                  {mustChangePassword ? "Change password" : "Set up authenticator"}
+                </Button>
+              </div>
+            ) : (
+              <Outlet />
+            )}
           </div>
           <footer className="border-t border-line bg-card/60 px-5 py-5 text-center">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-medium text-muted">

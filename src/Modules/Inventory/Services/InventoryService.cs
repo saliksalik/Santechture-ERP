@@ -13,6 +13,7 @@ public sealed class InventoryService(SantechtureDbContext db)
     public Task<List<ItemResponse>> ListItemsAsync(CancellationToken cancellationToken = default) =>
         db.Set<Item>().AsNoTracking()
             .OrderBy(item => item.Code)
+            .Take(1000)
             .Select(item => new ItemResponse(
                 item.Id,
                 item.Code,
@@ -98,9 +99,9 @@ public sealed class InventoryService(SantechtureDbContext db)
 
     public async Task<List<WarehouseNode>> GetLocationTreeAsync(CancellationToken cancellationToken = default)
     {
-        var warehouses = await db.Set<Warehouse>().AsNoTracking().OrderBy(item => item.Code).ToListAsync(cancellationToken);
-        var stores = await db.Set<Store>().AsNoTracking().OrderBy(item => item.Code).ToListAsync(cancellationToken);
-        var bins = await db.Set<Bin>().AsNoTracking().OrderBy(item => item.Code).ToListAsync(cancellationToken);
+        var warehouses = await db.Set<Warehouse>().AsNoTracking().OrderBy(item => item.Code).Take(200).ToListAsync(cancellationToken);
+        var stores = await db.Set<Store>().AsNoTracking().OrderBy(item => item.Code).Take(1000).ToListAsync(cancellationToken);
+        var bins = await db.Set<Bin>().AsNoTracking().OrderBy(item => item.Code).Take(5000).ToListAsync(cancellationToken);
         return warehouses
             .Select(warehouse => new WarehouseNode(
                 warehouse.Id,
@@ -204,8 +205,10 @@ public sealed class InventoryService(SantechtureDbContext db)
                 Quantity = group.Sum(entry => entry.Quantity),
                 Value = group.Sum(entry => entry.Quantity * entry.UnitCost + entry.ValueAdjustment)
             })
+            .Take(5000)
             .ToListAsync(cancellationToken))
             .Where(group => group.Quantity != 0)
+            .Take(2000)
             .ToList();
         if (groups.Count == 0)
         {
@@ -343,7 +346,7 @@ public sealed class InventoryService(SantechtureDbContext db)
         var include = (string name) => types.Count == 0 || types.Contains(name);
         var alerts = new List<InventoryAlertResponse>();
         var stock = await GetStockAsync(null, null, null, cancellationToken);
-        var items = await db.Set<Item>().AsNoTracking().Where(item => item.IsActive && item.MinStock > 0).ToListAsync(cancellationToken);
+        var items = await db.Set<Item>().AsNoTracking().Where(item => item.IsActive && item.MinStock > 0).OrderBy(item => item.Code).Take(1000).ToListAsync(cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
         if (include("min"))
@@ -402,6 +405,7 @@ public sealed class InventoryService(SantechtureDbContext db)
             var lastMoves = await db.Set<StockLedgerEntry>().AsNoTracking()
                 .GroupBy(entry => new { entry.ItemId, entry.StoreId, entry.BinId, entry.BatchId })
                 .Select(group => new { group.Key.ItemId, group.Key.StoreId, group.Key.BinId, group.Key.BatchId, Last = group.Max(entry => entry.OccurredAt) })
+                .Take(5000)
                 .ToListAsync(cancellationToken);
             var lookup = lastMoves.ToDictionary(move => (move.ItemId, move.StoreId, move.BinId, move.BatchId), move => move.Last);
             foreach (var row in stock.Where(row => row.Quantity > 0))
@@ -429,13 +433,14 @@ public sealed class InventoryService(SantechtureDbContext db)
             .OrderByDescending(alert => alert.Severity == "critical")
             .ThenBy(alert => alert.Type, StringComparer.Ordinal)
             .ThenBy(alert => alert.ItemCode, StringComparer.Ordinal)
+            .Take(500)
             .ToList();
     }
 
     public async Task<List<ReplenishmentSuggestion>> GetReplenishmentAsync(CancellationToken cancellationToken = default)
     {
         var stock = await GetStockAsync(null, null, "unrestricted", cancellationToken);
-        var items = await db.Set<Item>().AsNoTracking().Where(item => item.IsActive && item.MinStock > 0).OrderBy(item => item.Code).ToListAsync(cancellationToken);
+        var items = await db.Set<Item>().AsNoTracking().Where(item => item.IsActive && item.MinStock > 0).OrderBy(item => item.Code).Take(500).ToListAsync(cancellationToken);
         var suggestions = new List<ReplenishmentSuggestion>();
         foreach (var item in items)
         {

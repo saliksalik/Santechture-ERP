@@ -197,7 +197,7 @@ public sealed class AuthService(
             rotated.Token.ExpiresAt);
     }
 
-    public async Task ChangePasswordAsync(Guid userId, string? currentPassword, string? newPassword, CancellationToken cancellationToken = default)
+    public async Task ChangePasswordAsync(Guid userId, string? currentPassword, string? newPassword, Guid? currentSessionId = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
         {
@@ -230,6 +230,7 @@ public sealed class AuthService(
         user.MustChangePassword = false;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        await sessions.RevokeOthersAsync(userId, currentSessionId, "password_changed", cancellationToken);
     }
 
     private async Task<AuthResult> IssueSessionAsync(

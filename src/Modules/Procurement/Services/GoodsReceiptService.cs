@@ -53,6 +53,10 @@ public sealed class GoodsReceiptService(
 
     public async Task<GoodsReceiptResponse> PostAsync(PostGoodsReceiptRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.PurchaseOrderKey(request.OrderId), cancellationToken);
         var order = await db.Set<PurchaseOrder>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == request.OrderId, cancellationToken)
             ?? throw AppException.NotFound("Purchase order not found.");
@@ -112,7 +116,6 @@ public sealed class GoodsReceiptService(
         }
 
         var now = DateTimeOffset.UtcNow;
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var grnNo = await numbers.NextAsync("GRN", cancellationToken);
         var receipt = new GoodsReceipt
         {
@@ -189,7 +192,11 @@ public sealed class GoodsReceiptService(
 
         await match.RefreshForOrderAsync(order.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapReceiptsAsync([receipt], cancellationToken)).Single();
     }
 
@@ -206,6 +213,10 @@ public sealed class GoodsReceiptService(
             throw AppException.Validation("Return quantity must be greater than zero.");
         }
 
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.PurchaseOrderKey(request.OrderId), cancellationToken);
         var order = await db.Set<PurchaseOrder>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == request.OrderId, cancellationToken)
             ?? throw AppException.NotFound("Purchase order not found.");
@@ -239,7 +250,6 @@ public sealed class GoodsReceiptService(
         ).FirstOrDefaultAsync(cancellationToken);
 
         var now = DateTimeOffset.UtcNow;
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var returnNo = await numbers.NextAsync("GRT", cancellationToken);
         var goodsReturn = new GoodsReturn
         {
@@ -292,7 +302,11 @@ public sealed class GoodsReceiptService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return new GoodsReturnResponse(
             goodsReturn.Id,
             goodsReturn.ReturnNo,

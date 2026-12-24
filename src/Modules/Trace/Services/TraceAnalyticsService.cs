@@ -17,15 +17,29 @@ public sealed partial class TraceService
         var reconciliations = await db.Set<StageReconciliation>().AsNoTracking()
             .Where(row => row.RouteId == route.Id)
             .ToDictionaryAsync(row => row.StageCode, cancellationToken);
-        var units = await db.Set<TraceUnit>().AsNoTracking()
+        var wipRows = await db.Set<TraceUnit>().AsNoTracking()
             .Where(unit => unit.RouteId == route.Id)
-            .Select(unit => new { unit.Id, unit.UnitType, unit.Serial, unit.StageCode, unit.Status })
+            .GroupBy(unit => unit.StageCode)
+            .Select(group => new { StageCode = group.Key, Count = group.Count() })
             .ToListAsync(cancellationToken);
-        var wipByStage = units.GroupBy(unit => unit.StageCode).ToDictionary(group => group.Key, group => group.Count());
+        var wipByStage = wipRows.ToDictionary(row => row.StageCode, row => row.Count);
         var activeHolds = await db.Set<TraceHold>().AsNoTracking()
             .Where(hold => hold.Status == "active")
+            .OrderByDescending(hold => hold.CreatedAt)
+            .Take(500)
             .ToListAsync(cancellationToken);
-        var unitStageBySerial = units.GroupBy(unit => unit.Serial).ToDictionary(group => group.Key, group => group.First().StageCode);
+        var holdSerials = activeHolds
+            .Where(hold => hold.StageCode is null && hold.UnitSerial is not null)
+            .Select(hold => hold.UnitSerial!)
+            .Distinct()
+            .ToList();
+        var unitStageBySerial = holdSerials.Count == 0
+            ? new Dictionary<string, string>(StringComparer.Ordinal)
+            : await db.Set<TraceUnit>().AsNoTracking()
+                .Where(unit => unit.RouteId == route.Id && holdSerials.Contains(unit.Serial))
+                .GroupBy(unit => unit.Serial)
+                .Select(group => new { Serial = group.Key, StageCode = group.Min(unit => unit.StageCode) ?? string.Empty })
+                .ToDictionaryAsync(row => row.Serial, row => row.StageCode, cancellationToken);
 
         var funnel = new List<StageFunnelRow>(stages.Count);
         var reconciliationRows = new List<ReconciliationRow>(stages.Count);
@@ -41,14 +55,17 @@ public sealed partial class TraceService
             reconciliationRows.Add(new ReconciliationRow(stage.Code, stage.Name, inCount, outCount, wip, inCount - outCount - wip));
         }
 
+        var totalUnits = await db.Set<TraceUnit>().AsNoTracking().CountAsync(unit => unit.RouteId == route.Id, cancellationToken);
+        var wipUnits = await db.Set<TraceUnit>().AsNoTracking()
+            .CountAsync(unit => unit.RouteId == route.Id && (unit.Status == "active" || unit.Status == "packed"), cancellationToken);
         var openExceptions = await db.Set<TraceException>().AsNoTracking().CountAsync(item => item.Status == "open", cancellationToken);
         var activeHoldCount = await db.Set<TraceHold>().AsNoTracking().CountAsync(hold => hold.Status == "active", cancellationToken);
         var scansToday = await db.Set<ScanEvent>().AsNoTracking().CountAsync(item => item.OccurredAt >= dayStart, cancellationToken);
         var duplicateRejections = await db.Set<TraceException>().AsNoTracking()
             .CountAsync(item => item.ExceptionType == "duplicate_scan" && item.CreatedAt >= dayStart, cancellationToken);
         var kpis = new ControlTowerKpis(
-            units.Count,
-            units.Count(unit => unit.Status is "active" or "packed"),
+            totalUnits,
+            wipUnits,
             openExceptions,
             activeHoldCount,
             scansToday,

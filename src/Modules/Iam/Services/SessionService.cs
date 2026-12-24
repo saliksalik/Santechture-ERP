@@ -76,11 +76,18 @@ public sealed class SessionService(
         return true;
     }
 
-    public async Task<int> RevokeAllForUserAsync(Guid userId, string reason, CancellationToken cancellationToken = default)
+    public Task<int> RevokeAllForUserAsync(Guid userId, string reason, CancellationToken cancellationToken = default) =>
+        RevokeSessionsAsync(userId, keepSessionId: null, reason, cancellationToken);
+
+    public Task<int> RevokeOthersAsync(Guid userId, Guid? keepSessionId, string reason, CancellationToken cancellationToken = default) =>
+        RevokeSessionsAsync(userId, keepSessionId, reason, cancellationToken);
+
+    private async Task<int> RevokeSessionsAsync(Guid userId, Guid? keepSessionId, string reason, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
         var active = await db.Set<Session>()
-            .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > now)
+            .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > now
+                && (keepSessionId == null || s.Id != keepSessionId))
             .ToListAsync(cancellationToken);
         if (active.Count == 0)
         {

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +61,7 @@ public sealed class TraceModule : IModule
         group.MapPost("/exceptions/{id:guid}/resolve", ResolveExceptionAsync).RequireAnyPermission("trace.master.manage", "trace.override.request");
 
         group.MapPost("/overrides", RequestOverrideAsync).RequirePermission("trace.override.request").RequireStepUp();
+        group.MapPost("/overrides/{id:guid}/approve", ApproveOverrideAsync).RequirePermission("trace.override.request");
 
         group.MapGet("/control-tower", GetControlTowerAsync).RequireAnyPermission("trace.tower.read");
         group.MapGet("/reconciliation", GetReconciliationAsync).RequireAnyPermission("trace.tower.read");
@@ -68,8 +70,8 @@ public sealed class TraceModule : IModule
         group.MapPost("/decommission-records", DecommissionAsync).RequirePermission("trace.decommission.approve");
 
         var scans = endpoints.MapGroup("/api/v1/trace/scans").WithTags("Trace");
-        scans.MapPost("", ScanAsync);
-        scans.MapPost("/batch", BatchScanAsync);
+        scans.MapPost("", ScanAsync).RequireRateLimiting("scans");
+        scans.MapPost("/batch", BatchScanAsync).RequireRateLimiting("scans");
     }
 
     private static Task<List<TraceRouteResponse>> ListRoutesAsync(TraceService trace, CancellationToken cancellationToken) =>
@@ -160,6 +162,13 @@ public sealed class TraceModule : IModule
 
     private static Task<List<DecommissionRecordResponse>> ListDecommissionRecordsAsync(TraceService trace, CancellationToken cancellationToken) =>
         trace.ListDecommissionRecordsAsync(cancellationToken);
+
+    private static Task<OverrideResponse> ApproveOverrideAsync(
+        Guid id,
+        HttpContext httpContext,
+        TraceService trace,
+        CancellationToken cancellationToken) =>
+        trace.ApproveOverrideAsync(id, httpContext.User.GetUserId(), httpContext.User.FindFirst(IamClaims.Email)?.Value, cancellationToken);
 
     private static Task<DecommissionRecordResponse> DecommissionAsync(
         CreateDecommissionRequest request,

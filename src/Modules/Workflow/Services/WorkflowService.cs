@@ -20,6 +20,7 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
             .AsNoTracking()
             .OrderBy(d => d.Name)
             .ThenByDescending(d => d.Version)
+            .Take(500)
             .ToListAsync(cancellationToken);
         return definitions.Select(ToDefinitionResponse).ToList();
     }
@@ -302,7 +303,7 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
                 task.CreatedAt,
                 requester.Email,
                 task.DueAt < now)
-        ).ToListAsync(cancellationToken);
+        ).Take(500).ToListAsync(cancellationToken);
     }
 
     public async Task<WorkflowInstanceResponse> GetInstanceAsync(Guid instanceId, CancellationToken cancellationToken)

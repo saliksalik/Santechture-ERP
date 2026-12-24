@@ -6573,6 +6573,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trace/overrides/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OverrideResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trace/control-tower": {
         parameters: {
             query?: never;
@@ -8145,10 +8182,6 @@ export interface components {
             itemName: string;
             /** Format: double */
             quantity: number | string;
-            /** Format: double */
-            unitCost: number | string;
-            /** Format: double */
-            cost: number | string;
             batchNos: null | string;
         };
         DeliveryNoteResponse: {
@@ -8171,8 +8204,6 @@ export interface components {
             notes: null | string;
             /** Format: date-time */
             dispatchedAt: string;
-            /** Format: double */
-            totalCost: number | string;
             /** Format: uuid */
             invoiceId: null | string;
             invoiceNo: null | string;
@@ -8931,7 +8962,7 @@ export interface components {
             requestedBy: string;
             /** Format: date-time */
             requestedAt: string;
-            scan: components["schemas"]["ScanResponse"];
+            scan: null | components["schemas"]["ScanResponse"];
         };
         ParetoRow: {
             defectCode: string;

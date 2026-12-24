@@ -8,10 +8,9 @@ test.describe("Approvals Inbox", () => {
     const state = loadState();
 
     await loginWithPassword(page, state.approverEmail, state.approverInitialPassword);
-    await expect(page.getByRole("heading", { name: /Welcome/u })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Change your password to continue" })).toBeVisible();
     await expect(page.getByText("Password change required")).toBeVisible();
 
-    await page.getByRole("button", { name: "Change password" }).click();
     const passwordDialog = page.getByRole("dialog", { name: "Change password" });
     await expect(passwordDialog).toBeVisible();
     await passwordDialog.getByLabel("Current password").fill(state.approverInitialPassword);
@@ -19,6 +18,7 @@ test.describe("Approvals Inbox", () => {
     await passwordDialog.getByRole("button", { name: "Change password" }).click();
     await expect(passwordDialog.getByText("Password changed.")).toBeVisible();
     await passwordDialog.getByRole("button", { name: "Close" }).first().click();
+    await expect(page.getByRole("heading", { name: /Welcome/u })).toBeVisible();
     await expect(page.getByText("Password change required")).toBeHidden();
     await signOut(page);
 

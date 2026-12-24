@@ -33,7 +33,7 @@ public sealed partial class SalesService
 
     public async Task<List<CustomerResponse>> ListCustomersAsync(CancellationToken cancellationToken = default)
     {
-        var customers = await db.Set<Customer>().AsNoTracking().OrderBy(customer => customer.Code).ToListAsync(cancellationToken);
+        var customers = await db.Set<Customer>().AsNoTracking().OrderBy(customer => customer.Code).Take(500).ToListAsync(cancellationToken);
         return customers.Select(MapCustomer).ToList();
     }
 
@@ -90,7 +90,7 @@ public sealed partial class SalesService
             query = query.Where(entry => entry.CustomerId == id);
         }
 
-        var entries = await query.OrderBy(entry => entry.CustomerId).ThenBy(entry => entry.ValidFrom).ToListAsync(cancellationToken);
+        var entries = await query.OrderBy(entry => entry.CustomerId).ThenBy(entry => entry.ValidFrom).Take(500).ToListAsync(cancellationToken);
         var customers = await LoadCustomersAsync(entries.Select(entry => entry.CustomerId), cancellationToken);
         var items = await LoadItemsAsync(entries.Select(entry => entry.ItemId), cancellationToken);
         return entries.Select(entry =>
@@ -264,6 +264,10 @@ public sealed partial class SalesService
 
     public async Task<SalesOrderResponse> ConvertQuotationAsync(Guid quotationId, ConvertQuotationRequest? request, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.QuotationKey(quotationId), cancellationToken);
         var quotation = await db.Set<Quotation>().Include(item => item.Lines).SingleOrDefaultAsync(item => item.Id == quotationId, cancellationToken)
             ?? throw AppException.NotFound("Quotation not found.");
         if (quotation.Status != "draft")
@@ -276,6 +280,8 @@ public sealed partial class SalesService
         {
             throw AppException.Validation("Customer is inactive.");
         }
+
+        await DbLocks.AcquireAsync(db, DbLocks.CustomerCreditKey(customer.Id), cancellationToken);
 
         var advance = decimal.Round(request?.AdvanceReceived ?? 0m, 2);
         if (advance < 0)
@@ -333,6 +339,11 @@ public sealed partial class SalesService
         quotation.ConvertedOrderId = order.Id;
         quotation.ConvertedOrderNo = order.OrderNo;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken))[0];
     }
 
@@ -391,14 +402,20 @@ public sealed partial class SalesService
     {
         var customer = await db.Set<Customer>().AsNoTracking().SingleOrDefaultAsync(item => item.Id == customerId, cancellationToken)
             ?? throw AppException.NotFound("Customer not found.");
-        var orders = await db.Set<SalesOrder>().AsNoTracking()
-            .Where(order => order.CustomerId == customerId && OpenOrderStatuses.Contains(order.Status))
+        var ordersQuery = db.Set<SalesOrder>().AsNoTracking()
+            .Where(order => order.CustomerId == customerId && OpenOrderStatuses.Contains(order.Status));
+        var invoicesQuery = db.Set<SalesInvoice>().AsNoTracking()
+            .Where(invoice => invoice.CustomerId == customerId && invoice.OutstandingAmount > 0);
+        var openTotal = await ordersQuery.SumAsync(order => order.Subtotal, cancellationToken);
+        var invoiceTotal = await invoicesQuery.SumAsync(invoice => invoice.OutstandingAmount, cancellationToken);
+        var orders = await ordersQuery
             .OrderBy(order => order.OrderDate)
+            .Take(500)
             .Select(order => new ExposureOrderRow(order.Id, order.OrderNo, order.Status, order.Subtotal, order.OrderDate))
             .ToListAsync(cancellationToken);
-        var invoices = await db.Set<SalesInvoice>().AsNoTracking()
-            .Where(invoice => invoice.CustomerId == customerId && invoice.OutstandingAmount > 0)
+        var invoices = await invoicesQuery
             .OrderBy(invoice => invoice.InvoiceDate)
+            .Take(500)
             .Select(invoice => new ExposureInvoiceRow(
                 invoice.Id,
                 invoice.InvoiceNo,
@@ -408,8 +425,6 @@ public sealed partial class SalesService
                 invoice.OutstandingAmount,
                 invoice.DueDate))
             .ToListAsync(cancellationToken);
-        var openTotal = orders.Sum(order => order.Subtotal);
-        var invoiceTotal = invoices.Sum(invoice => invoice.OutstandingAmount);
         var exposure = openTotal + invoiceTotal;
         return new CustomerExposureResponse(
             customer.Id,

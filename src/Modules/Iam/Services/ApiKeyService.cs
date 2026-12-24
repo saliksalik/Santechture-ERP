@@ -17,7 +17,7 @@ public sealed class ApiKeyService(SantechtureDbContext db)
 
     public async Task<List<ApiKeyResponse>> ListAsync(CancellationToken cancellationToken = default)
     {
-        var keys = await db.Set<ApiKey>().AsNoTracking().OrderByDescending(key => key.CreatedAt).ToListAsync(cancellationToken);
+        var keys = await db.Set<ApiKey>().AsNoTracking().OrderByDescending(key => key.CreatedAt).Take(500).ToListAsync(cancellationToken);
         return keys.Select(Map).ToList();
     }
 

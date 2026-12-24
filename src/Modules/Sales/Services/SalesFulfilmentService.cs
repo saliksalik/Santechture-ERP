@@ -5,6 +5,7 @@ using Santechture.Modules.Inventory.Entities;
 using Santechture.Modules.Sales.Contracts;
 using Santechture.Modules.Sales.Entities;
 using Santechture.Shared.Errors;
+using Santechture.Shared.Persistence;
 using Santechture.Shared.Text;
 
 namespace Santechture.Modules.Sales.Services;
@@ -23,6 +24,10 @@ public sealed partial class SalesService
 
     public async Task<DeliveryNoteResponse> CreateDeliveryAsync(CreateDeliveryRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.SalesOrderKey(request.SalesOrderId), cancellationToken);
         var order = await db.Set<SalesOrder>().Include(item => item.Lines).SingleOrDefaultAsync(item => item.Id == request.SalesOrderId, cancellationToken)
             ?? throw AppException.NotFound("Sales order not found.");
         if (order.Status == "credit_hold")
@@ -39,12 +44,17 @@ public sealed partial class SalesService
             ?? throw AppException.Validation("Dispatch store not found.");
         var pending = order.Lines
             .Where(line => line.Quantity - line.DeliveredQuantity > QuantityTolerance)
-            .OrderBy(line => line.Id)
+            .OrderBy(line => line.ItemId)
             .Select(line => (line.ItemId, Quantity: line.Quantity - line.DeliveredQuantity))
             .ToList();
         if (pending.Count == 0)
         {
             throw AppException.Validation($"Order {order.OrderNo} has no remaining quantity to deliver.");
+        }
+
+        foreach (var itemId in pending.Select(line => line.ItemId).Distinct().OrderBy(id => id))
+        {
+            await DbLocks.AcquireAsync(db, DbLocks.StockKey(itemId), cancellationToken);
         }
 
         var deliveryId = Guid.CreateVersion7();
@@ -98,6 +108,10 @@ public sealed partial class SalesService
         };
         db.Set<DeliveryNote>().Add(delivery);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
 
         return (await MapDeliveriesAsync([delivery], cancellationToken))[0];
     }
@@ -114,6 +128,10 @@ public sealed partial class SalesService
 
     public async Task<SalesInvoiceResponse> CreateInvoiceAsync(CreateSalesInvoiceRequest request, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.DeliveryKey(request.DeliveryNoteId), cancellationToken);
         var delivery = await db.Set<DeliveryNote>().Include(item => item.Lines).SingleOrDefaultAsync(item => item.Id == request.DeliveryNoteId, cancellationToken)
             ?? throw AppException.NotFound("Delivery note not found.");
         if (delivery.InvoiceId is not null)
@@ -121,6 +139,7 @@ public sealed partial class SalesService
             throw AppException.Validation($"Delivery note {delivery.DeliveryNo} is already invoiced.");
         }
 
+        await DbLocks.AcquireAsync(db, DbLocks.SalesOrderKey(delivery.SalesOrderId), cancellationToken);
         var order = await db.Set<SalesOrder>().Include(item => item.Lines).SingleAsync(item => item.Id == delivery.SalesOrderId, cancellationToken);
         var customer = await db.Set<Customer>().SingleAsync(item => item.Id == delivery.CustomerId, cancellationToken);
         var defaultTaxes = request.SalesTaxPercent is null || request.WhtPercent is null
@@ -217,6 +236,11 @@ public sealed partial class SalesService
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapInvoicesAsync([invoice], cancellationToken))[0];
     }
 
@@ -249,7 +273,6 @@ public sealed partial class SalesService
                 delivery.TrackingNo,
                 delivery.Notes,
                 delivery.DispatchedAt,
-                delivery.TotalCost,
                 delivery.InvoiceId,
                 delivery.InvoiceNo,
                 delivery.Lines.OrderBy(line => line.Id).Select(line =>
@@ -261,8 +284,6 @@ public sealed partial class SalesService
                         item?.Code ?? "?",
                         item?.Name ?? "?",
                         line.Quantity,
-                        line.UnitCost,
-                        line.Cost,
                         line.BatchNos);
                 }).ToList());
         }).ToList();

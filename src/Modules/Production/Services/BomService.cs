@@ -37,6 +37,7 @@ public sealed class BomService(SantechtureDbContext db, RequisitionService requi
     public async Task<List<WorkCentreResponse>> ListWorkCentresAsync(CancellationToken cancellationToken = default) =>
         await db.Set<WorkCentre>().AsNoTracking()
             .OrderBy(item => item.Code)
+            .Take(500)
             .Select(item => new WorkCentreResponse(item.Id, item.Code, item.Name, item.HourlyRate, item.OverheadRatePerHour, item.IsActive))
             .ToListAsync(cancellationToken);
 
@@ -84,6 +85,7 @@ public sealed class BomService(SantechtureDbContext db, RequisitionService requi
             .Include(bom => bom.Operations)
             .AsSplitQuery()
             .OrderBy(bom => bom.Code)
+            .Take(500)
             .ToListAsync(cancellationToken);
         return await MapBomsAsync(boms, cancellationToken);
     }

@@ -5,7 +5,10 @@
 .idea
 artifacts
 backups
+docs
+playwright-report
 secrets
+test-results
 tests
 web
 tools

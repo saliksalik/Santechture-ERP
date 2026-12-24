@@ -106,6 +106,10 @@ public sealed class ProductionOrderService(
 
     public async Task<ProductionOrderResponse> ReleaseAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.ProductionOrderKey(id), cancellationToken);
         var order = await LoadOrderAsync(id, tracking: true, cancellationToken);
         if (order.Status != "planned")
         {
@@ -116,26 +120,39 @@ public sealed class ProductionOrderService(
         order.ReleasedBy = actorUserId;
         order.ReleasedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken)).Single();
     }
 
     public async Task<ProductionOrderResponse> IssueMaterialsAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.ProductionOrderKey(id), cancellationToken);
         var order = await LoadOrderAsync(id, tracking: true, cancellationToken);
         if (order.Status is not ("released" or "in_progress"))
         {
             throw AppException.Validation($"Materials can only be issued for released orders (current status: {order.Status}).");
         }
 
-        var issuedAny = false;
-        foreach (var material in order.Materials.OrderBy(material => material.ItemId))
+        var pendingMaterials = order.Materials
+            .Select(material => (Material: material, Remaining: decimal.Round(material.RequiredQuantity - material.IssuedQuantity, 4)))
+            .Where(item => item.Remaining > 0)
+            .OrderBy(item => item.Material.ItemId)
+            .ToList();
+        foreach (var itemId in pendingMaterials.Select(item => item.Material.ItemId).Distinct().OrderBy(id => id))
         {
-            var remaining = decimal.Round(material.RequiredQuantity - material.IssuedQuantity, 4);
-            if (remaining <= 0)
-            {
-                continue;
-            }
+            await DbLocks.AcquireAsync(db, DbLocks.StockKey(itemId), cancellationToken);
+        }
 
+        var issuedAny = false;
+        foreach (var (material, remaining) in pendingMaterials)
+        {
             var issue = await stock.IssueToProductionAsync(
                 order.Id,
                 order.OrderNo,
@@ -163,6 +180,11 @@ public sealed class ProductionOrderService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken)).Single();
     }
 
@@ -173,6 +195,10 @@ public sealed class ProductionOrderService(
         Guid actorUserId,
         CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.ProductionOrderKey(id), cancellationToken);
         var order = await LoadOrderAsync(id, tracking: true, cancellationToken);
         if (order.Status is "planned" or "received" or "closed")
         {
@@ -209,6 +235,11 @@ public sealed class ProductionOrderService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken)).Single();
     }
 
@@ -218,6 +249,10 @@ public sealed class ProductionOrderService(
         Guid actorUserId,
         CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.ProductionOrderKey(id), cancellationToken);
         var order = await LoadOrderAsync(id, tracking: true, cancellationToken);
         if (order.Status is not ("released" or "in_progress"))
         {
@@ -256,7 +291,6 @@ public sealed class ProductionOrderService(
         var now = DateTimeOffset.UtcNow;
         var batchNo = string.IsNullOrWhiteSpace(request.BatchNo) ? $"PRO-{order.OrderNo}" : request.BatchNo.Trim().Truncate(80);
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await stock.ReceiveAsync(
             new StockReceiptRequest(
                 order.ItemId,
@@ -306,12 +340,20 @@ public sealed class ProductionOrderService(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken)).Single();
     }
 
     public async Task<ProductionOrderResponse> CloseAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.ProductionOrderKey(id), cancellationToken);
         var order = await LoadOrderAsync(id, tracking: true, cancellationToken);
         if (order.Status != "received")
         {
@@ -321,6 +363,11 @@ public sealed class ProductionOrderService(
         order.Status = "closed";
         order.ClosedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapOrdersAsync([order], cancellationToken)).Single();
     }
 
@@ -451,19 +498,55 @@ public sealed class ProductionOrderService(
             throw AppException.NotFound("Production order not found.");
         }
 
+        var now = DateTimeOffset.UtcNow;
+        var recordedAt = request.RecordedAt ?? now;
+        if (recordedAt > now.AddMinutes(5) || recordedAt < now.AddDays(-30))
+        {
+            throw AppException.Validation("RecordedAt must be within the last 30 days and not more than 5 minutes in the future.");
+        }
+
+        var workCentre = request.WorkCentre?.Trim().Truncate(80);
+        var downtime = decimal.Round(request.DowntimeMinutes, 2);
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, $"mes:{order.Id:N}", cancellationToken);
+        var existing = await db.Set<MesPostback>().AsNoTracking()
+            .FirstOrDefaultAsync(postback => postback.ProductionOrderId == order.Id
+                && postback.Crew == crew
+                && postback.WorkCentre == workCentre
+                && postback.GoodCount == request.GoodCount
+                && postback.RejectCount == request.RejectCount
+                && postback.DowntimeMinutes == downtime
+                && postback.RecordedAt == recordedAt, cancellationToken);
+        if (existing is not null)
+        {
+            if (ownedTransaction is not null)
+            {
+                await ownedTransaction.CommitAsync(cancellationToken);
+            }
+
+            return MapPostback(existing);
+        }
+
         var postback = new MesPostback
         {
             ProductionOrderId = order.Id,
             OrderNo = order.OrderNo,
             Crew = crew,
-            WorkCentre = request.WorkCentre?.Trim().Truncate(80),
+            WorkCentre = workCentre,
             GoodCount = request.GoodCount,
             RejectCount = request.RejectCount,
-            DowntimeMinutes = decimal.Round(request.DowntimeMinutes, 2),
-            RecordedAt = request.RecordedAt ?? DateTimeOffset.UtcNow
+            DowntimeMinutes = downtime,
+            RecordedAt = recordedAt
         };
         db.Set<MesPostback>().Add(postback);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return MapPostback(postback);
     }
 
@@ -489,6 +572,8 @@ public sealed class ProductionOrderService(
                 Reject = group.Sum(postback => postback.RejectCount),
                 Downtime = group.Sum(postback => postback.DowntimeMinutes)
             })
+            .OrderBy(row => row.OrderNo)
+            .Take(1000)
             .ToListAsync(cancellationToken);
         if (aggregates.Count == 0)
         {

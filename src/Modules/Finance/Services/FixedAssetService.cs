@@ -16,6 +16,7 @@ public sealed class FixedAssetService(SantechtureDbContext db, DocumentNumberSer
         var assets = await db.Set<FixedAsset>().AsNoTracking()
             .Include(asset => asset.Depreciations)
             .OrderBy(asset => asset.AssetNo)
+            .Take(500)
             .ToListAsync(cancellationToken);
         return assets.Select(MapAsset).ToList();
     }
@@ -120,6 +121,10 @@ public sealed class FixedAssetService(SantechtureDbContext db, DocumentNumberSer
 
         var runDate = new DateTimeOffset(year, month, 1, 0, 0, 0, TimeSpan.Zero);
         await ledger.RequireOpenPeriodAsync(runDate, cancellationToken);
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.FixedAssetRunKey(year, month), cancellationToken);
         var monthEnd = new DateOnly(year, month, DateTime.DaysInMonth(year, month));
         var assets = await db.Set<FixedAsset>()
             .Include(asset => asset.Depreciations.Where(entry => entry.Year == year && entry.Month == month))
@@ -186,12 +191,21 @@ public sealed class FixedAssetService(SantechtureDbContext db, DocumentNumberSer
             await db.SaveChangesAsync(cancellationToken);
         }
 
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         var mapped = await MapEntriesAsync(created, cancellationToken);
         return new RunDepreciationResponse(runNo, year, month, created.Count, total, journalId, now, mapped);
     }
 
     public async Task<FixedAssetResponse> DisposeAsync(Guid id, DisposeAssetRequest request, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.FixedAssetKey(id), cancellationToken);
         var asset = await db.Set<FixedAsset>().Include(item => item.Depreciations).SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Fixed asset not found.");
         if (asset.Status == "disposed")
@@ -247,6 +261,11 @@ public sealed class FixedAssetService(SantechtureDbContext db, DocumentNumberSer
         asset.GainLoss = gainLoss;
         asset.DisposedAt = now;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return MapAsset(asset);
     }
 

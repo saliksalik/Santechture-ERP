@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +29,23 @@ public sealed class IamModule : IModule
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<IamSessionOptions>(configuration.GetSection(IamSessionOptions.SectionName));
 
-        services.AddSingleton(new FieldCipher(configuration["Security:EncryptionKey"] ?? "dev-only-not-a-secret"));
+        var encryptionKey = configuration["Security:EncryptionKey"];
+        if (string.IsNullOrWhiteSpace(encryptionKey) && configuration["Security:EncryptionKeyPath"] is { Length: > 0 } encryptionKeyPath)
+        {
+            if (!File.Exists(encryptionKeyPath))
+            {
+                throw new InvalidOperationException($"Security:EncryptionKeyPath '{encryptionKeyPath}' was not found.");
+            }
+
+            encryptionKey = File.ReadAllText(encryptionKeyPath).Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(encryptionKey))
+        {
+            encryptionKey = "dev-only-not-a-secret";
+        }
+
+        services.AddSingleton(new FieldCipher(encryptionKey));
         services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
         services.AddSingleton<PasswordPolicy>();
         services.AddSingleton<LoginLockout>();
@@ -120,14 +137,14 @@ public sealed class IamModule : IModule
     public void Map(IEndpointRouteBuilder endpoints)
     {
         var auth = endpoints.MapGroup("/api/v1/auth").WithTags("Identity & access");
-        auth.MapPost("/login", LoginAsync);
-        auth.MapPost("/refresh", RefreshAsync);
+        auth.MapPost("/login", LoginAsync).RequireRateLimiting("auth");
+        auth.MapPost("/refresh", RefreshAsync).RequireRateLimiting("auth");
         auth.MapPost("/logout", LogoutAsync).RequireAuthorization();
         auth.MapPost("/change-password", ChangePasswordAsync).RequireAuthorization();
         auth.MapPost("/mfa/enroll", EnrollMfaAsync).RequireAuthorization();
         auth.MapPost("/mfa/confirm", ConfirmMfaAsync).RequireAuthorization();
-        auth.MapPost("/mfa/verify", VerifyMfaAsync);
-        auth.MapPost("/mfa/step-up", StepUpMfaAsync).RequireAuthorization();
+        auth.MapPost("/mfa/verify", VerifyMfaAsync).RequireRateLimiting("auth");
+        auth.MapPost("/mfa/step-up", StepUpMfaAsync).RequireAuthorization().RequireRateLimiting("auth");
 
         var sessions = endpoints.MapGroup("/api/v1/sessions").WithTags("Identity & access").RequireAuthorization();
         sessions.MapGet("", ListSessionsAsync).RequirePermission("iam.session.read");
@@ -210,8 +227,13 @@ public sealed class IamModule : IModule
         ChangePasswordRequest request,
         HttpContext httpContext,
         AuthService auth,
-        CancellationToken cancellationToken) =>
-        auth.ChangePasswordAsync(ActorUserId(httpContext), request.CurrentPassword, request.NewPassword, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        Guid? currentSessionId = Guid.TryParse(httpContext.User.FindFirst(IamClaims.SessionId)?.Value, out var sessionId)
+            ? sessionId
+            : null;
+        return auth.ChangePasswordAsync(ActorUserId(httpContext), request.CurrentPassword, request.NewPassword, currentSessionId, cancellationToken);
+    }
 
     private static Task<MfaEnrollResponse> EnrollMfaAsync(
         HttpContext httpContext,

@@ -29,7 +29,7 @@ public sealed class MaintenanceService(
 
     public async Task<List<AssetResponse>> ListAssetsAsync(CancellationToken cancellationToken = default)
     {
-        var assets = await db.Set<Asset>().AsNoTracking().OrderBy(asset => asset.Code).ToListAsync(cancellationToken);
+        var assets = await db.Set<Asset>().AsNoTracking().OrderBy(asset => asset.Code).Take(1000).ToListAsync(cancellationToken);
         var codes = assets.ToDictionary(asset => asset.Id, asset => asset.Code);
         return assets
             .Select(asset => MapAsset(asset, asset.ParentId is { } parentId && codes.TryGetValue(parentId, out var parentCode) ? parentCode : null))
@@ -357,7 +357,7 @@ public sealed class MaintenanceService(
 
     public async Task<List<PreventiveScheduleResponse>> ListSchedulesAsync(CancellationToken cancellationToken = default)
     {
-        var schedules = await db.Set<PreventiveSchedule>().AsNoTracking().OrderBy(schedule => schedule.NextDueAt).ToListAsync(cancellationToken);
+        var schedules = await db.Set<PreventiveSchedule>().AsNoTracking().OrderBy(schedule => schedule.NextDueAt).Take(500).ToListAsync(cancellationToken);
         var assetIds = schedules.Select(schedule => schedule.AssetId).Distinct().ToList();
         var assets = await db.Set<Asset>().AsNoTracking().Where(asset => assetIds.Contains(asset.Id)).ToDictionaryAsync(asset => asset.Id, cancellationToken);
         return schedules.Select(schedule =>
@@ -426,6 +426,7 @@ public sealed class MaintenanceService(
         var due = await db.Set<PreventiveSchedule>()
             .Where(schedule => schedule.IsActive && schedule.NextDueAt <= today)
             .OrderBy(schedule => schedule.NextDueAt)
+            .Take(1000)
             .ToListAsync(cancellationToken);
         if (due.Count == 0)
         {
@@ -496,18 +497,63 @@ public sealed class MaintenanceService(
 
         var now = DateTimeOffset.UtcNow;
         var recordedAt = request.RecordedAt ?? now;
+        if (recordedAt > now.AddMinutes(5) || recordedAt < now.AddDays(-30))
+        {
+            throw AppException.Validation("RecordedAt must be within the last 30 days and not more than 5 minutes in the future.");
+        }
+
         var unit = request.Unit?.Trim().Truncate(20);
+        var roundedValue = decimal.Round(request.Value, 4);
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, $"sensor:{asset.Id:N}", cancellationToken);
+        var existing = await db.Set<SensorReading>().AsNoTracking()
+            .FirstOrDefaultAsync(reading => reading.AssetId == asset.Id
+                && reading.Metric == metric
+                && reading.Value == roundedValue
+                && reading.Unit == unit
+                && reading.RecordedAt == recordedAt, cancellationToken);
+        if (existing is not null)
+        {
+            string? existingWorkOrderNo = existing.WorkOrderId is { } workOrderId
+                ? await db.Set<MaintenanceWorkOrder>().AsNoTracking()
+                    .Where(order => order.Id == workOrderId)
+                    .Select(order => order.WorkOrderNo)
+                    .FirstOrDefaultAsync(cancellationToken)
+                : null;
+            if (ownedTransaction is not null)
+            {
+                await ownedTransaction.CommitAsync(cancellationToken);
+            }
+
+            return new SensorReadingResponse(
+                existing.Id,
+                asset.Id,
+                asset.Code,
+                asset.Name,
+                existing.Metric,
+                existing.Value,
+                existing.Unit,
+                existing.Threshold,
+                existing.Direction,
+                existing.Breached,
+                existing.WorkOrderId,
+                existingWorkOrderNo,
+                existing.RecordedAt);
+        }
+
         var direction = asset.ThresholdDirection ?? "above";
         var monitored = !string.IsNullOrWhiteSpace(asset.MonitoredMetric)
             && string.Equals(asset.MonitoredMetric.Trim(), metric, StringComparison.OrdinalIgnoreCase);
         var breached = monitored
             && asset.AlertThreshold is { } threshold
-            && (direction == "below" ? request.Value < threshold : request.Value > threshold);
+            && (direction == "below" ? roundedValue < threshold : roundedValue > threshold);
         var reading = new SensorReading
         {
             AssetId = asset.Id,
             Metric = metric,
-            Value = decimal.Round(request.Value, 4),
+            Value = roundedValue,
             Unit = unit,
             Threshold = asset.AlertThreshold,
             Direction = direction,
@@ -518,28 +564,48 @@ public sealed class MaintenanceService(
         string? workOrderNo = null;
         if (breached)
         {
-            var workOrder = new MaintenanceWorkOrder
+            var existingOpenOrder = await db.Set<MaintenanceWorkOrder>().AsNoTracking()
+                .Where(order => order.AssetId == asset.Id
+                    && order.Source == "sensor"
+                    && order.Status != "closed"
+                    && order.CreatedAt >= now.AddMinutes(-30))
+                .OrderByDescending(order => order.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (existingOpenOrder is not null)
             {
-                WorkOrderNo = await numbers.NextAsync("MWO", cancellationToken),
-                AssetId = asset.Id,
-                Type = "corrective",
-                Title = $"CBM alert: {asset.Name} {metric} {request.Value:0.##}{unit}".Truncate(200)!,
-                Description = $"Sensor '{metric}' reading {request.Value:0.##}{unit} breached threshold {asset.AlertThreshold:0.##} ({direction}).",
-                Priority = "high",
-                Status = "open",
-                ScheduledDate = DateOnly.FromDateTime(recordedAt.UtcDateTime),
-                FailureCode = "CBM",
-                CauseCode = "THRESHOLD",
-                Source = "sensor",
-                CreatedBy = Guid.Empty
-            };
-            db.Set<MaintenanceWorkOrder>().Add(workOrder);
-            reading.WorkOrderId = workOrder.Id;
-            workOrderNo = workOrder.WorkOrderNo;
+                reading.WorkOrderId = existingOpenOrder.Id;
+                workOrderNo = existingOpenOrder.WorkOrderNo;
+            }
+            else
+            {
+                var workOrder = new MaintenanceWorkOrder
+                {
+                    WorkOrderNo = await numbers.NextAsync("MWO", cancellationToken),
+                    AssetId = asset.Id,
+                    Type = "corrective",
+                    Title = $"CBM alert: {asset.Name} {metric} {roundedValue:0.##}{unit}".Truncate(200)!,
+                    Description = $"Sensor '{metric}' reading {roundedValue:0.##}{unit} breached threshold {asset.AlertThreshold:0.##} ({direction}).",
+                    Priority = "high",
+                    Status = "open",
+                    ScheduledDate = DateOnly.FromDateTime(recordedAt.UtcDateTime),
+                    FailureCode = "CBM",
+                    CauseCode = "THRESHOLD",
+                    Source = "sensor",
+                    CreatedBy = Guid.Empty
+                };
+                db.Set<MaintenanceWorkOrder>().Add(workOrder);
+                reading.WorkOrderId = workOrder.Id;
+                workOrderNo = workOrder.WorkOrderNo;
+            }
         }
 
         db.Set<SensorReading>().Add(reading);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return new SensorReadingResponse(
             reading.Id,
             asset.Id,
@@ -592,8 +658,8 @@ public sealed class MaintenanceService(
 
     public async Task<ReliabilityResponse> GetReliabilityAsync(CancellationToken cancellationToken = default)
     {
-        var assets = await db.Set<Asset>().AsNoTracking().OrderBy(asset => asset.Code).ToListAsync(cancellationToken);
-        var orders = await db.Set<MaintenanceWorkOrder>().AsNoTracking().ToListAsync(cancellationToken);
+        var assets = await db.Set<Asset>().AsNoTracking().OrderBy(asset => asset.Code).Take(1000).ToListAsync(cancellationToken);
+        var orders = await db.Set<MaintenanceWorkOrder>().AsNoTracking().OrderByDescending(order => order.CreatedAt).Take(10000).ToListAsync(cancellationToken);
         var ordersByAsset = orders.GroupBy(order => order.AssetId).ToDictionary(group => group.Key, group => group.ToList());
         var rows = new List<AssetReliabilityRow>(assets.Count);
         foreach (var asset in assets)

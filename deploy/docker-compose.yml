@@ -31,7 +31,33 @@ services:
       timeout: 5s
       retries: 6
 
+  migrate:
+    image: santechture-api:latest
+    build:
+      context: ..
+      dockerfile: src/Api/Dockerfile
+    command: ["migrate"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:-santechture_dev_password}
+      ConnectionStrings__Redis: redis:6379
+      Database__MigrateOnStartup: "false"
+      SECURITY__EncryptionKey: ${SECURITY__EncryptionKey:-}
+      SECURITY__EncryptionKeyPath: /app/secrets/encryption.key
+      Iam__Jwt__SigningKeyPem: ${Iam__Jwt__SigningKeyPem:-}
+      Iam__Jwt__SigningKeyPath: /app/jwt/signing.pem
+    volumes:
+      - ./secrets:/app/secrets:ro
+      - ./jwt:/app/jwt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+
   api:
+    image: santechture-api:latest
     build:
       context: ..
       dockerfile: src/Api/Dockerfile
@@ -40,7 +66,22 @@ services:
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:-santechture_dev_password}
       ConnectionStrings__Redis: redis:6379
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      SECURITY__RateLimits__AuthPermitLimit: ${SECURITY__RateLimits__AuthPermitLimit:-60}
+      SECURITY__RateLimits__ScansPermitLimit: ${SECURITY__RateLimits__ScansPermitLimit:-12000}
+      SECURITY__RateLimits__DevicePermitLimit: ${SECURITY__RateLimits__DevicePermitLimit:-6000}
+      SECURITY__MaxRequestBodyBytes: ${SECURITY__MaxRequestBodyBytes:-1048576}
+      SECURITY__Cors__AllowedOrigins: ${SECURITY__Cors__AllowedOrigins:-}
+      SECURITY__EncryptionKey: ${SECURITY__EncryptionKey:-}
+      SECURITY__EncryptionKeyPath: /app/secrets/encryption.key
+      Iam__Jwt__SigningKeyPem: ${Iam__Jwt__SigningKeyPem:-}
+      Iam__Jwt__SigningKeyPath: /app/jwt/signing.pem
+      Database__MigrateOnStartup: "false"
+    volumes:
+      - ./secrets:/app/secrets:ro
+      - ./jwt:/app/jwt:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -59,6 +100,7 @@ services:
         max-file: "5"
 
   worker:
+    image: santechture-worker:latest
     build:
       context: ..
       dockerfile: src/Worker/Dockerfile
@@ -68,6 +110,8 @@ services:
       ConnectionStrings__Redis: redis:6379
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -80,6 +124,7 @@ services:
         max-file: "5"
 
   nginx:
+    image: santechture-nginx:latest
     build:
       context: ../web
       dockerfile: Dockerfile

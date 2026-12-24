@@ -10,7 +10,7 @@ public sealed class VendorService(SantechtureDbContext db)
 {
     public async Task<List<VendorResponse>> ListAsync(CancellationToken cancellationToken = default)
     {
-        var vendors = await db.Set<Vendor>().AsNoTracking().OrderBy(vendor => vendor.Code).ToListAsync(cancellationToken);
+        var vendors = await db.Set<Vendor>().AsNoTracking().OrderBy(vendor => vendor.Code).Take(500).ToListAsync(cancellationToken);
         return vendors.Select(ToResponse).ToList();
     }
 

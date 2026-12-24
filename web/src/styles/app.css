@@ -500,12 +500,26 @@ html.dark[data-theme="slate"] {
   animation: dash-pop 0.16s ease-out both;
 }
 
+@keyframes serp-logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.serp-logo-orbit {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: serp-logo-spin 16s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .login-visual-art,
   .login-visual-glow,
   .login-twinkle,
   .login-fade-up,
-  .dash-pop {
+  .dash-pop,
+  .serp-logo-orbit {
     animation: none !important;
   }
 }

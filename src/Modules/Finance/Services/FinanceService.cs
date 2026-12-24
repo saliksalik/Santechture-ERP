@@ -17,6 +17,7 @@ public sealed class FinanceService(
     public Task<List<AccountResponse>> ListAccountsAsync(CancellationToken cancellationToken = default) =>
         db.Set<Account>().AsNoTracking()
             .OrderBy(account => account.Code)
+            .Take(500)
             .Select(account => new AccountResponse(account.Id, account.Code, account.Name, account.Type, account.IsActive))
             .ToListAsync(cancellationToken);
 
@@ -57,6 +58,7 @@ public sealed class FinanceService(
         return await db.Set<FiscalPeriod>().AsNoTracking()
             .Where(period => period.Year == targetYear)
             .OrderBy(period => period.Month)
+            .Take(12)
             .Select(period => new PeriodResponse(period.Id, period.Year, period.Month, period.Status, period.ClosedAt, period.CloseReason))
             .ToListAsync(cancellationToken);
     }
@@ -104,7 +106,7 @@ public sealed class FinanceService(
             where budget.FiscalYear == year
             orderby budget.CostCentre, account.Code
             select new { Budget = budget, Account = account }
-        ).ToListAsync(cancellationToken);
+        ).Take(500).ToListAsync(cancellationToken);
 
         var actuals = await (
             from line in db.Set<JournalLine>()
@@ -113,7 +115,7 @@ public sealed class FinanceService(
             group line by new { line.AccountId, line.CostCentre }
             into grouped
             select new { grouped.Key.AccountId, CostCentre = grouped.Key.CostCentre!, Net = grouped.Sum(line => line.Debit - line.Credit) }
-        ).ToListAsync(cancellationToken);
+        ).Take(5000).ToListAsync(cancellationToken);
         var actualLookup = actuals.ToDictionary(item => (item.AccountId, item.CostCentre), item => item.Net);
 
         return budgets
@@ -163,6 +165,7 @@ public sealed class FinanceService(
     public Task<List<TaxRuleResponse>> ListTaxRulesAsync(CancellationToken cancellationToken = default) =>
         db.Set<TaxRule>().AsNoTracking()
             .OrderBy(rule => rule.Code)
+            .Take(500)
             .Select(rule => new TaxRuleResponse(rule.Id, rule.Code, rule.Name, rule.RatePercent, rule.IsActive))
             .ToListAsync(cancellationToken);
 

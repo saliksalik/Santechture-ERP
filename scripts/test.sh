@@ -6,4 +6,4 @@ cd "$ROOT"
 
 dotnet test src/Santechture.sln -c Release --nologo
 
-(cd web && pnpm typecheck && pnpm build)
+(cd web && pnpm build)

@@ -16,6 +16,16 @@ if [ ! -f deploy/nginx/certs/server.crt ]; then
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 fi
 
+if [ ! -f deploy/jwt/signing.pem ]; then
+  mkdir -p deploy/jwt
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out deploy/jwt/signing.pem
+fi
+
+if [ ! -f deploy/secrets/encryption.key ]; then
+  mkdir -p deploy/secrets
+  openssl rand -hex 32 > deploy/secrets/encryption.key
+fi
+
 docker compose -f "$COMPOSE_FILE" up -d --build --wait
 docker compose -f "$COMPOSE_FILE" exec -T api dotnet Santechture.Api.dll seed --profile demo
 

@@ -88,14 +88,15 @@ public sealed class Phase5OrderToCashReportingTests(ApiFixture fixture)
             });
             delivery.DeliveryNo.Should().MatchRegex(@"^DN-\d{4}-\d{6}$");
             delivery.Status.Should().Be("dispatched");
-            delivery.Lines.Should().ContainSingle(line => line.ItemCode == "ITM-2000" && line.Quantity == 13m && line.Cost > 0m);
+            delivery.Lines.Should().ContainSingle(line => line.ItemCode == "ITM-2000" && line.Quantity == 13m);
             var orderAfterDelivery = await GetOk<SalesOrderResponse>($"/api/v1/sales/orders/{order.Id}", salesToken);
             orderAfterDelivery.Status.Should().Be("fulfilled");
             orderAfterDelivery.Lines.Single().DeliveredQuantity.Should().Be(13m);
             var dispatchJournals = await GetOk<List<JournalResponse>>("/api/v1/finance/journals?sourceType=sales_dispatch&take=50", salesToken);
             var dispatchJournal = dispatchJournals.Single(journal => journal.SourceNo == delivery.DeliveryNo);
-            dispatchJournal.Lines.Should().Contain(line => line.AccountCode == "5100" && line.Debit == delivery.TotalCost);
-            dispatchJournal.Lines.Should().Contain(line => line.AccountCode == "1300" && line.Credit == delivery.TotalCost);
+            var cogsLine = dispatchJournal.Lines.Single(line => line.AccountCode == "5100");
+            cogsLine.Debit.Should().BeGreaterThan(0m);
+            dispatchJournal.Lines.Should().Contain(line => line.AccountCode == "1300" && line.Credit == cogsLine.Debit);
 
             // Invoice applies VAT 15% and WHT 1% and posts AR / revenue / tax / WHT
             var invoice = await PostOk<SalesInvoiceResponse>("/api/v1/sales/invoices", salesToken, new { deliveryNoteId = delivery.Id, salesTaxPercent = (decimal?)null, whtPercent = (decimal?)null });

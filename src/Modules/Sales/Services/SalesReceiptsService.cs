@@ -3,6 +3,7 @@ using Santechture.Modules.Finance.Contracts;
 using Santechture.Modules.Sales.Contracts;
 using Santechture.Modules.Sales.Entities;
 using Santechture.Shared.Errors;
+using Santechture.Shared.Persistence;
 using Santechture.Shared.Text;
 
 namespace Santechture.Modules.Sales.Services;
@@ -21,6 +22,10 @@ public sealed partial class SalesService
 
     public async Task<CustomerReceiptResponse> CreateReceiptAsync(CreateReceiptRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.CustomerReceiptsKey(request.CustomerId), cancellationToken);
         var customer = await db.Set<Customer>().AsNoTracking().SingleOrDefaultAsync(item => item.Id == request.CustomerId, cancellationToken)
             ?? throw AppException.Validation("Customer not found.");
         if (request.Amount <= 0)
@@ -127,58 +132,52 @@ public sealed partial class SalesService
             new JournalPostingRequest(now, "customer_receipt", receipt.Id, receiptNo, $"Customer receipt {receiptNo} from {customer.Code}", journalLines),
             cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapReceiptsAsync([receipt], cancellationToken))[0];
     }
 
     public async Task<ArAgeingResponse> GetArAgeingAsync(CancellationToken cancellationToken = default)
     {
-        var invoices = await db.Set<SalesInvoice>().AsNoTracking()
-            .Where(invoice => invoice.OutstandingAmount > 0)
-            .Select(invoice => new { invoice.CustomerId, invoice.InvoiceDate, invoice.OutstandingAmount })
-            .ToListAsync(cancellationToken);
-        var customers = await LoadCustomersAsync(invoices.Select(invoice => invoice.CustomerId), cancellationToken);
-        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.UtcDateTime);
-        var rows = invoices
+        var today = DateTimeOffset.UtcNow.UtcDateTime.Date;
+        var currentStart = new DateTimeOffset(today.AddDays(-30), TimeSpan.Zero);
+        var days31Start = new DateTimeOffset(today.AddDays(-60), TimeSpan.Zero);
+        var days61Start = new DateTimeOffset(today.AddDays(-90), TimeSpan.Zero);
+        var openInvoices = db.Set<SalesInvoice>().AsNoTracking().Where(invoice => invoice.OutstandingAmount > 0);
+        var total = await openInvoices.SumAsync(invoice => invoice.OutstandingAmount, cancellationToken);
+        var aggregates = await openInvoices
             .GroupBy(invoice => invoice.CustomerId)
-            .Select(group =>
+            .Select(group => new
             {
-                customers.TryGetValue(group.Key, out var customer);
-                decimal bucket0 = 0, bucket31 = 0, bucket61 = 0, bucket90 = 0;
-                foreach (var invoice in group)
-                {
-                    var age = Math.Max(0, today.DayNumber - DateOnly.FromDateTime(invoice.InvoiceDate.UtcDateTime).DayNumber);
-                    if (age <= 30)
-                    {
-                        bucket0 += invoice.OutstandingAmount;
-                    }
-                    else if (age <= 60)
-                    {
-                        bucket31 += invoice.OutstandingAmount;
-                    }
-                    else if (age <= 90)
-                    {
-                        bucket61 += invoice.OutstandingAmount;
-                    }
-                    else
-                    {
-                        bucket90 += invoice.OutstandingAmount;
-                    }
-                }
-
+                CustomerId = group.Key,
+                Bucket0 = group.Sum(invoice => invoice.InvoiceDate >= currentStart ? invoice.OutstandingAmount : 0m),
+                Bucket31 = group.Sum(invoice => invoice.InvoiceDate < currentStart && invoice.InvoiceDate >= days31Start ? invoice.OutstandingAmount : 0m),
+                Bucket61 = group.Sum(invoice => invoice.InvoiceDate < days31Start && invoice.InvoiceDate >= days61Start ? invoice.OutstandingAmount : 0m),
+                Bucket90 = group.Sum(invoice => invoice.InvoiceDate < days61Start ? invoice.OutstandingAmount : 0m)
+            })
+            .OrderByDescending(row => row.Bucket0 + row.Bucket31 + row.Bucket61 + row.Bucket90)
+            .Take(500)
+            .ToListAsync(cancellationToken);
+        var customers = await LoadCustomersAsync(aggregates.Select(row => row.CustomerId), cancellationToken);
+        var rows = aggregates
+            .Select(row =>
+            {
+                customers.TryGetValue(row.CustomerId, out var customer);
                 return new ArAgeingRow(
-                    group.Key,
+                    row.CustomerId,
                     customer?.Code ?? "?",
                     customer?.Name ?? "?",
-                    decimal.Round(bucket0, 2),
-                    decimal.Round(bucket31, 2),
-                    decimal.Round(bucket61, 2),
-                    decimal.Round(bucket90, 2),
-                    decimal.Round(bucket0 + bucket31 + bucket61 + bucket90, 2));
+                    decimal.Round(row.Bucket0, 2),
+                    decimal.Round(row.Bucket31, 2),
+                    decimal.Round(row.Bucket61, 2),
+                    decimal.Round(row.Bucket90, 2),
+                    decimal.Round(row.Bucket0 + row.Bucket31 + row.Bucket61 + row.Bucket90, 2));
             })
-            .OrderByDescending(row => row.Total)
-            .ThenBy(row => row.CustomerCode, StringComparer.Ordinal)
             .ToList();
-        return new ArAgeingResponse(DateTimeOffset.UtcNow, rows.Sum(row => row.Total), rows);
+        return new ArAgeingResponse(DateTimeOffset.UtcNow, decimal.Round(total, 2), rows);
     }
 
     public async Task<CustomerStatementResponse> GetCustomerStatementAsync(Guid customerId, CancellationToken cancellationToken = default)
@@ -188,15 +187,19 @@ public sealed partial class SalesService
         var openOrders = await db.Set<SalesOrder>().AsNoTracking()
             .Where(order => order.CustomerId == customer.Id && OpenOrderStatuses.Contains(order.Status))
             .SumAsync(order => order.Subtotal, cancellationToken);
-        var invoices = await db.Set<SalesInvoice>().AsNoTracking()
-            .Where(invoice => invoice.CustomerId == customer.Id)
+        var customerInvoices = db.Set<SalesInvoice>().AsNoTracking().Where(invoice => invoice.CustomerId == customer.Id);
+        var invoiceTotalAmount = await customerInvoices.SumAsync(invoice => invoice.TotalAmount, cancellationToken);
+        var invoicePaidAmount = await customerInvoices.SumAsync(invoice => invoice.PaidAmount, cancellationToken);
+        var outstandingInvoices = await customerInvoices.SumAsync(invoice => invoice.OutstandingAmount, cancellationToken);
+        var invoices = await customerInvoices
             .OrderBy(invoice => invoice.InvoiceDate)
+            .Take(500)
             .ToListAsync(cancellationToken);
         var receipts = await db.Set<CustomerReceipt>().AsNoTracking()
             .Where(receipt => receipt.CustomerId == customer.Id)
             .OrderBy(receipt => receipt.ReceiptDate)
+            .Take(500)
             .ToListAsync(cancellationToken);
-        var outstandingInvoices = invoices.Sum(invoice => invoice.OutstandingAmount);
         var exposureTotal = openOrders + outstandingInvoices;
         return new CustomerStatementResponse(
             MapCustomer(customer),
@@ -204,8 +207,8 @@ public sealed partial class SalesService
             outstandingInvoices,
             exposureTotal,
             customer.CreditLimit - exposureTotal,
-            invoices.Sum(invoice => invoice.TotalAmount),
-            invoices.Sum(invoice => invoice.PaidAmount),
+            invoiceTotalAmount,
+            invoicePaidAmount,
             invoices.Select(invoice => new StatementInvoiceRow(
                 invoice.Id,
                 invoice.InvoiceNo,

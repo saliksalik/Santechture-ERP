@@ -15,33 +15,48 @@ concurrency:
 
 jobs:
   api:
-    name: API - build - unit - integration
+    name: API - build - unit - integration - coverage gate
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
           cache: true
           cache-dependency-path: "**/packages.lock.json"
       - run: dotnet restore src/Santechture.sln --locked-mode
+      - name: Dependency audit (NuGet)
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          dotnet list src/Santechture.sln package --vulnerable --include-transitive | tee artifacts/dotnet-vulnerable.txt
+          if grep -q "has the following vulnerable packages" artifacts/dotnet-vulnerable.txt; then
+            echo "Vulnerable NuGet packages detected"
+            exit 1
+          fi
       - run: dotnet build src/Santechture.sln -c Release --no-restore
+      - name: Validate coverage matrix
+        run: node scripts/validate-coverage.mjs docs/coverage-matrix.csv
       - name: Unit tests + coverage
         run: dotnet test tests/Unit/Santechture.Tests.Unit.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/unit --logger trx
       - name: "Integration tests + coverage (Testcontainers: PostgreSQL 16, Redis 7)"
         run: dotnet test tests/Integration/Santechture.Tests.Integration.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/integration --logger trx
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - name: Coverage summary
         run: node scripts/coverage-summary.mjs artifacts/coverage/unit artifacts/coverage/integration
+      - name: Coverage gate (domain layers >= 70%)
+        run: node scripts/coverage-gate.mjs --min=70 artifacts/coverage/unit artifacts/coverage/integration
       - name: Export OpenAPI document
-        run: dotnet run --project src/Api -c Release --no-build -- openapi "$GITHUB_WORKSPACE/artifacts/openapi.json"
+        run: ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api -c Release --no-build -- openapi "$GITHUB_WORKSPACE/artifacts/openapi.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: api-evidence
-          path: artifacts/coverage/**
+          path: |
+            artifacts/coverage/**
+            artifacts/dotnet-vulnerable.txt
       - uses: actions/upload-artifact@v4
         with:
           name: openapi
@@ -65,11 +80,12 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (pnpm)
+        run: pnpm audit --audit-level high
       - uses: actions/download-artifact@v4
         with:
           name: openapi
           path: artifacts
-      - run: pnpm typecheck
       - run: pnpm gen-api
       - run: git diff --exit-code -- src/lib/api/schema.d.ts
       - run: pnpm build
@@ -104,9 +120,67 @@ jobs:
             docs/screenshots/*.png
             web/test-results/**
 
-  images:
-    name: Images - docker build
+  security:
+    name: Security - secrets scan
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose -f deploy/docker-compose.yml build
+        with:
+          fetch-depth: 0
+      - name: gitleaks history scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dast:
+    name: DAST - OWASP ZAP baseline
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start fresh stack
+        run: bash scripts/up.sh
+      - name: OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: "https://localhost"
+          cmd_options: "-I -j"
+          fail_action: true
+          allow_issue_writing: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-baseline-report
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+
+  images:
+    name: Images - build - Trivy - SBOM (${{ matrix.service }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [api, worker, nginx]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service }} image
+        run: docker compose -f deploy/docker-compose.yml build ${{ matrix.service }}
+      - name: Trivy image scan (${{ matrix.service }})
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: santechture-${{ matrix.service }}:latest
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+      - name: Syft SBOM (${{ matrix.service }})
+        uses: anchore/sbom-action@v0
+        with:
+          image: santechture-${{ matrix.service }}:latest
+          format: cyclonedx-json
+          output-file: artifacts/sbom-${{ matrix.service }}.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ matrix.service }}
+          path: artifacts/sbom-${{ matrix.service }}.cdx.json

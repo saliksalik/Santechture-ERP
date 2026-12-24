@@ -261,9 +261,8 @@ public sealed class IamAuthTests(ApiFixture fixture)
             forbidden.StatusCode.Should().Be(HttpStatusCode.Forbidden);
             (await ReadProblemAsync(forbidden)).GetProperty("code").GetString().Should().Be(ErrorCodes.Forbidden);
 
-            var adminLogin = await PostLoginAsync(IamSeedContributor.DefaultAdminEmail, IamSeedContributor.DefaultAdminPassword);
-            adminLogin.StatusCode.Should().Be(HttpStatusCode.OK);
-            var adminToken = (await adminLogin.Content.ReadFromJsonAsync<TokenResponse>())!.AccessToken;
+            var admin = await TestApi.CreateElevatedAdminAsync(fixture);
+            var adminToken = admin.AccessToken;
             var permissions = DecodeJwtPayload(adminToken).GetProperty("perm").EnumerateArray().Select(e => e.GetString()).ToList();
             permissions.Should().Contain(["iam.session.read", "iam.session.revoke", "workflow.task.act"]);
             permissions.Should().HaveCount(IamSeedContributor.Permissions.Length);
@@ -273,12 +272,12 @@ public sealed class IamAuthTests(ApiFixture fixture)
             var sessions = await list.Content.ReadFromJsonAsync<List<SessionResponse>>();
             sessions.Should().NotBeNull();
             sessions!.Should().Contain(s => s.UserEmail == User.NormalizeEmail(email));
-            sessions.Should().Contain(s => s.UserEmail == IamSeedContributor.DefaultAdminEmail && s.IsCurrent);
+            sessions.Should().Contain(s => s.UserEmail == admin.User.Email && s.IsCurrent);
+            await TestApi.CleanupUserAsync(fixture, admin.User);
         }
         finally
         {
             await DeleteUserAsync(userId);
-            await DeleteUserSessionsAsync(IamSeedContributor.AdminUserId);
         }
     }
 
@@ -345,8 +344,8 @@ public sealed class IamAuthTests(ApiFixture fixture)
             var targetCookie = CookieValue(targetLogin);
             var targetSessionId = DecodeJwtPayload(targetToken).GetProperty("sid").GetGuid();
 
-            var adminLogin = await PostLoginAsync(IamSeedContributor.DefaultAdminEmail, IamSeedContributor.DefaultAdminPassword);
-            var adminToken = (await adminLogin.Content.ReadFromJsonAsync<TokenResponse>())!.AccessToken;
+            var admin = await TestApi.CreateElevatedAdminAsync(fixture);
+            var adminToken = admin.AccessToken;
 
             var revoke = await DeleteWithBearerAsync($"/api/v1/sessions/{targetSessionId}", adminToken);
             revoke.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -368,11 +367,11 @@ public sealed class IamAuthTests(ApiFixture fixture)
             revokedCount.Should().BeGreaterThanOrEqualTo(1);
             (await GetWithBearerAsync("/api/v1/sessions", secondToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
             (await PostRefreshAsync(secondCookie)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            await TestApi.CleanupUserAsync(fixture, admin.User);
         }
         finally
         {
             await DeleteUserAsync(userId);
-            await DeleteUserSessionsAsync(IamSeedContributor.AdminUserId);
         }
     }
 
@@ -407,15 +406,6 @@ public sealed class IamAuthTests(ApiFixture fixture)
                 await db.SaveChangesAsync();
             }
 
-            return 0;
-        });
-
-    private Task DeleteUserSessionsAsync(Guid userId) =>
-        fixture.WithDbAsync(async (db, _) =>
-        {
-            var sessions = await db.Set<Session>().Where(s => s.UserId == userId).ToListAsync();
-            db.Set<Session>().RemoveRange(sessions);
-            await db.SaveChangesAsync();
             return 0;
         });
 

@@ -65,6 +65,7 @@ public sealed class ReportingService(
             .Include(order => order.Lines)
             .Where(order => order.Status != "draft" && order.Status != "cancelled" && order.Status != "submitted")
             .OrderByDescending(order => order.OrderDate)
+            .Take(2000)
             .ToListAsync(cancellationToken);
         var vendorIds = orders.Select(order => order.VendorId).Distinct().ToList();
         var itemIds = orders.SelectMany(order => order.Lines).Select(line => line.ItemId).Distinct().ToList();
@@ -104,7 +105,7 @@ public sealed class ReportingService(
             from order in db.Set<PurchaseOrder>().AsNoTracking()
             join request in db.Set<PurchaseRequest>().AsNoTracking() on order.PrId equals request.Id
             select new { order.OrderDate, request.CreatedAt }
-        ).ToListAsync(cancellationToken);
+        ).Take(5000).ToListAsync(cancellationToken);
         var dayValues = prToPoDays
             .Select(row => (decimal)Math.Round(Math.Max(0, (row.OrderDate - row.CreatedAt).TotalDays), 1))
             .OrderBy(value => value)
@@ -119,11 +120,13 @@ public sealed class ReportingService(
         var invoices = await db.Set<VendorInvoice>().AsNoTracking()
             .Where(invoice => invoice.Status != "paid")
             .Select(invoice => new { invoice.HoldReason, invoice.MatchResult, invoice.TotalAmount })
+            .Take(5000)
             .ToListAsync(cancellationToken);
         var matchExceptions = invoices
             .GroupBy(invoice => string.IsNullOrWhiteSpace(invoice.HoldReason) ? invoice.MatchResult : invoice.HoldReason!)
             .Select(group => new MatchExceptionRow(group.Key, group.Count(), decimal.Round(group.Sum(invoice => invoice.TotalAmount), 2)))
             .OrderByDescending(row => row.Count)
+            .Take(50)
             .ToList();
 
         var rows = orders.Select(order =>
@@ -145,8 +148,10 @@ public sealed class ReportingService(
 
     public async Task<InventoryReportResponse> GetInventoryReportAsync(CancellationToken cancellationToken = default)
     {
-        var items = await db.Set<Item>().AsNoTracking().OrderBy(item => item.Code).ToListAsync(cancellationToken);
+        var items = await db.Set<Item>().AsNoTracking().OrderBy(item => item.Code).Take(2000).ToListAsync(cancellationToken);
+        var itemIds = items.Select(item => item.Id).ToList();
         var balances = await db.Set<StockLedgerEntry>().AsNoTracking()
+            .Where(entry => itemIds.Contains(entry.ItemId))
             .GroupBy(entry => entry.ItemId)
             .Select(group => new
             {
@@ -154,6 +159,7 @@ public sealed class ReportingService(
                 Quantity = group.Sum(entry => entry.Quantity),
                 Value = group.Sum(entry => entry.Quantity * entry.UnitCost + entry.ValueAdjustment)
             })
+            .Take(5000)
             .ToListAsync(cancellationToken);
         var balanceByItem = balances.ToDictionary(balance => balance.ItemId);
         var rows = items.Select(item =>
@@ -178,6 +184,7 @@ public sealed class ReportingService(
             .Where(entry => entry.BatchId != null)
             .GroupBy(entry => entry.BatchId!.Value)
             .Select(group => new { BatchId = group.Key, Quantity = group.Sum(entry => entry.Quantity) })
+            .Take(5000)
             .ToListAsync(cancellationToken);
         var positiveQuantities = batchQuantities.Where(row => row.Quantity > 0).ToDictionary(row => row.BatchId, row => row.Quantity);
         var batchIds = positiveQuantities.Keys.ToList();
@@ -185,6 +192,7 @@ public sealed class ReportingService(
             ? []
             : await db.Set<Batch>().AsNoTracking()
                 .Where(batch => batchIds.Contains(batch.Id) && batch.ExpiryDate != null && batch.ExpiryDate <= horizon)
+                .Take(1000)
                 .ToListAsync(cancellationToken);
         var itemById = items.ToDictionary(item => item.Id);
         var expiring = new List<ExpiringBatchRow>();

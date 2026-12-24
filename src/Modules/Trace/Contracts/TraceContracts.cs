@@ -194,7 +194,7 @@ public sealed record OverrideResponse(
     string SecondApproverEmail,
     Guid RequestedBy,
     DateTimeOffset RequestedAt,
-    ScanResponse Scan);
+    ScanResponse? Scan);
 
 public sealed record CreateDecommissionRequest(
     string UnitSerial,

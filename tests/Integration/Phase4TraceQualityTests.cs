@@ -30,7 +30,7 @@ public sealed class Phase4TraceQualityTests(ApiFixture fixture)
                 "quality.ncm.manage", "quality.analytics.read"
             ],
             fullName: "Phase4 Trace Operator");
-        var approverUser = await TestApi.CreateUserAsync(fixture, ["trace.unit.read"], fullName: "Phase4 QA Approver");
+        var approverUser = await TestApi.CreateUserAsync(fixture, ["trace.unit.read", "trace.override.request"], fullName: "Phase4 QA Approver");
         var viewer = await TestApi.CreateUserAsync(fixture, ["trace.unit.read"], fullName: "Phase4 Trace Viewer");
         var outsider = await TestApi.CreateUserAsync(fixture, ["procurement.vendor.read"], fullName: "Phase4 Outsider");
         var admin = await TestApi.CreateElevatedAdminAsync(fixture);
@@ -325,21 +325,43 @@ public sealed class Phase4TraceQualityTests(ApiFixture fixture)
             }, mfaToken: admin.StepUpToken);
             selfApproval.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-            var overridden = await PostOk<OverrideResponse>("/api/v1/trace/overrides", admin.AccessToken, overrideBody, mfaToken: admin.StepUpToken);
+            var pendingOverride = await PostOk<OverrideResponse>("/api/v1/trace/overrides", admin.AccessToken, overrideBody, mfaToken: admin.StepUpToken);
+            pendingOverride.Outcome.Should().Be("pending");
+            pendingOverride.StageCode.Should().Be("TESTING");
+            pendingOverride.Scan.Should().BeNull();
+            pendingOverride.SecondApproverEmail.Should().Be(approverUser.Email.ToLowerInvariant());
+            var device2Pending = await GetOk<TraceUnitDetailResponse>($"/api/v1/trace/units/{device2.Serial}", operatorToken);
+            device2Pending.Unit.StageCode.Should().Be("TESTING");
+            device2Pending.Events.Should().NotContain(item => item.OverrideId == pendingOverride.Id);
+
+            var selfApprover = await TestApi.SendAsync(fixture, HttpMethod.Post, $"/api/v1/trace/overrides/{pendingOverride.Id}/approve", admin.AccessToken);
+            selfApprover.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            ProblemCode(await TestApi.ReadProblemAsync(selfApprover)).Should().Be(ErrorCodes.DutyConflict);
+            var unauthorizedApprover = await TestApi.SendAsync(fixture, HttpMethod.Post, $"/api/v1/trace/overrides/{pendingOverride.Id}/approve", viewerToken);
+            unauthorizedApprover.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+            var overridden = await PostOk<OverrideResponse>($"/api/v1/trace/overrides/{pendingOverride.Id}/approve", approverToken);
             overridden.Outcome.Should().Be("override");
             overridden.StageCode.Should().Be("TESTING");
-            overridden.Scan.EventStatus.Should().Be("override");
+            overridden.Scan.Should().NotBeNull();
+            overridden.Scan!.EventStatus.Should().Be("override");
             overridden.Scan.UnitStatus.Should().Be("active");
             overridden.Scan.AssetTag.Should().MatchRegex(@"^AST-\d{4}-\d{6}$");
             overridden.SecondApproverEmail.Should().Be(approverUser.Email.ToLowerInvariant());
+            var doubleApprove = await TestApi.SendAsync(fixture, HttpMethod.Post, $"/api/v1/trace/overrides/{pendingOverride.Id}/approve", approverToken);
+            doubleApprove.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             var device2AfterOverride = await GetOk<TraceUnitDetailResponse>($"/api/v1/trace/units/{device2.Serial}", operatorToken);
             device2AfterOverride.Unit.StageCode.Should().Be("ACCEPTANCE");
             device2AfterOverride.Unit.AssetTag.Should().Be(overridden.Scan.AssetTag);
             device2AfterOverride.Events.Should().Contain(item => item.ScanType == "out" && item.Status == "override" && item.OverrideReason == overrideBody.reason && item.OverrideId == overridden.Id);
 
-            var rescan = await PostOk<OverrideResponse>("/api/v1/trace/overrides", admin.AccessToken, overrideBody, mfaToken: admin.StepUpToken);
+            var rescanPending = await PostOk<OverrideResponse>("/api/v1/trace/overrides", admin.AccessToken, overrideBody, mfaToken: admin.StepUpToken);
+            rescanPending.Outcome.Should().Be("pending");
+            rescanPending.Scan.Should().BeNull();
+            var rescan = await PostOk<OverrideResponse>($"/api/v1/trace/overrides/{rescanPending.Id}/approve", approverToken);
             rescan.Outcome.Should().Be("rescan");
-            rescan.Scan.EventStatus.Should().Be("rescan");
+            rescan.Scan.Should().NotBeNull();
+            rescan.Scan!.EventStatus.Should().Be("rescan");
 
             // Packing, cascade movement, duplicate consume guard, unpack
             var kit = await PostOk<TraceUnitSummary>("/api/v1/trace/units", operatorToken, new { unitType = "kit", productCode = "ITM-7000" });

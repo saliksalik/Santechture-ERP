@@ -65,6 +65,10 @@ function ScanConsoleContent() {
   const [overrideBusy, setOverrideBusy] = useState(false);
   const [overrideError, setOverrideError] = useState<string | null>(null);
   const [overrideSuccess, setOverrideSuccess] = useState<string | null>(null);
+  const [approveId, setApproveId] = useState("");
+  const [approveBusy, setApproveBusy] = useState(false);
+  const [approveError, setApproveError] = useState<string | null>(null);
+  const [approveSuccess, setApproveSuccess] = useState<string | null>(null);
 
   const routes = useQuery({
     queryKey: ["trace", "routes"],
@@ -157,7 +161,7 @@ function ScanConsoleContent() {
         ),
       );
       setOverrideSuccess(
-        `Override ${response.outcome.toUpperCase()} recorded for ${response.unitSerial} at ${humanize(response.stageCode)} (approved by ${response.secondApproverEmail}).`,
+        `Override request ${response.outcome.toUpperCase()} for ${response.unitSerial} at ${humanize(response.stageCode)} — request ID ${response.id}. Awaiting approval by ${response.secondApproverEmail}.`,
       );
       setOverrideReason("");
       invalidate();
@@ -165,6 +169,31 @@ function ScanConsoleContent() {
       setOverrideError(errorMessage(caught));
     } finally {
       setOverrideBusy(false);
+    }
+  }
+
+  async function submitApprove(event: FormEvent) {
+    event.preventDefault();
+    if (!approveId.trim()) {
+      setApproveError("Override request ID is required.");
+      return;
+    }
+    setApproveBusy(true);
+    setApproveError(null);
+    setApproveSuccess(null);
+    try {
+      const response = await unwrap<OverrideResponse>(
+        api.POST("/api/v1/trace/overrides/{id}/approve", { params: { path: { id: approveId.trim() } } }),
+      );
+      setApproveSuccess(
+        `Override ${response.id} ${response.outcome.toUpperCase()} recorded for ${response.unitSerial} at ${humanize(response.stageCode)} (approved by ${response.secondApproverEmail}).`,
+      );
+      setApproveId("");
+      invalidate();
+    } catch (caught) {
+      setApproveError(errorMessage(caught));
+    } finally {
+      setApproveBusy(false);
     }
   }
 
@@ -323,7 +352,7 @@ function ScanConsoleContent() {
           {canOverride && (
             <Card title="Override / rescan (MFA step-up)">
               <p className="mb-3 text-xs text-muted">
-                Bypass a QC gate or hold with a reason, a fresh authenticator code and a second active approver. If the unit already moved past the stage, a rescan event is recorded instead.
+                Request a QC gate or hold override with a reason, a fresh authenticator code and a nominated second approver. The nominated approver must approve the pending request before the override or rescan is recorded.
               </p>
               <form className="grid gap-3 sm:grid-cols-2" onSubmit={submitOverride}>
                 <label className="block text-sm">
@@ -364,6 +393,32 @@ function ScanConsoleContent() {
               <div className="mt-3 space-y-2">
                 <ErrorText message={overrideError} />
                 <SuccessText message={overrideSuccess} />
+              </div>
+            </Card>
+          )}
+
+          {canOverride && (
+            <Card>
+              <div className="mb-3">
+                <h2 className="text-[15px] font-semibold text-ink">Approve pending override</h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  Only the nominated second approver can approve; the override or rescan is recorded when approved.
+                </p>
+              </div>
+              <form className="grid gap-3 sm:grid-cols-2" onSubmit={submitApprove}>
+                <label className="block text-sm sm:col-span-2">
+                  <span className="mb-1 block text-ink-2">Override request ID</span>
+                  <TextInput value={approveId} onChange={(event) => setApproveId(event.target.value)} placeholder="Paste request ID from the requester" />
+                </label>
+                <div className="sm:col-span-2">
+                  <Button type="submit" variant="secondary" disabled={approveBusy}>
+                    {approveBusy ? "Approving…" : "Approve override"}
+                  </Button>
+                </div>
+              </form>
+              <div className="mt-3 space-y-2">
+                <ErrorText message={approveError} />
+                <SuccessText message={approveSuccess} />
               </div>
             </Card>
           )}

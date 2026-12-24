@@ -107,11 +107,10 @@ function FulfilmentContent() {
               <Th>Status</Th>
               <Th>Dispatched</Th>
               <Th>Carrier / tracking</Th>
-              <Th className="text-right">Cost</Th>
               <Th>Invoice</Th>
             </THead>
             <TBody>
-              {deliveryList.length === 0 && <EmptyRow colSpan={9} message="No deliveries dispatched yet." />}
+              {deliveryList.length === 0 && <EmptyRow colSpan={8} message="No deliveries dispatched yet." />}
               {deliveryList.map((delivery) => (
                 <Tr key={delivery.id}>
                   <Td className="font-mono text-[11px] font-semibold text-ink">{delivery.deliveryNo}</Td>
@@ -128,7 +127,6 @@ function FulfilmentContent() {
                     <div>{delivery.carrier ?? "—"}</div>
                     {delivery.trackingNo && <div className="font-mono">{delivery.trackingNo}</div>}
                   </Td>
-                  <Td className="text-right text-xs">{money(delivery.totalCost)}</Td>
                   <Td className="text-[11px]">
                     {delivery.invoiceNo ? (
                       <span className="font-mono font-semibold text-ink">{delivery.invoiceNo}</span>
@@ -278,7 +276,7 @@ function NewDeliveryModal({
           },
         }),
       );
-      onDone(`Delivery ${created.deliveryNo} dispatched from ${created.storeCode} (cost ${money(created.totalCost)}).`);
+      onDone(`Delivery ${created.deliveryNo} dispatched from ${created.storeCode}.`);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

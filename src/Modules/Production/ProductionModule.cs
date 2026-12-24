@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,7 +51,7 @@ public sealed class ProductionModule : IModule
         group.MapGet("/mes-postbacks", ListMesPostbacksAsync).RequireAnyPermission(ReadPermissions);
         group.MapGet("/oee", GetOeeAsync).RequireAnyPermission(ReadPermissions);
 
-        endpoints.MapPost("/api/v1/mes/postback", MesPostbackAsync).WithTags("MES").AllowAnonymous();
+        endpoints.MapPost("/api/v1/mes/postback", MesPostbackAsync).WithTags("MES").AllowAnonymous().RequireRateLimiting("device");
     }
 
     private static Task<List<WorkCentreResponse>> ListWorkCentresAsync(BomService boms, CancellationToken cancellationToken) =>

@@ -18,6 +18,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
 
     public async Task<StockLedgerEntry> ReceiveAsync(StockReceiptRequest request, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(request.ItemId), cancellationToken);
         var status = request.Status.Trim().ToLowerInvariant();
         if (!Statuses.Contains(status))
         {
@@ -86,6 +90,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         };
         db.Set<StockLedgerEntry>().Add(entry);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return entry;
     }
 
@@ -169,13 +178,16 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         var mode = string.Equals(request.Mode, "fefo", StringComparison.OrdinalIgnoreCase) ? "fefo" : "fifo";
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(request.ItemId), cancellationToken);
         var layers = (await GetBalancesAsync(request.ItemId, request.StoreId, request.BinId, "unrestricted", cancellationToken))
             .Where(layer => layer.Quantity > 0)
             .OrderBy(layer => mode == "fefo" ? (layer.ExpiryDate ?? DateOnly.MaxValue) : DateOnly.MinValue)
             .ThenBy(layer => layer.FirstInboundId)
             .ToList();
         var takes = TakeLayers(layers, request.Quantity, item.Code);
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var issueNo = await numbers.NextAsync("ISS", cancellationToken);
         var issueId = Guid.CreateVersion7();
         var sourceId = sourceIdOverride ?? issueId;
@@ -212,7 +224,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
                 cancellationToken);
         }
 
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return new IssueStockResponse(issueNo, lines, totalCost, journal?.Id);
     }
 
@@ -246,6 +262,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
             throw AppException.Validation("Bin does not belong to the selected store.");
         }
 
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(request.ItemId), cancellationToken);
         var layers = (await GetBalancesAsync(request.ItemId, request.StoreId, request.BinId, from, cancellationToken))
             .Where(layer => layer.Quantity > 0 && (request.BatchId == null || layer.BatchId == request.BatchId))
             .OrderBy(layer => layer.FirstInboundId)
@@ -263,6 +283,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
     }
 
     public async Task<StockTransfer> CreateTransferAsync(CreateTransferRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
@@ -325,6 +349,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
     {
         var transfer = await db.Set<StockTransfer>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Stock transfer not found.");
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(transfer.ItemId), cancellationToken);
+        await db.Entry(transfer).ReloadAsync(cancellationToken);
         if (transfer.Status != "pending")
         {
             throw AppException.Validation("Stock transfer is not pending.");
@@ -382,6 +411,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         transfer.ApprovedBy = actorUserId;
         transfer.ApprovedAt = now;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return transfer;
     }
 
@@ -399,6 +433,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
             throw AppException.Validation("Bin does not belong to the selected store.");
         }
 
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(request.ItemId), cancellationToken);
         var layers = await GetBalancesAsync(request.ItemId, request.StoreId, request.BinId, "unrestricted", cancellationToken);
         var systemQuantity = layers.Where(layer => request.BatchId == null || layer.BatchId == request.BatchId).Sum(layer => layer.Quantity);
         var count = new CycleCount
@@ -415,6 +453,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         };
         db.Set<CycleCount>().Add(count);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return count;
     }
 
@@ -422,6 +465,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
     {
         var count = await db.Set<CycleCount>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Cycle count not found.");
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(count.ItemId), cancellationToken);
+        await db.Entry(count).ReloadAsync(cancellationToken);
         if (count.Status != "counted")
         {
             throw AppException.Validation("Cycle count is not awaiting approval.");
@@ -435,7 +483,6 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         var item = await RequireItemAsync(count.ItemId, cancellationToken);
         var variance = count.CountedQuantity - count.SystemQuantity;
         var now = DateTimeOffset.UtcNow;
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (variance != 0)
         {
             var layers = (await GetBalancesAsync(count.ItemId, count.StoreId, count.BinId, "unrestricted", cancellationToken))
@@ -521,7 +568,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return count;
     }
 
@@ -544,6 +595,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         _ = await RequireBinAsync(binId, cancellationToken);
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.StockKey(itemId), cancellationToken);
         var layers = (await GetBalancesAsync(itemId, storeId, binId, "unrestricted", cancellationToken))
             .Where(layer => layer.Quantity > 0 && (batchId == null || layer.BatchId == batchId))
             .OrderBy(layer => layer.FirstInboundId)
@@ -560,6 +615,11 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return totalCost;
     }
 
@@ -569,6 +629,14 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         IReadOnlyList<LandedCostApplication> applications,
         CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        foreach (var itemId in applications.Select(application => application.ItemId).Distinct().OrderBy(id => id))
+        {
+            await DbLocks.AcquireAsync(db, DbLocks.StockKey(itemId), cancellationToken);
+        }
+
         var now = DateTimeOffset.UtcNow;
         foreach (var application in applications.Where(item => item.Amount > 0))
         {
@@ -592,6 +660,10 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
     }
 
     private async Task<List<LayerBalance>> GetBalancesAsync(Guid itemId, Guid storeId, Guid? binId, string status, CancellationToken cancellationToken = default)

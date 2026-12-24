@@ -18,7 +18,7 @@ public sealed class QualityService(SantechtureDbContext db, DocumentNumberServic
 
     public async Task<List<DefectCodeResponse>> ListDefectCodesAsync(CancellationToken cancellationToken = default)
     {
-        var codes = await db.Set<DefectCode>().AsNoTracking().OrderBy(code => code.Code).ToListAsync(cancellationToken);
+        var codes = await db.Set<DefectCode>().AsNoTracking().OrderBy(code => code.Code).Take(500).ToListAsync(cancellationToken);
         return codes.Select(MapDefectCode).ToList();
     }
 
@@ -62,7 +62,7 @@ public sealed class QualityService(SantechtureDbContext db, DocumentNumberServic
 
     public async Task<List<SamplingPlanResponse>> ListSamplingPlansAsync(CancellationToken cancellationToken = default)
     {
-        var plans = await db.Set<SamplingPlan>().AsNoTracking().OrderBy(plan => plan.LotSizeFrom).ToListAsync(cancellationToken);
+        var plans = await db.Set<SamplingPlan>().AsNoTracking().OrderBy(plan => plan.LotSizeFrom).Take(500).ToListAsync(cancellationToken);
         return plans.Select(MapSamplingPlan).ToList();
     }
 
@@ -131,6 +131,7 @@ public sealed class QualityService(SantechtureDbContext db, DocumentNumberServic
         var templates = await db.Set<InspectionTemplate>().AsNoTracking()
             .Include(template => template.Items)
             .OrderBy(template => template.Code)
+            .Take(200)
             .ToListAsync(cancellationToken);
         return templates.Select(MapTemplate).ToList();
     }
@@ -500,42 +501,47 @@ public sealed class QualityService(SantechtureDbContext db, DocumentNumberServic
             throw AppException.Validation("The 'from' date must be before the 'to' date.");
         }
 
-        var ncms = await db.Set<NonConformance>().AsNoTracking()
+        var counts = await db.Set<NonConformance>().AsNoTracking()
             .Where(ncm => ncm.RaisedAt >= start && ncm.RaisedAt <= end)
-            .Select(ncm => new { ncm.DefectCodeId })
+            .GroupBy(ncm => ncm.DefectCodeId)
+            .Select(group => new { DefectCodeId = group.Key, Count = group.Count() })
             .ToListAsync(cancellationToken);
-        var defects = await db.Set<DefectCode>().AsNoTracking().ToDictionaryAsync(defect => defect.Id, cancellationToken);
-        var rows = BuildPareto(ncms.Select(ncm => ncm.DefectCodeId), defects);
-        return new QualityParetoResponse(start, end, ncms.Count, rows);
+        var defects = await LoadDefectsAsync(counts.Select(count => count.DefectCodeId), cancellationToken);
+        var rows = BuildPareto(counts.Select(count => (count.DefectCodeId, count.Count)), defects);
+        return new QualityParetoResponse(start, end, counts.Sum(count => count.Count), rows);
     }
 
     public async Task<QualityAnalyticsResponse> GetAnalyticsAsync(CancellationToken cancellationToken = default)
     {
-        var inspections = await db.Set<Inspection>().AsNoTracking()
-            .Select(inspection => new { inspection.InspectedAt, inspection.Disposition })
+        var totalInspections = await db.Set<Inspection>().AsNoTracking().CountAsync(cancellationToken);
+        var passed = await db.Set<Inspection>().AsNoTracking().CountAsync(inspection => inspection.Disposition == "accept", cancellationToken);
+        var passRate = totalInspections > 0 ? decimal.Round((decimal)passed / totalInspections * 100m, 1) : 0m;
+        var openNcms = await db.Set<NonConformance>().AsNoTracking().CountAsync(ncm => ncm.Status != "closed", cancellationToken);
+        var totalCapas = await db.Set<CapaAction>().AsNoTracking().CountAsync(cancellationToken);
+        var closedCapas = await db.Set<CapaAction>().AsNoTracking().CountAsync(capa => capa.Status == "closed", cancellationToken);
+        var closureRate = totalCapas > 0 ? decimal.Round((decimal)closedCapas / totalCapas * 100m, 1) : 0m;
+        var paretoCounts = await db.Set<NonConformance>().AsNoTracking()
+            .GroupBy(ncm => ncm.DefectCodeId)
+            .Select(group => new { DefectCodeId = group.Key, Count = group.Count() })
             .ToListAsync(cancellationToken);
-        var ncms = await db.Set<NonConformance>().AsNoTracking()
-            .Select(ncm => new { ncm.RaisedAt, ncm.DefectCodeId, ncm.Status })
-            .ToListAsync(cancellationToken);
-        var capas = await db.Set<CapaAction>().AsNoTracking()
-            .Select(capa => new { capa.Status })
-            .ToListAsync(cancellationToken);
-        var defects = await db.Set<DefectCode>().AsNoTracking().ToDictionaryAsync(defect => defect.Id, cancellationToken);
-
-        var passed = inspections.Count(inspection => inspection.Disposition == "accept");
-        var passRate = inspections.Count > 0 ? decimal.Round((decimal)passed / inspections.Count * 100m, 1) : 0m;
-        var openNcms = ncms.Count(ncm => ncm.Status != "closed");
-        var closedCapas = capas.Count(capa => capa.Status == "closed");
-        var closureRate = capas.Count > 0 ? decimal.Round((decimal)closedCapas / capas.Count * 100m, 1) : 0m;
-        var pareto = BuildPareto(ncms.Select(ncm => ncm.DefectCodeId), defects);
+        var paretoDefects = await LoadDefectsAsync(paretoCounts.Select(count => count.DefectCodeId), cancellationToken);
+        var pareto = BuildPareto(paretoCounts.Select(count => (count.DefectCodeId, count.Count)), paretoDefects);
 
         var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.UtcDateTime);
         var firstDay = today.AddDays(-13);
         var since = new DateTimeOffset(firstDay.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-        var inspectionCounts = inspections.Where(item => item.InspectedAt >= since)
+        var recentInspections = await db.Set<Inspection>().AsNoTracking()
+            .Where(inspection => inspection.InspectedAt >= since)
+            .Select(inspection => new { inspection.InspectedAt, inspection.Disposition })
+            .ToListAsync(cancellationToken);
+        var inspectionCounts = recentInspections
             .GroupBy(item => DateOnly.FromDateTime(item.InspectedAt.UtcDateTime))
             .ToDictionary(group => group.Key, group => (Total: group.Count(), Failed: group.Count(item => item.Disposition is "block" or "reject")));
-        var ncmCounts = ncms.Where(item => item.RaisedAt >= since)
+        var recentNcms = await db.Set<NonConformance>().AsNoTracking()
+            .Where(ncm => ncm.RaisedAt >= since)
+            .Select(ncm => new { ncm.RaisedAt })
+            .ToListAsync(cancellationToken);
+        var ncmCounts = recentNcms
             .GroupBy(item => DateOnly.FromDateTime(item.RaisedAt.UtcDateTime))
             .ToDictionary(group => group.Key, group => group.Count());
         var trend = Enumerable.Range(0, 14)
@@ -548,26 +554,26 @@ public sealed class QualityService(SantechtureDbContext db, DocumentNumberServic
             .ToList();
 
         return new QualityAnalyticsResponse(
-            inspections.Count,
+            totalInspections,
             passed,
             passRate,
             openNcms,
-            capas.Count,
+            totalCapas,
             closedCapas,
             closureRate,
             pareto,
             trend);
     }
 
-    private static List<ParetoRow> BuildPareto(IEnumerable<Guid?> defectIds, IReadOnlyDictionary<Guid, DefectCode> defects)
+    private static List<ParetoRow> BuildPareto(IEnumerable<(Guid? DefectCodeId, int Count)> counts, IReadOnlyDictionary<Guid, DefectCode> defects)
     {
-        var groups = defectIds
-            .GroupBy(id => id)
+        var groups = counts
+            .GroupBy(item => item.DefectCodeId)
             .Select(group =>
             {
                 var defectId = group.Key;
                 var defect = defectId is { } id && defects.TryGetValue(id, out var found) ? found : null;
-                return (Code: defect?.Code ?? "UNCLASSIFIED", Name: defect?.Name ?? "Unclassified", Count: group.Count());
+                return (Code: defect?.Code ?? "UNCLASSIFIED", Name: defect?.Name ?? "Unclassified", Count: group.Sum(item => item.Count));
             })
             .OrderByDescending(item => item.Count)
             .ThenBy(item => item.Code, StringComparer.Ordinal)

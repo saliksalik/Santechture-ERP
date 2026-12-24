@@ -220,6 +220,36 @@ public sealed class Phase3ProductionMaintenanceTests(ApiFixture fixture)
             postbackBody.OrderNo.Should().Be(order.OrderNo);
             postbackBody.GoodCount.Should().Be(10);
 
+            // Replayed MES telemetry with identical payload and timestamp is idempotent; future timestamps are rejected
+            var postbackReplayPayload = new
+            {
+                productionOrderId = order.Id,
+                crew = "Crew Replay",
+                workCentre = "WC-ASSY",
+                goodCount = 4,
+                rejectCount = 0,
+                downtimeMinutes = 5m,
+                recordedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+            };
+            var firstPostbackReplay = await SendDeviceAsync(HttpMethod.Post, "/api/v1/mes/postback", IamSeedContributor.DemoDeviceApiKey, postbackReplayPayload);
+            firstPostbackReplay.StatusCode.Should().Be(HttpStatusCode.OK);
+            var firstPostbackReplayBody = JsonSerializer.Deserialize<MesPostbackResponse>(await firstPostbackReplay.Content.ReadAsStringAsync(), JsonOptions)!;
+            var duplicatePostback = await SendDeviceAsync(HttpMethod.Post, "/api/v1/mes/postback", IamSeedContributor.DemoDeviceApiKey, postbackReplayPayload);
+            duplicatePostback.StatusCode.Should().Be(HttpStatusCode.OK);
+            var duplicatePostbackBody = JsonSerializer.Deserialize<MesPostbackResponse>(await duplicatePostback.Content.ReadAsStringAsync(), JsonOptions)!;
+            duplicatePostbackBody.Id.Should().Be(firstPostbackReplayBody.Id);
+            var futurePostback = await SendDeviceAsync(HttpMethod.Post, "/api/v1/mes/postback", IamSeedContributor.DemoDeviceApiKey, new
+            {
+                productionOrderId = order.Id,
+                crew = "Crew Replay",
+                workCentre = "WC-ASSY",
+                goodCount = 1,
+                rejectCount = 0,
+                downtimeMinutes = 0m,
+                recordedAt = DateTimeOffset.UtcNow.AddHours(1)
+            });
+            futurePostback.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
             var oee = await GetOk<List<OeeRowResponse>>("/api/v1/production/oee", plannerToken);
             var oeeRow = oee.Single(row => row.ProductionOrderId == order.Id && row.Crew == "Crew A");
             oeeRow.QualityPercent.Should().Be(90.9m);
@@ -366,6 +396,29 @@ public sealed class Phase3ProductionMaintenanceTests(ApiFixture fixture)
 
             var workOrdersAfter = await GetOk<List<MaintenanceWorkOrderResponse>>("/api/v1/maintenance/work-orders", technicianToken);
             workOrdersAfter.Should().Contain(order => order.Id == breachedReading.WorkOrderId && order.Source == "sensor" && order.Type == "corrective" && order.FailureCode == "CBM");
+
+            // Duplicate sensor payload is idempotent; repeated breach within the cooldown reuses the open work order
+            var sensorReplayPayload = new
+            {
+                assetCode = "EQ-GNB-42",
+                metric = "temperature",
+                value = 77m,
+                unit = "C",
+                recordedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+            };
+            var firstSensorReplay = await SendDeviceJsonAsync<SensorReadingResponse>("/api/v1/maintenance/sensor-readings", IamSeedContributor.DemoDeviceApiKey, sensorReplayPayload);
+            var duplicateSensor = await SendDeviceJsonAsync<SensorReadingResponse>("/api/v1/maintenance/sensor-readings", IamSeedContributor.DemoDeviceApiKey, sensorReplayPayload);
+            duplicateSensor.Id.Should().Be(firstSensorReplay.Id);
+            duplicateSensor.WorkOrderId.Should().Be(breachedReading.WorkOrderId);
+            var futureSensor = await SendDeviceAsync(HttpMethod.Post, "/api/v1/maintenance/sensor-readings", IamSeedContributor.DemoDeviceApiKey, new
+            {
+                assetCode = "EQ-GNB-42",
+                metric = "temperature",
+                value = 90m,
+                unit = "C",
+                recordedAt = DateTimeOffset.UtcNow.AddHours(1)
+            });
+            futureSensor.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             // Permission checks
             var outsiderCreate = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/production/orders", outsiderToken, new

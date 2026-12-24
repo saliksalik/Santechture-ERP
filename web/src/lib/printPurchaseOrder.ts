@@ -1,18 +1,35 @@
 import type { PurchaseOrderResponse } from "./api/client";
 import { humanize, money, qty } from "./ops";
 
+function escapeHtml(value: string | number | null | undefined): string {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case '"':
+        return "&quot;";
+      default:
+        return "&#39;";
+    }
+  });
+}
+
 export function printPurchaseOrder(order: PurchaseOrderResponse) {
   const rows = order.lines
     .map(
       (line) => `<tr>
-        <td>${line.itemCode} — ${line.itemName}</td>
-        <td style="text-align:right">${qty(line.quantity)} ${line.uom}</td>
-        <td style="text-align:right">${money(line.unitPrice)}</td>
-        <td style="text-align:right">${money(line.lineTotal)}</td>
+        <td>${escapeHtml(line.itemCode)} — ${escapeHtml(line.itemName)}</td>
+        <td style="text-align:right">${escapeHtml(qty(line.quantity))} ${escapeHtml(line.uom)}</td>
+        <td style="text-align:right">${escapeHtml(money(line.unitPrice))}</td>
+        <td style="text-align:right">${escapeHtml(money(line.lineTotal))}</td>
       </tr>`,
     )
     .join("");
-  const html = `<!doctype html><html><head><title>${order.poNo}</title>
+  const html = `<!doctype html><html><head><title>${escapeHtml(order.poNo)}</title>
     <style>
       body{font-family:Segoe UI,Arial,sans-serif;color:#101828;padding:32px;max-width:820px;margin:0 auto}
       h1{font-size:22px;margin:0 0 4px} h2{font-size:15px;margin:0 0 4px}
@@ -26,24 +43,23 @@ export function printPurchaseOrder(order: PurchaseOrderResponse) {
     </style></head><body>
     <div class="header">
       <div><div class="brand">SERP</div><div class="muted">SERP Demo Company</div></div>
-      <div style="text-align:right"><h1>Purchase Order</h1><div class="muted">${order.poNo}</div></div>
+      <div style="text-align:right"><h1>Purchase Order</h1><div class="muted">${escapeHtml(order.poNo)}</div></div>
     </div>
     <div class="grid">
-      <div><strong>Vendor</strong><br/>${order.vendorCode} — ${order.vendorName}</div>
-      <div><strong>Status</strong><br/>${humanize(order.status)}</div>
-      <div><strong>Order date</strong><br/>${new Date(order.orderDate).toLocaleString()}</div>
-      <div><strong>Expected date</strong><br/>${order.expectedDate ?? "—"}</div>
-      <div><strong>Cost centre / Account</strong><br/>${order.costCentre} / ${order.accountCode}</div>
-      <div><strong>Currency / Incoterms</strong><br/>${order.currency}${order.incoterms ? ` / ${order.incoterms}` : ""}${order.lcReference ? ` / LC ${order.lcReference}` : ""}</div>
-      <div><strong>Source requisition</strong><br/>${order.prNo ?? "—"}</div>
+      <div><strong>Vendor</strong><br/>${escapeHtml(order.vendorCode)} — ${escapeHtml(order.vendorName)}</div>
+      <div><strong>Status</strong><br/>${escapeHtml(humanize(order.status))}</div>
+      <div><strong>Order date</strong><br/>${escapeHtml(new Date(order.orderDate).toLocaleString())}</div>
+      <div><strong>Expected date</strong><br/>${escapeHtml(order.expectedDate ?? "—")}</div>
+      <div><strong>Cost centre / Account</strong><br/>${escapeHtml(order.costCentre)} / ${escapeHtml(order.accountCode)}</div>
+      <div><strong>Currency / Incoterms</strong><br/>${escapeHtml(order.currency)}${order.incoterms ? ` / ${escapeHtml(order.incoterms)}` : ""}${order.lcReference ? ` / LC ${escapeHtml(order.lcReference)}` : ""}</div>
+      <div><strong>Source requisition</strong><br/>${escapeHtml(order.prNo ?? "—")}</div>
     </div>
     <h2>Line items</h2>
     <table><thead><tr><th>Item</th><th style="text-align:right">Quantity</th><th style="text-align:right">Unit price</th><th style="text-align:right">Line total</th></tr></thead>
     <tbody>${rows}</tbody></table>
-    <div class="total">Total ${order.currency} ${money(order.totalAmount)}</div>
-    ${order.notes ? `<p class="muted" style="margin-top:16px"><strong>Notes:</strong> ${order.notes}</p>` : ""}
+    <div class="total">Total ${escapeHtml(order.currency)} ${escapeHtml(money(order.totalAmount))}</div>
+    ${order.notes ? `<p class="muted" style="margin-top:16px"><strong>Notes:</strong> ${escapeHtml(order.notes)}</p>` : ""}
     <p class="muted" style="margin-top:28px">Generated from SERP — maker-checker approved and pre-audit gated.</p>
-    <script>window.onload = () => window.print();</script>
     </body></html>`;
   const win = window.open("", "_blank", "width=900,height=700");
   if (!win) {
@@ -52,4 +68,6 @@ export function printPurchaseOrder(order: PurchaseOrderResponse) {
   win.document.open();
   win.document.write(html);
   win.document.close();
+  win.focus();
+  win.print();
 }

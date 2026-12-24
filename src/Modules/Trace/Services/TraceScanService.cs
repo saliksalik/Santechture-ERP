@@ -1,9 +1,11 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Santechture.Modules.Iam.Entities;
 using Santechture.Modules.Trace.Contracts;
 using Santechture.Modules.Trace.Entities;
 using Santechture.Shared.Errors;
+using Santechture.Shared.Persistence;
 using Santechture.Shared.Text;
 
 namespace Santechture.Modules.Trace.Services;
@@ -46,119 +48,165 @@ public sealed partial class TraceService
             throw AppException.Validation("Stage code is required for 'in' scans.");
         }
 
-        var keyed = await db.Set<ScanEvent>().AsNoTracking().SingleOrDefaultAsync(item => item.IdempotencyKey == key, cancellationToken);
-        if (keyed is not null)
+        IDbContextTransaction? ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        try
         {
-            throw await DuplicateFailureAsync(
-                keyed,
-                resolvedDevice,
-                $"Idempotency key was already used by scan event {keyed.Id} for {keyed.UnitSerial} ({keyed.ScanType} at {keyed.StageCode}).",
-                cancellationToken);
-        }
-
-        var unit = await FindUnitAsync(serial, request.Year, cancellationToken);
-        if (unit is null)
-        {
-            throw await FailureAsync(
-                "unknown_unit",
-                serial,
-                stageInput.Length == 0 ? null : stageInput,
-                $"Unit '{serial}' is not registered in Track & Trace.",
-                ErrorCodes.TraceUnknownUnit,
-                UnprocessableEntity,
-                "Unknown unit",
-                resolvedDevice,
-                new Dictionary<string, object?> { ["unitSerial"] = serial },
-                cancellationToken);
-        }
-
-        if (unit.Status == "decommissioned")
-        {
-            throw await FailureAsync(
-                "unit_closed",
-                serial,
-                unit.StageCode,
-                $"Unit {unit.Serial} is decommissioned and can no longer be scanned.",
-                ErrorCodes.TraceUnitClosed,
-                UnprocessableEntity,
-                "Unit closed",
-                resolvedDevice,
-                new Dictionary<string, object?> { ["unitSerial"] = unit.Serial, ["status"] = unit.Status },
-                cancellationToken);
-        }
-
-        if (unit.Status == "consumed")
-        {
-            var consumeEvent = await db.Set<ScanEvent>().AsNoTracking()
-                .FirstOrDefaultAsync(item => item.UnitId == unit.Id && item.ScanType == "consume" && item.Status == "ok", cancellationToken);
-            if (scanType == "consume" && consumeEvent is not null)
+            await DbLocks.AcquireAsync(db, DbLocks.TraceSerialKey(serial), cancellationToken);
+            try
             {
-                throw await DuplicateFailureAsync(consumeEvent, resolvedDevice, $"Unit {unit.Serial} was already consumed by scan event {consumeEvent.Id}.", cancellationToken);
+                var keyed = await db.Set<ScanEvent>().AsNoTracking().SingleOrDefaultAsync(item => item.IdempotencyKey == key, cancellationToken);
+                if (keyed is not null)
+                {
+                    throw await DuplicateFailureAsync(
+                        keyed,
+                        resolvedDevice,
+                        $"Idempotency key was already used by scan event {keyed.Id} for {keyed.UnitSerial} ({keyed.ScanType} at {keyed.StageCode}).",
+                        cancellationToken);
+                }
+
+                var unit = await FindUnitAsync(serial, request.Year, cancellationToken);
+                if (unit is null)
+                {
+                    throw await FailureAsync(
+                        "unknown_unit",
+                        serial,
+                        stageInput.Length == 0 ? null : stageInput,
+                        $"Unit '{serial}' is not registered in Track & Trace.",
+                        ErrorCodes.TraceUnknownUnit,
+                        UnprocessableEntity,
+                        "Unknown unit",
+                        resolvedDevice,
+                        new Dictionary<string, object?> { ["unitSerial"] = serial },
+                        cancellationToken);
+                }
+
+                if (unit.Status == "decommissioned")
+                {
+                    throw await FailureAsync(
+                        "unit_closed",
+                        serial,
+                        unit.StageCode,
+                        $"Unit {unit.Serial} is decommissioned and can no longer be scanned.",
+                        ErrorCodes.TraceUnitClosed,
+                        UnprocessableEntity,
+                        "Unit closed",
+                        resolvedDevice,
+                        new Dictionary<string, object?> { ["unitSerial"] = unit.Serial, ["status"] = unit.Status },
+                        cancellationToken);
+                }
+
+                if (unit.Status == "consumed")
+                {
+                    var consumeEvent = await db.Set<ScanEvent>().AsNoTracking()
+                        .FirstOrDefaultAsync(item => item.UnitId == unit.Id && item.ScanType == "consume" && item.Status == "ok", cancellationToken);
+                    if (scanType == "consume" && consumeEvent is not null)
+                    {
+                        throw await DuplicateFailureAsync(consumeEvent, resolvedDevice, $"Unit {unit.Serial} was already consumed by scan event {consumeEvent.Id}.", cancellationToken);
+                    }
+
+                    throw await FailureAsync(
+                        "unit_consumed",
+                        serial,
+                        unit.StageCode,
+                        $"Unit {unit.Serial} is packed inside another unit; unpack the parent first.",
+                        ErrorCodes.TraceUnitConsumed,
+                        UnprocessableEntity,
+                        "Unit consumed",
+                        resolvedDevice,
+                        new Dictionary<string, object?> { ["unitSerial"] = unit.Serial },
+                        cancellationToken);
+                }
+
+                if (unit.RouteId is null)
+                {
+                    throw await FailureAsync(
+                        "invalid_stage",
+                        serial,
+                        stageInput.Length == 0 ? null : stageInput,
+                        $"Unit {unit.Serial} has no trace route assigned.",
+                        ErrorCodes.TraceInvalidStage,
+                        UnprocessableEntity,
+                        "Invalid stage",
+                        resolvedDevice,
+                        null,
+                        cancellationToken);
+                }
+
+                var route = await db.Set<TraceRoute>().Include(item => item.Stages).AsNoTracking()
+                    .SingleAsync(item => item.Id == unit.RouteId.Value, cancellationToken);
+                var stages = route.Stages.OrderBy(stage => stage.Sequence).ToList();
+                var requestedStage = stageInput.Length == 0 ? unit.StageCode : stageInput;
+                var duplicateStage = scanType == "consume" ? unit.StageCode : requestedStage;
+                var duplicate = scanType == "consume"
+                    ? await db.Set<ScanEvent>().AsNoTracking()
+                        .FirstOrDefaultAsync(item => item.UnitId == unit.Id && item.ScanType == "consume" && item.Status == "ok", cancellationToken)
+                    : await db.Set<ScanEvent>().AsNoTracking()
+                        .Where(item => item.UnitId == unit.Id
+                                       && item.StageCode == duplicateStage
+                                       && item.ScanType == scanType
+                                       && (item.Status == "ok" || item.Status == "override" || item.Status == "rescan"))
+                        .OrderBy(item => item.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
+                if (duplicate is not null)
+                {
+                    var message = scanType == "consume"
+                        ? $"Unit {unit.Serial} was already consumed by scan event {duplicate.Id}."
+                        : $"Duplicate {scanType} scan for {unit.Serial} at {duplicateStage}; original event {duplicate.Id} occurred at {duplicate.OccurredAt:O}.";
+                    throw await DuplicateFailureAsync(duplicate, resolvedDevice, message, cancellationToken);
+                }
+
+                var now = DateTimeOffset.UtcNow;
+                var result = scanType switch
+                {
+                    "in" => await ScanInAsync(unit, route, stages, requestedStage, key, resolvedDevice, location, now, cancellationToken),
+                    "out" => await ScanOutAsync(unit, route, stages, stageInput, key, resolvedDevice, location, now, cancellationToken),
+                    "consume" => await ScanConsumeAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
+                    "qc" => await ScanQcAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
+                    "pack" => await ScanPackAsync(unit, stages, stageInput, request.ChildSerials, key, resolvedDevice, location, now, cancellationToken),
+                    "unpack" => await ScanUnpackAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
+                    "decommission" => await ScanDecommissionAsync(unit, route, stages, stageInput, key, resolvedDevice, location, now, cancellationToken),
+                    _ => throw AppException.Validation("Unsupported scan type.")
+                };
+                if (ownedTransaction is not null)
+                {
+                    await ownedTransaction.CommitAsync(cancellationToken);
+                }
+
+                return result;
             }
+            catch (AppException) when (ownedTransaction is not null)
+            {
+                await ownedTransaction.CommitAsync(cancellationToken);
+                throw;
+            }
+            catch (DbUpdateException exception) when (DbErrors.IsUniqueViolation(exception, "ix_scan_events_idempotency_key") && ownedTransaction is not null)
+            {
+                await ownedTransaction.RollbackAsync(cancellationToken);
+                await ownedTransaction.DisposeAsync();
+                ownedTransaction = null;
+                db.ChangeTracker.Clear();
+                var keyed = await db.Set<ScanEvent>().AsNoTracking().SingleOrDefaultAsync(item => item.IdempotencyKey == key, cancellationToken);
+                if (keyed is null)
+                {
+                    throw;
+                }
 
-            throw await FailureAsync(
-                "unit_consumed",
-                serial,
-                unit.StageCode,
-                $"Unit {unit.Serial} is packed inside another unit; unpack the parent first.",
-                ErrorCodes.TraceUnitConsumed,
-                UnprocessableEntity,
-                "Unit consumed",
-                resolvedDevice,
-                new Dictionary<string, object?> { ["unitSerial"] = unit.Serial },
-                cancellationToken);
+                throw await DuplicateFailureAsync(
+                    keyed,
+                    resolvedDevice,
+                    $"Idempotency key was already used by scan event {keyed.Id} for {keyed.UnitSerial} ({keyed.ScanType} at {keyed.StageCode}).",
+                    cancellationToken);
+            }
         }
-
-        if (unit.RouteId is null)
+        finally
         {
-            throw await FailureAsync(
-                "invalid_stage",
-                serial,
-                stageInput.Length == 0 ? null : stageInput,
-                $"Unit {unit.Serial} has no trace route assigned.",
-                ErrorCodes.TraceInvalidStage,
-                UnprocessableEntity,
-                "Invalid stage",
-                resolvedDevice,
-                null,
-                cancellationToken);
+            if (ownedTransaction is not null)
+            {
+                await ownedTransaction.DisposeAsync();
+            }
         }
-
-        var route = await db.Set<TraceRoute>().Include(item => item.Stages).AsNoTracking()
-            .SingleAsync(item => item.Id == unit.RouteId.Value, cancellationToken);
-        var stages = route.Stages.OrderBy(stage => stage.Sequence).ToList();
-        var requestedStage = stageInput.Length == 0 ? unit.StageCode : stageInput;
-        var duplicateStage = scanType == "consume" ? unit.StageCode : requestedStage;
-        var duplicate = scanType == "consume"
-            ? await db.Set<ScanEvent>().AsNoTracking()
-                .FirstOrDefaultAsync(item => item.UnitId == unit.Id && item.ScanType == "consume" && item.Status == "ok", cancellationToken)
-            : await db.Set<ScanEvent>().AsNoTracking()
-                .Where(item => item.UnitId == unit.Id
-                               && item.StageCode == duplicateStage
-                               && item.ScanType == scanType
-                               && (item.Status == "ok" || item.Status == "override" || item.Status == "rescan"))
-                .OrderBy(item => item.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-        if (duplicate is not null)
-        {
-            var message = scanType == "consume"
-                ? $"Unit {unit.Serial} was already consumed by scan event {duplicate.Id}."
-                : $"Duplicate {scanType} scan for {unit.Serial} at {duplicateStage}; original event {duplicate.Id} occurred at {duplicate.OccurredAt:O}.";
-            throw await DuplicateFailureAsync(duplicate, resolvedDevice, message, cancellationToken);
-        }
-
-        var now = DateTimeOffset.UtcNow;
-        return scanType switch
-        {
-            "in" => await ScanInAsync(unit, route, stages, requestedStage, key, resolvedDevice, location, now, cancellationToken),
-            "out" => await ScanOutAsync(unit, route, stages, stageInput, key, resolvedDevice, location, now, cancellationToken),
-            "consume" => await ScanConsumeAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
-            "qc" => await ScanQcAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
-            "pack" => await ScanPackAsync(unit, stages, stageInput, request.ChildSerials, key, resolvedDevice, location, now, cancellationToken),
-            "unpack" => await ScanUnpackAsync(unit, stageInput, key, resolvedDevice, location, now, cancellationToken),
-            "decommission" => await ScanDecommissionAsync(unit, route, stages, stageInput, key, resolvedDevice, location, now, cancellationToken),
-            _ => throw AppException.Validation("Unsupported scan type.")
-        };
     }
 
     public async Task<BatchScanResponse> BatchScanAsync(
@@ -1063,15 +1111,92 @@ public sealed partial class TraceService
         var stageCode = string.IsNullOrWhiteSpace(request.StageCode) ? unit.StageCode : request.StageCode.Trim().ToUpperInvariant();
         var stage = stages.FirstOrDefault(item => item.Code == stageCode)
             ?? throw new AppException(ErrorCodes.TraceInvalidStage, UnprocessableEntity, "Invalid stage", $"Stage '{stageCode}' is not part of route '{route.Code}'.");
+        if (unit.StageCode == stageCode && scanType == "out")
+        {
+            var next = NextStage(stage, stages);
+            if (next is null || next.Code == TerminalStageCode)
+            {
+                throw AppException.Validation($"Stage {stage.Code} cannot be overridden further; use the decommission flow to retire {unit.Serial}.");
+            }
+        }
 
+        var now = DateTimeOffset.UtcNow;
+        var overrideRecord = new TraceOverride
+        {
+            UnitSerial = unit.Serial,
+            StageCode = stageCode,
+            ScanType = scanType,
+            Outcome = "pending",
+            Reason = reason,
+            SecondApproverEmail = secondApprover.Email,
+            RequestedBy = actorUserId,
+            RequestedAt = now
+        };
+        db.Set<TraceOverride>().Add(overrideRecord);
+        await db.SaveChangesAsync(cancellationToken);
+        return new OverrideResponse(
+            overrideRecord.Id,
+            unit.Serial,
+            stageCode,
+            scanType,
+            "pending",
+            reason,
+            secondApprover.Email,
+            actorUserId,
+            now,
+            null);
+    }
+
+    public async Task<OverrideResponse> ApproveOverrideAsync(Guid id, Guid actorUserId, string? actorEmail, CancellationToken cancellationToken = default)
+    {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        var overrideRecord = await db.Set<TraceOverride>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
+            ?? throw AppException.NotFound("Override request not found.");
+        await DbLocks.AcquireAsync(db, DbLocks.TraceSerialKey(overrideRecord.UnitSerial), cancellationToken);
+        await db.Entry(overrideRecord).ReloadAsync(cancellationToken);
+        if (!string.Equals(overrideRecord.Outcome, "pending", StringComparison.Ordinal))
+        {
+            throw AppException.Validation("Override request is no longer pending.");
+        }
+
+        if (overrideRecord.RequestedBy == actorUserId)
+        {
+            throw new AppException(ErrorCodes.DutyConflict, 403, "Duty conflict", "The requester cannot approve their own override request.");
+        }
+
+        if (string.IsNullOrWhiteSpace(actorEmail)
+            || !string.Equals(actorEmail.Trim(), overrideRecord.SecondApproverEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new AppException(ErrorCodes.Forbidden, 403, "Forbidden", "Only the nominated second approver can approve this override.");
+        }
+
+        var unit = await FindUnitAsync(overrideRecord.UnitSerial, null, cancellationToken)
+            ?? throw AppException.NotFound($"Unit '{overrideRecord.UnitSerial}' was not found.");
+        if (unit.Status == "decommissioned")
+        {
+            throw new AppException(ErrorCodes.TraceUnitClosed, UnprocessableEntity, "Unit closed", $"Unit {unit.Serial} is decommissioned.");
+        }
+
+        if (unit.RouteId is null)
+        {
+            throw new AppException(ErrorCodes.TraceInvalidStage, UnprocessableEntity, "Invalid stage", $"Unit {unit.Serial} has no trace route assigned.");
+        }
+
+        var route = await db.Set<TraceRoute>().Include(item => item.Stages).AsNoTracking()
+            .SingleAsync(item => item.Id == unit.RouteId.Value, cancellationToken);
+        var stages = route.Stages.OrderBy(stage => stage.Sequence).ToList();
+        var stage = stages.FirstOrDefault(item => item.Code == overrideRecord.StageCode)
+            ?? throw new AppException(ErrorCodes.TraceInvalidStage, UnprocessableEntity, "Invalid stage", $"Stage '{overrideRecord.StageCode}' is not part of route '{route.Code}'.");
         var now = DateTimeOffset.UtcNow;
         var outcome = "override";
         string? nextStageCode = null;
-        if (unit.StageCode != stageCode)
+        if (unit.StageCode != overrideRecord.StageCode)
         {
             outcome = "rescan";
         }
-        else if (scanType == "out")
+        else if (overrideRecord.ScanType == "out")
         {
             var next = NextStage(stage, stages);
             if (next is null || next.Code == TerminalStageCode)
@@ -1083,38 +1208,38 @@ public sealed partial class TraceService
             nextStageCode = NextStage(next, stages)?.Code;
         }
 
-        var overrideRecord = new TraceOverride
-        {
-            UnitSerial = unit.Serial,
-            StageCode = stageCode,
-            ScanType = scanType,
-            Outcome = outcome,
-            Reason = reason,
-            SecondApproverEmail = secondApprover.Email,
-            RequestedBy = actorUserId,
-            RequestedAt = now
-        };
-        db.Set<TraceOverride>().Add(overrideRecord);
-
         var @event = new ScanEvent
         {
             OccurredAt = now,
             UnitId = unit.Id,
             UnitSerial = unit.Serial,
-            StageCode = stageCode,
-            ScanType = scanType,
+            StageCode = overrideRecord.StageCode,
+            ScanType = overrideRecord.ScanType,
             Qty = unit.Quantity,
             DeviceId = $"user:{actorUserId}",
             Status = outcome == "rescan" ? "rescan" : "override",
-            OverrideReason = reason,
+            OverrideReason = overrideRecord.Reason,
             OverrideId = overrideRecord.Id,
             IdempotencyKey = $"override:{overrideRecord.Id}",
-            Payload = JsonSerializer.Serialize(new { serial = unit.Serial, stage = stageCode, scanType, outcome, reason, secondApprover = secondApprover.Email })
+            Payload = JsonSerializer.Serialize(new
+            {
+                serial = unit.Serial,
+                stage = overrideRecord.StageCode,
+                scanType = overrideRecord.ScanType,
+                outcome,
+                reason = overrideRecord.Reason,
+                secondApprover = overrideRecord.SecondApproverEmail,
+                approvedBy = actorUserId
+            })
         };
         db.Set<ScanEvent>().Add(@event);
-        await db.SaveChangesAsync(cancellationToken);
+        overrideRecord.Outcome = outcome;
         overrideRecord.ScanEventId = @event.Id;
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
 
         var scanResponse = ToScanResponse(
             @event,
@@ -1122,18 +1247,18 @@ public sealed partial class TraceService
             nextStageCode,
             1,
             outcome == "rescan"
-                ? $"{unit.Serial} was already past {stageCode}; rescan recorded."
-                : $"{unit.Serial} overridden at {stageCode} by {actorUserId} with approval of {secondApprover.Email}.");
+                ? $"{unit.Serial} was already past {overrideRecord.StageCode}; rescan recorded."
+                : $"{unit.Serial} overridden at {overrideRecord.StageCode} by {overrideRecord.RequestedBy} with approval of {overrideRecord.SecondApproverEmail}.");
         return new OverrideResponse(
             overrideRecord.Id,
             unit.Serial,
-            stageCode,
-            scanType,
+            overrideRecord.StageCode,
+            overrideRecord.ScanType,
             outcome,
-            reason,
-            secondApprover.Email,
-            actorUserId,
-            now,
+            overrideRecord.Reason,
+            overrideRecord.SecondApproverEmail,
+            overrideRecord.RequestedBy,
+            overrideRecord.RequestedAt,
             scanResponse);
     }
 

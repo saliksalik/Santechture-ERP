@@ -57,6 +57,7 @@ public sealed partial class TraceService
         var routes = await db.Set<TraceRoute>().AsNoTracking()
             .Include(route => route.Stages)
             .OrderBy(route => route.Code)
+            .Take(200)
             .ToListAsync(cancellationToken);
         return routes.Select(MapRoute).ToList();
     }
@@ -137,11 +138,17 @@ public sealed partial class TraceService
 
     public async Task<List<ProductRouteResponse>> ListProductRoutesAsync(CancellationToken cancellationToken = default)
     {
-        var productRoutes = await db.Set<ProductRoute>().AsNoTracking().ToListAsync(cancellationToken);
-        var items = await db.Set<Item>().AsNoTracking().ToDictionaryAsync(item => item.Id, cancellationToken);
-        var routes = await db.Set<TraceRoute>().AsNoTracking().ToDictionaryAsync(route => route.Id, cancellationToken);
+        var productRoutes = await db.Set<ProductRoute>().AsNoTracking().OrderBy(link => link.Id).Take(500).ToListAsync(cancellationToken);
+        var itemIds = productRoutes.Select(link => link.ProductItemId).Distinct().ToList();
+        var routeIds = productRoutes.Select(link => link.RouteId).Distinct().ToList();
+        var items = itemIds.Count == 0
+            ? new Dictionary<Guid, Item>()
+            : await db.Set<Item>().AsNoTracking().Where(item => itemIds.Contains(item.Id)).ToDictionaryAsync(item => item.Id, cancellationToken);
+        var routes = routeIds.Count == 0
+            ? new Dictionary<Guid, TraceRoute>()
+            : await db.Set<TraceRoute>().AsNoTracking().Where(route => routeIds.Contains(route.Id)).ToDictionaryAsync(route => route.Id, cancellationToken);
         return productRoutes
-            .Where(link => items.ContainsKey(link.ProductItemId) && routes.TryGetValue(link.RouteId, out _))
+            .Where(link => items.ContainsKey(link.ProductItemId) && routes.ContainsKey(link.RouteId))
             .Select(link =>
             {
                 var item = items[link.ProductItemId];
@@ -177,7 +184,7 @@ public sealed partial class TraceService
 
     public async Task<List<SerialPatternResponse>> ListSerialPatternsAsync(CancellationToken cancellationToken = default)
     {
-        var patterns = await db.Set<SerialPattern>().AsNoTracking().OrderBy(pattern => pattern.UnitType).ToListAsync(cancellationToken);
+        var patterns = await db.Set<SerialPattern>().AsNoTracking().OrderBy(pattern => pattern.UnitType).Take(200).ToListAsync(cancellationToken);
         return patterns.Select(pattern => new SerialPatternResponse(
             pattern.Id, pattern.UnitType, pattern.Prefix, pattern.TypeCode, pattern.NextSequence, pattern.IsActive)).ToList();
     }
@@ -232,6 +239,7 @@ public sealed partial class TraceService
         var events = await db.Set<ScanEvent>().AsNoTracking()
             .Where(item => item.UnitId == unit.Id)
             .OrderBy(item => item.OccurredAt).ThenBy(item => item.Id)
+            .Take(2000)
             .ToListAsync(cancellationToken);
 
         var ancestors = new List<TraceUnit>();
@@ -252,6 +260,7 @@ public sealed partial class TraceService
         var children = await db.Set<TraceUnit>().AsNoTracking()
             .Where(item => item.ParentId == unit.Id)
             .OrderBy(item => item.Serial)
+            .Take(500)
             .ToListAsync(cancellationToken);
 
         var allUnits = new List<TraceUnit>(1 + ancestors.Count + children.Count) { unit };

@@ -135,8 +135,6 @@ public sealed record DeliveryLineResponse(
     string ItemCode,
     string ItemName,
     decimal Quantity,
-    decimal UnitCost,
-    decimal Cost,
     string? BatchNos);
 
 public sealed record DeliveryNoteResponse(
@@ -154,7 +152,6 @@ public sealed record DeliveryNoteResponse(
     string? TrackingNo,
     string? Notes,
     DateTimeOffset DispatchedAt,
-    decimal TotalCost,
     Guid? InvoiceId,
     string? InvoiceNo,
     IReadOnlyList<DeliveryLineResponse> Lines);

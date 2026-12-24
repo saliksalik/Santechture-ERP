@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { loginAsAdmin, navLink, screenshot, selectByText } from "./helpers";
+import { loginAsAdmin, loginWithPassword, navLink, screenshot, selectByText, signOut } from "./helpers";
 import { loadState } from "./state";
 import { totp } from "./totp";
 
@@ -127,7 +127,25 @@ test.describe("Phase 4 · Track & Trace + Quality", () => {
     await expect(mfaDialog).toBeVisible();
     await mfaDialog.getByPlaceholder("123456").fill(totp(state.adminSecret));
     await mfaDialog.getByRole("button", { name: "Verify", exact: true }).click();
-    await expect(page.getByText(new RegExp(`Override OVERRIDE recorded for ${device2} at TESTING`, "u"))).toBeVisible();
+    const pendingOverride = page.getByText(new RegExp(`Override request PENDING for ${device2} at TESTING — request ID [0-9a-f-]{36}`, "u"));
+    await expect(pendingOverride).toBeVisible();
+    const overrideId = ((await pendingOverride.textContent()) ?? "").match(/request ID ([0-9a-f-]{36})/u)?.[1] ?? "";
+    expect(overrideId).not.toBe("");
+
+    // Nominated second approver signs in and approves the pending override
+    await signOut(page);
+    await loginWithPassword(page, state.approverEmail, state.approverPassword);
+    await expect(page.getByRole("heading", { name: /Welcome/u })).toBeVisible();
+    await navLink(page, "Scan Console").click();
+    await expect(page.getByRole("heading", { name: "Scan Console", exact: true })).toBeVisible();
+    const approveCard = page.locator("section", { has: page.getByRole("heading", { name: "Approve pending override", exact: true }) });
+    await approveCard.getByLabel("Override request ID", { exact: true }).fill(overrideId);
+    await approveCard.getByRole("button", { name: "Approve override", exact: true }).click();
+    await expect(
+      approveCard.getByText(new RegExp(`Override ${overrideId} OVERRIDE recorded for ${device2} at TESTING \\(approved by ${state.approverEmail.replace(".", "\\.")}\\)`, "u")),
+    ).toBeVisible();
+    await signOut(page);
+    await loginAsAdmin(page, state.adminEmail, state.adminPassword, state.adminSecret);
 
     // Duplicate scan injection via device API key returns 409 with original event details
     const duplicateResponse = await page.request.post(`${baseUrl}/api/v1/trace/scans`, {
