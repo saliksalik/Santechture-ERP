@@ -11,7 +11,6 @@ import {
   ChartColumn,
   ChevronDown,
   ChevronRight,
-  CircleHelp,
   ClipboardCheck,
   ClipboardList,
   Factory,
@@ -313,16 +312,6 @@ export function AppShell() {
             );
           })}
         </div>
-        <a
-          href="/scalar"
-          target="_blank"
-          rel="noreferrer"
-          title="API documentation"
-          aria-label="API documentation"
-          className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
-        >
-          <CircleHelp size={18} aria-hidden="true" />
-        </a>
       </aside>
 
       <aside className="shell-sidebar sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line md:flex">
@@ -371,24 +360,6 @@ export function AppShell() {
             </div>
           ))}
         </nav>
-        <div className="m-3 rounded-md border border-line bg-paper p-3.5">
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-            <span className="grid h-7 w-7 place-items-center rounded-md bg-teal-soft text-teal">
-              <CircleHelp size={15} aria-hidden="true" />
-            </span>
-            Need help?
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted">Browse the live API reference and try endpoints with Scalar.</p>
-          <a
-            href="/scalar"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-teal hover:text-teal-2"
-          >
-            Open API reference
-            <ChevronRight size={13} aria-hidden="true" />
-          </a>
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -487,16 +458,6 @@ export function AppShell() {
                 )}
               </Link>
             )}
-            <a
-              href="/scalar"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="API reference"
-              title="API reference"
-              className="grid h-9 w-9 place-items-center rounded-md text-white/85 transition hover:bg-white/15 hover:text-white"
-            >
-              <CircleHelp size={17} aria-hidden="true" />
-            </a>
             <ThemePalettePicker className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" />
             <ThemeToggle className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" />
             <div className="mx-1 hidden h-7 w-px bg-white/20 sm:block" />
@@ -546,9 +507,6 @@ export function AppShell() {
           </div>
           <footer className="border-t border-line bg-card/60 px-5 py-5 text-center">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-medium text-muted">
-              <a href="/scalar" target="_blank" rel="noreferrer" className="transition hover:text-teal">
-                API Documentation
-              </a>
               <a href="/health/ready" target="_blank" rel="noreferrer" className="transition hover:text-teal">
                 System Status
               </a>

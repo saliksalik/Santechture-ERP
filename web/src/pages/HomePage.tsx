@@ -997,15 +997,6 @@ export function HomePage() {
                     </div>
                   </li>
                 </ul>
-                <a
-                  href="/scalar"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-teal hover:text-teal-2"
-                >
-                  Open API reference
-                  <ArrowUpRight size={13} aria-hidden="true" />
-                </a>
               </div>
             </DashPanel>
           )}
