@@ -86,6 +86,27 @@ export type NcmResponse = Schemas["NcmResponse"];
 export type CapaActionResponse = Schemas["CapaActionResponse"];
 export type QualityAnalyticsResponse = Schemas["QualityAnalyticsResponse"];
 
+export type CustomerResponse = Schemas["CustomerResponse"];
+export type PriceListResponse = Schemas["PriceListResponse"];
+export type QuotationResponse = Schemas["QuotationResponse"];
+export type SalesOrderResponse = Schemas["SalesOrderResponse"];
+export type CustomerExposureResponse = Schemas["CustomerExposureResponse"];
+export type DeliveryNoteResponse = Schemas["DeliveryNoteResponse"];
+export type SalesInvoiceResponse = Schemas["SalesInvoiceResponse"];
+export type CustomerReceiptResponse = Schemas["CustomerReceiptResponse"];
+export type ArAgeingResponse = Schemas["ArAgeingResponse"];
+export type CustomerStatementResponse = Schemas["CustomerStatementResponse"];
+export type ComplaintResponse = Schemas["ComplaintResponse"];
+
+export type FixedAssetResponse = Schemas["FixedAssetResponse"];
+export type DepreciationEntryResponse = Schemas["DepreciationEntryResponse"];
+export type RunDepreciationResponse = Schemas["RunDepreciationResponse"];
+
+export type ExecutiveDashboardResponse = Schemas["ExecutiveDashboardResponse"];
+export type ProcurementReportResponse = Schemas["ProcurementReportResponse"];
+export type InventoryReportResponse = Schemas["InventoryReportResponse"];
+export type ProductionReportResponse = Schemas["ProductionReportResponse"];
+
 export type ProblemDetails = {
   code?: string;
   title?: string;

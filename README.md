@@ -2,7 +2,7 @@
 
 Mini-ERP + Track & Trace for telecom infrastructure & SATCOM — a modular monolith (.NET 10, PostgreSQL 16, Redis 7) with a React 19 front end.
 
-**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete · Phase 2 (Procure-to-Pay, Inventory & GL) complete · Phase 3 (Production, Costing & Maintenance) complete · Phase 4 (Track & Trace + Quality) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md), [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md), [docs/phase-2-evidence.md](docs/phase-2-evidence.md), [docs/phase-3-evidence.md](docs/phase-3-evidence.md) and [docs/phase-4-evidence.md](docs/phase-4-evidence.md)
+**Status:** Phase 0 (Foundation) complete · Phase 1 (Identity, Workflow & Audit) complete · Phase 2 (Procure-to-Pay, Inventory & GL) complete · Phase 3 (Production, Costing & Maintenance) complete · Phase 4 (Track & Trace + Quality) complete · Phase 5 (Order-to-Cash, Fixed Assets & Reporting) complete — see [docs/phase-1-evidence.md](docs/phase-1-evidence.md), [docs/PHASE-1-TODO.md](docs/PHASE-1-TODO.md), [docs/phase-2-evidence.md](docs/phase-2-evidence.md), [docs/phase-3-evidence.md](docs/phase-3-evidence.md), [docs/phase-4-evidence.md](docs/phase-4-evidence.md) and [docs/phase-5-evidence.md](docs/phase-5-evidence.md)
 
 ## Architecture
 
@@ -21,7 +21,7 @@ flowchart TB
         Modules[12 modules: Iam · Workflow · Audit · Procurement · Inventory · Sales · Production · Maintenance · Finance · Quality · Trace · Reporting]
     end
     subgraph Data
-        PG[(PostgreSQL 16 · 12 schemas)]
+        PG[(PostgreSQL 16 · 14 schemas)]
         Redis[(Redis 7)]
     end
     subgraph Observability
@@ -95,14 +95,22 @@ Phase 1 exit demo (against a freshly seeded stack): `NODE_TLS_REJECT_UNAUTHORIZE
 - **Platform:** permissions 038–050 (`trace.*`, `quality.*`), `trace.scan.write` added to the demo device key scopes, error codes for trace/QC gate/hold/duplicate guards, document prefixes `TEX`/`QCI`/`NCM`/`CAPA`, migration `Phase4TraceQuality` (`trace.*` 12 tables, `quality.*` 8 tables incl. partial unique consume index).
 - **Screens:** Trace Control Tower, Trace Explorer, Scan Console, Serials & Packing, Decommission Register, Quality Inspections, NCM / CAPA, Quality Analytics (Phase 4 screenshots in `docs/screenshots/phase4-*.png`).
 
+## Phase 5 capabilities
+
+- **Sales (Order-to-Cash):** customer master with credit limits and payment terms, customer price lists with validity windows, quotations (`QTN-*`) with explicit or price-list resolved pricing, conversion to sales orders (`SO-*`) with credit control (advance customers must prepay; credit customers are held when exposure + order exceeds the limit with "Credit limit exceeded"), finance credit release with notes, delivery notes (`DN-*`) issuing remaining quantities FIFO from stock (COGS Dr 5100 / Cr 1300), sales invoices (`SINV-*`) with VAT 15% / WHT 1% defaults and AR posting (Dr 1200 / Dr 1450 / Cr 4100 / Cr 2200), customer receipts (`RCPT-*`) with automatic oldest-first or manual allocation, unallocated advances (Cr 2300), AR ageing buckets (0–30 / 31–60 / 61–90 / 90+), customer statements and complaint log (`CMP-*`) linked to orders, invoices and batches.
+- **Fixed assets lite:** asset register (`FA-*`) from PO/GRN references with QR asset tags (`FA|assetNo|yyyymmdd|cost`), custodian/location assignment, monthly straight-line depreciation run (idempotent per asset/period, Dr 5300 / Cr 1590) and disposal with GL gain/loss posting (Dr 1000 / Dr 1590 / Cr 1500 / ±4950).
+- **Reporting & dashboards:** materialised executive snapshot (`reporting.snapshots` JSONB) covering sales, receivables, procurement, inventory health, production yield, maintenance reliability, quality and trace KPIs; on-demand refresh endpoint and worker job every 5 minutes; operational report APIs for procurement spend/vendors/PR→PO/match exceptions, inventory valuation/low stock/expiring batches, production yield, maintenance reliability, quality Pareto, trace control tower and AR ageing.
+- **Platform:** permissions 051–061 (`sales.*`, `finance.fixedasset.manage`, `reporting.read`, `reporting.refresh`), GL accounts 1200/1450/1500/1590/2200/2300/4100/4950/5300, tax rule `WHT1` 1%, document prefixes `QTN`/`SO`/`DN`/`SINV`/`RCPT`/`CMP`/`FA`/`DEP`, migration `Phase5OrderToCashFixedAssetsReporting` (`sales.*` 13 tables, `assets.*` 2 tables, `reporting.snapshots`).
+- **Screens:** Customers & Pricing, Quotations & Orders, Deliveries & Invoices, Collections & AR, Fixed Assets, Executive Dashboard, Operational Reports (Phase 5 screenshots in `docs/screenshots/phase5-*.png`).
+
 ## Layout
 
 ```
 src/Api            .NET 10 Minimal API host (health, OpenAPI/Scalar, OTLP/Prometheus, CLI: migrate | seed | openapi)
-src/Worker         Background worker host (outbox, workflow escalation, audit verifier, PM scheduler)
+src/Worker         Background worker host (outbox, workflow escalation, audit verifier, PM scheduler, reporting refresh)
 src/Composition    Root composition: DbContext + Redis + 12 modules + seeders
 src/Shared         Shared kernel: DbContext, migrations, numbering, field encryption, seed runner, module contract
-src/Modules/*      12 module class libraries (Iam, Workflow, Audit in Phase 1; Procurement, Inventory, Finance in Phase 2; Production, Maintenance in Phase 3; Quality, Trace in Phase 4)
+src/Modules/*      12 module class libraries (Iam, Workflow, Audit in Phase 1; Procurement, Inventory, Finance in Phase 2; Production, Maintenance in Phase 3; Quality, Trace in Phase 4; Sales, Reporting in Phase 5)
 tests/Unit         xUnit + AwesomeAssertions
 tests/Integration  xUnit + Testcontainers (PostgreSQL 16, Redis 7) + WebApplicationFactory
 web/               React 19 + TypeScript + Vite 6 + Tailwind v4 SPA
@@ -119,7 +127,7 @@ dotnet test src/Santechture.sln -c Release
 scripts/gen-api.sh    # exports artifacts/openapi.json and regenerates web/src/lib/api/schema.d.ts
 (cd web && pnpm typecheck && pnpm build)
 
-# Browser E2E (Playwright: auth, approvals, audit, phase2, phase3, phase4) — needs a freshly reset stack
+# Browser E2E (Playwright: auth, approvals, audit, phase2, phase3, phase4, phase5) — needs a freshly reset stack
 scripts/reset.sh
 (cd web && pnpm e2e)
 

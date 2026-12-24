@@ -18,12 +18,15 @@ public sealed class FinanceModule : IModule
     private static readonly string[] TaxRuleReadPermissions = ["finance.gl.read", "procurement.invoice.capture", "finance.coa.manage"];
     private static readonly string[] PeriodReadPermissions = ["finance.gl.read", "finance.period.manage"];
     private static readonly string[] BudgetReadPermissions = ["finance.gl.read", "finance.budget.manage", "procurement.pr.create", "procurement.po.create"];
+    private static readonly string[] FixedAssetReadPermissions = ["finance.fixedasset.manage", "finance.gl.read", "reporting.read"];
 
     public void Add(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<LedgerService>();
         services.AddScoped<FinanceService>();
+        services.AddScoped<FixedAssetService>();
         services.AddScoped<ISeedContributor, FinanceSeedContributor>();
+        services.AddScoped<ISeedContributor, FixedAssetSeedContributor>();
     }
 
     public void Map(IEndpointRouteBuilder endpoints)
@@ -47,6 +50,13 @@ public sealed class FinanceModule : IModule
         group.MapGet("/journals", ListJournalsAsync).RequirePermission("finance.gl.read");
         group.MapGet("/trial-balance", GetTrialBalanceAsync).RequirePermission("finance.gl.read");
         group.MapGet("/ap-reconciliation", GetApReconciliationAsync).RequirePermission("finance.gl.read");
+
+        group.MapGet("/fixed-assets", ListFixedAssetsAsync).RequireAnyPermission(FixedAssetReadPermissions);
+        group.MapGet("/fixed-assets/depreciation", ListDepreciationAsync).RequireAnyPermission(FixedAssetReadPermissions);
+        group.MapPost("/fixed-assets", CapitalizeAssetAsync).RequirePermission("finance.fixedasset.manage");
+        group.MapPatch("/fixed-assets/{id:guid}/custody", AssignCustodyAsync).RequirePermission("finance.fixedasset.manage");
+        group.MapPost("/fixed-assets/depreciation/run", RunDepreciationAsync).RequirePermission("finance.fixedasset.manage");
+        group.MapPost("/fixed-assets/{id:guid}/dispose", DisposeAssetAsync).RequirePermission("finance.fixedasset.manage");
     }
 
     private static Task<List<AccountResponse>> ListAccountsAsync(FinanceService finance, CancellationToken cancellationToken) =>
@@ -90,4 +100,22 @@ public sealed class FinanceModule : IModule
 
     private static Task<ApReconciliationResponse> GetApReconciliationAsync(FinanceService finance, CancellationToken cancellationToken) =>
         finance.GetApReconciliationAsync(cancellationToken);
+
+    private static Task<List<FixedAssetResponse>> ListFixedAssetsAsync(FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.ListAssetsAsync(cancellationToken);
+
+    private static Task<List<DepreciationEntryResponse>> ListDepreciationAsync(int? year, int? month, FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.ListDepreciationAsync(year, month, cancellationToken);
+
+    private static Task<FixedAssetResponse> CapitalizeAssetAsync(CapitalizeAssetRequest request, FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.CapitalizeAsync(request, cancellationToken);
+
+    private static Task<FixedAssetResponse> AssignCustodyAsync(Guid id, AssignCustodyRequest request, FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.AssignCustodyAsync(id, request, cancellationToken);
+
+    private static Task<RunDepreciationResponse> RunDepreciationAsync(RunDepreciationRequest? request, FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.RunDepreciationAsync(request, cancellationToken);
+
+    private static Task<FixedAssetResponse> DisposeAssetAsync(Guid id, DisposeAssetRequest request, FixedAssetService assets, CancellationToken cancellationToken) =>
+        assets.DisposeAsync(id, request, cancellationToken);
 }

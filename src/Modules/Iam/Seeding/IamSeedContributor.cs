@@ -68,7 +68,18 @@ public sealed class IamSeedContributor(SantechtureDbContext db, IPasswordHasher 
         (Guid.Parse("10000000-0000-0000-0000-000000000047"), "quality.master.manage", "Manage defect codes, sampling plans and inspection templates"),
         (Guid.Parse("10000000-0000-0000-0000-000000000048"), "quality.inspection.record", "Record inspections and QC dispositions"),
         (Guid.Parse("10000000-0000-0000-0000-000000000049"), "quality.ncm.manage", "Manage non-conformance reports and CAPA actions"),
-        (Guid.Parse("10000000-0000-0000-0000-000000000050"), "quality.analytics.read", "View quality pareto and analytics")
+        (Guid.Parse("10000000-0000-0000-0000-000000000050"), "quality.analytics.read", "View quality pareto and analytics"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000051"), "sales.customer.manage", "Manage customers and price lists"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000052"), "sales.quotation.manage", "Create quotations and convert them to sales orders"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000053"), "sales.order.manage", "Manage sales orders and dispatch delivery notes"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000054"), "sales.credit.release", "Release credit-held sales orders on behalf of finance"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000055"), "sales.delivery.manage", "Dispatch delivery notes with FIFO batch allocation"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000056"), "sales.invoice.manage", "Generate and post sales invoices with tax rules"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000057"), "sales.receipt.manage", "Record customer receipts and allocate against invoices"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000058"), "sales.complaint.manage", "Log and resolve customer complaints"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000059"), "finance.fixedasset.manage", "Manage fixed assets, depreciation runs and disposals"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000060"), "reporting.read", "View executive dashboards and operational reports"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000061"), "reporting.refresh", "Refresh the executive reporting snapshot")
     ];
 
     public static readonly (string PermissionA, string PermissionB, string Description)[] SodRules =

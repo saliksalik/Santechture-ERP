@@ -1,5 +1,6 @@
 using Santechture.Modules.Audit;
 using Santechture.Modules.Maintenance.Services;
+using Santechture.Modules.Reporting.Services;
 using Santechture.Modules.Workflow.Services;
 
 namespace Santechture.Worker;
@@ -11,7 +12,8 @@ public sealed class ScheduledWorker(IServiceScopeFactory scopeFactory, ILogger<S
             RunLoopAsync("outbox", TimeSpan.FromSeconds(5), TimeSpan.Zero, RunOutboxAsync, stoppingToken),
             RunLoopAsync("workflow-escalation", TimeSpan.FromMinutes(15), TimeSpan.Zero, RunEscalationAsync, stoppingToken),
             RunLoopAsync("audit-verifier", TimeSpan.FromHours(24), TimeSpan.FromSeconds(10), RunAuditVerificationAsync, stoppingToken),
-            RunLoopAsync("pm-scheduler", TimeSpan.FromHours(1), TimeSpan.FromMinutes(5), RunPreventiveAsync, stoppingToken));
+            RunLoopAsync("pm-scheduler", TimeSpan.FromHours(1), TimeSpan.FromMinutes(5), RunPreventiveAsync, stoppingToken),
+            RunLoopAsync("reporting-refresh", TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(30), RunReportingRefreshAsync, stoppingToken));
 
     private async Task RunLoopAsync(
         string job,
@@ -70,6 +72,12 @@ public sealed class ScheduledWorker(IServiceScopeFactory scopeFactory, ILogger<S
         {
             logger.LogInformation("Generated {Count} preventive maintenance work order(s)", result.GeneratedCount);
         }
+    }
+
+    private async Task RunReportingRefreshAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var dashboard = await services.GetRequiredService<ReportingService>().RefreshAsync(cancellationToken);
+        logger.LogInformation("Reporting snapshot refreshed at {RefreshedAt}", dashboard.GeneratedAt);
     }
 
     private async Task RunAuditVerificationAsync(IServiceProvider services, CancellationToken cancellationToken)

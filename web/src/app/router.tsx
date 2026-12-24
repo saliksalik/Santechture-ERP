@@ -56,6 +56,13 @@ const TraceDecommissionPage = lazy(() => import("../pages/TraceDecommissionPage"
 const QualityInspectionsPage = lazy(() => import("../pages/QualityInspectionsPage").then((module) => ({ default: module.QualityInspectionsPage })));
 const QualityNcmPage = lazy(() => import("../pages/QualityNcmPage").then((module) => ({ default: module.QualityNcmPage })));
 const QualityAnalyticsPage = lazy(() => import("../pages/QualityAnalyticsPage").then((module) => ({ default: module.QualityAnalyticsPage })));
+const SalesCustomersPage = lazy(() => import("../pages/SalesCustomersPage").then((module) => ({ default: module.SalesCustomersPage })));
+const SalesOrdersPage = lazy(() => import("../pages/SalesOrdersPage").then((module) => ({ default: module.SalesOrdersPage })));
+const SalesFulfilmentPage = lazy(() => import("../pages/SalesFulfilmentPage").then((module) => ({ default: module.SalesFulfilmentPage })));
+const SalesCollectionsPage = lazy(() => import("../pages/SalesCollectionsPage").then((module) => ({ default: module.SalesCollectionsPage })));
+const FixedAssetsPage = lazy(() => import("../pages/FixedAssetsPage").then((module) => ({ default: module.FixedAssetsPage })));
+const ExecutiveDashboardPage = lazy(() => import("../pages/ExecutiveDashboardPage").then((module) => ({ default: module.ExecutiveDashboardPage })));
+const ReportsPage = lazy(() => import("../pages/ReportsPage").then((module) => ({ default: module.ReportsPage })));
 
 function PageFallback() {
   return <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted">Loading…</div>;
@@ -95,6 +102,7 @@ export const router = createBrowserRouter([
           { path: "finance", element: page(<FinancePage />) },
           { path: "finance/journals", element: page(<FinanceJournalsPage />) },
           { path: "finance/budgets", element: page(<FinanceBudgetsPage />) },
+          { path: "finance/fixed-assets", element: page(<FixedAssetsPage />) },
           { path: "finance/masters", element: page(<FinanceMastersPage />) },
           { path: "production/orders", element: page(<ProductionOrdersPage />) },
           { path: "production/boms", element: page(<ProductionBomsPage />) },
@@ -111,6 +119,12 @@ export const router = createBrowserRouter([
           { path: "quality/inspections", element: page(<QualityInspectionsPage />) },
           { path: "quality/ncm", element: page(<QualityNcmPage />) },
           { path: "quality/analytics", element: page(<QualityAnalyticsPage />) },
+          { path: "sales/customers", element: page(<SalesCustomersPage />) },
+          { path: "sales/quotations", element: page(<SalesOrdersPage />) },
+          { path: "sales/fulfilment", element: page(<SalesFulfilmentPage />) },
+          { path: "sales/collections", element: page(<SalesCollectionsPage />) },
+          { path: "reports", element: page(<ExecutiveDashboardPage />) },
+          { path: "reports/operations", element: page(<ReportsPage />) },
         ],
       },
     ],

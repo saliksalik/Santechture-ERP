@@ -8,12 +8,14 @@ import {
   Building2,
   Calculator,
   CalendarClock,
+  ChartColumn,
   ChevronDown,
   ChevronRight,
   CircleHelp,
   ClipboardCheck,
   ClipboardList,
   Factory,
+  FileSpreadsheet,
   FileText,
   GitBranch,
   HandCoins,
@@ -27,11 +29,14 @@ import {
   Package,
   PackageCheck,
   QrCode,
+  Receipt,
   ScanLine,
   ScrollText,
   Search,
   ShieldCheck,
+  ShoppingBag,
   ShoppingCart,
+  Truck,
   Users,
   Wallet,
   Wrench,
@@ -46,10 +51,11 @@ import { SerpLogo } from "../components/SerpLogo";
 import { ThemePalettePicker } from "../components/ThemePalettePicker";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { Badge, Button } from "../components/ui";
+import { FIXED_ASSET_READ_PERMISSIONS, SALES_READ_PERMISSIONS } from "../lib/access";
 import { api, unwrap, type WorkflowTaskResponse } from "../lib/api/client";
 import { useAuth } from "../lib/auth/AuthContext";
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; permissions?: string[] };
+type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; permissions?: readonly string[] };
 
 type NavSection = { id: string; heading: string; icon: LucideIcon; items: NavItem[] };
 
@@ -75,6 +81,17 @@ const sections: NavSection[] = [
       { to: "/procurement/goods-receipts", label: "Goods Receipts", icon: PackageCheck, permissions: ["procurement.grn.post", "procurement.po.create", "procurement.invoice.capture", "finance.gl.read"] },
       { to: "/procurement/three-way-match", label: "Three-Way Match", icon: FileText, permissions: ["procurement.invoice.capture", "procurement.invoice.release", "finance.payment.propose", "finance.gl.read"] },
       { to: "/procurement/payment-proposals", label: "Payment Proposals", icon: HandCoins, permissions: ["finance.payment.propose", "finance.payment.approve", "finance.gl.read"] },
+    ],
+  },
+  {
+    id: "sales",
+    heading: "Sales",
+    icon: ShoppingBag,
+    items: [
+      { to: "/sales/customers", label: "Customers & Pricing", icon: Users, permissions: SALES_READ_PERMISSIONS },
+      { to: "/sales/quotations", label: "Quotations & Orders", icon: ShoppingBag, permissions: SALES_READ_PERMISSIONS },
+      { to: "/sales/fulfilment", label: "Deliveries & Invoices", icon: Truck, permissions: SALES_READ_PERMISSIONS },
+      { to: "/sales/collections", label: "Collections & AR", icon: Receipt, permissions: SALES_READ_PERMISSIONS },
     ],
   },
   {
@@ -140,7 +157,17 @@ const sections: NavSection[] = [
       { to: "/finance", label: "Finance Overview", icon: Landmark, end: true, permissions: ["finance.gl.read"] },
       { to: "/finance/journals", label: "Journals", icon: ScrollText, permissions: ["finance.gl.read"] },
       { to: "/finance/budgets", label: "Budgets", icon: Wallet, permissions: ["finance.gl.read", "finance.budget.manage"] },
+      { to: "/finance/fixed-assets", label: "Fixed Assets", icon: Boxes, permissions: FIXED_ASSET_READ_PERMISSIONS },
       { to: "/finance/masters", label: "Accounts & Periods", icon: CalendarClock, permissions: ["finance.gl.read", "finance.coa.manage", "finance.period.manage"] },
+    ],
+  },
+  {
+    id: "reports",
+    heading: "Reports",
+    icon: ChartColumn,
+    items: [
+      { to: "/reports", label: "Executive Dashboard", icon: ChartColumn, end: true, permissions: ["reporting.read"] },
+      { to: "/reports/operations", label: "Operational Reports", icon: FileSpreadsheet, permissions: ["reporting.read"] },
     ],
   },
   {

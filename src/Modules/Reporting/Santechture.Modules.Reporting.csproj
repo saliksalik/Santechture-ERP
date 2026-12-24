@@ -6,5 +6,12 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\Shared\Santechture.Shared.csproj" />
+    <ProjectReference Include="..\Sales\Santechture.Modules.Sales.csproj" />
+    <ProjectReference Include="..\Inventory\Santechture.Modules.Inventory.csproj" />
+    <ProjectReference Include="..\Procurement\Santechture.Modules.Procurement.csproj" />
+    <ProjectReference Include="..\Production\Santechture.Modules.Production.csproj" />
+    <ProjectReference Include="..\Maintenance\Santechture.Modules.Maintenance.csproj" />
+    <ProjectReference Include="..\Quality\Santechture.Modules.Quality.csproj" />
+    <ProjectReference Include="..\Trace\Santechture.Modules.Trace.csproj" />
   </ItemGroup>
 </Project>

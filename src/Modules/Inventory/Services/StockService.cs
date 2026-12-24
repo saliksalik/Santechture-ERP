@@ -113,6 +113,26 @@ public sealed class StockService(SantechtureDbContext db, DocumentNumberService 
             $"Production material issue {productionOrderNo}",
             cancellationToken);
 
+    public Task<IssueStockResponse> IssueForDispatchAsync(
+        Guid deliveryId,
+        string deliveryNo,
+        string salesOrderNo,
+        Guid itemId,
+        Guid storeId,
+        decimal quantity,
+        Guid actorUserId,
+        CancellationToken cancellationToken = default) =>
+        IssueInternalAsync(
+            new IssueStockRequest(itemId, storeId, null, quantity, "fifo", "CC-OPS", $"Sales dispatch {deliveryNo}"),
+            actorUserId,
+            "sales_dispatch",
+            deliveryId,
+            deliveryNo,
+            "5100",
+            "1300",
+            $"COGS for {salesOrderNo} ({deliveryNo})",
+            cancellationToken);
+
     private async Task<IssueStockResponse> IssueInternalAsync(
         IssueStockRequest request,
         Guid actorUserId,

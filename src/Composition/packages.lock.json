@@ -155,12 +155,22 @@
       "santechture.modules.reporting": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Finance": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
+          "Santechture.Modules.Maintenance": "[1.0.0, )",
+          "Santechture.Modules.Procurement": "[1.0.0, )",
+          "Santechture.Modules.Production": "[1.0.0, )",
+          "Santechture.Modules.Quality": "[1.0.0, )",
+          "Santechture.Modules.Sales": "[1.0.0, )",
+          "Santechture.Modules.Trace": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },
       "santechture.modules.sales": {
         "type": "Project",
         "dependencies": {
+          "Santechture.Modules.Finance": "[1.0.0, )",
+          "Santechture.Modules.Inventory": "[1.0.0, )",
           "Santechture.Shared": "[1.0.0, )"
         }
       },

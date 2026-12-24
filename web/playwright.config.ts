@@ -25,5 +25,6 @@ export default defineConfig({
     { name: "phase2", testMatch: /phase2\.spec\.ts/, dependencies: ["audit"] },
     { name: "phase3", testMatch: /phase3\.spec\.ts/, dependencies: ["phase2"] },
     { name: "phase4", testMatch: /phase4\.spec\.ts/, dependencies: ["phase3"] },
+    { name: "phase5", testMatch: /phase5\.spec\.ts/, dependencies: ["phase4"] },
   ],
 });

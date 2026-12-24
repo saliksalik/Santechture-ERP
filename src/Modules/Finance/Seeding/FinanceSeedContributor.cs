@@ -20,7 +20,16 @@ public sealed class FinanceSeedContributor(SantechtureDbContext db) : ISeedContr
         (Guid.Parse("40000000-0000-0000-0000-000000000009"), "6100", "Operating Expenses", "expense"),
         (Guid.Parse("40000000-0000-0000-0000-000000000010"), "1310", "Finished Goods", "asset"),
         (Guid.Parse("40000000-0000-0000-0000-000000000011"), "1410", "Work in Process", "asset"),
-        (Guid.Parse("40000000-0000-0000-0000-000000000012"), "2190", "Labour & Overhead Applied", "liability")
+        (Guid.Parse("40000000-0000-0000-0000-000000000012"), "2190", "Labour & Overhead Applied", "liability"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000013"), "1200", "Accounts Receivable", "asset"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000014"), "1450", "WHT Receivable", "asset"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000015"), "1500", "Property, Plant & Equipment", "asset"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000016"), "1590", "Accumulated Depreciation", "asset"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000017"), "2200", "Sales Tax Payable", "liability"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000018"), "2300", "Customer Advances", "liability"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000019"), "4100", "Sales Revenue", "revenue"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000020"), "4950", "Gain/Loss on Asset Disposal", "revenue"),
+        (Guid.Parse("40000000-0000-0000-0000-000000000021"), "5300", "Depreciation Expense", "expense")
     ];
 
     private static readonly (string CostCentre, string AccountCode, decimal Amount)[] DefaultBudgets =
@@ -56,6 +65,11 @@ public sealed class FinanceSeedContributor(SantechtureDbContext db) : ISeedContr
         if (!await db.Set<TaxRule>().AnyAsync(rule => rule.Code == "VAT15", cancellationToken))
         {
             db.Set<TaxRule>().Add(new TaxRule { Code = "VAT15", Name = "Standard VAT 15%", RatePercent = 15m, IsActive = true });
+        }
+
+        if (!await db.Set<TaxRule>().AnyAsync(rule => rule.Code == "WHT1", cancellationToken))
+        {
+            db.Set<TaxRule>().Add(new TaxRule { Code = "WHT1", Name = "Withholding Tax 1%", RatePercent = 1m, IsActive = true });
         }
 
         await db.SaveChangesAsync(cancellationToken);
