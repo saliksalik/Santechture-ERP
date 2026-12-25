@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Santechture.Modules.Iam.Contracts;
 using Santechture.Modules.Iam.Entities;
 using Santechture.Modules.Iam.Security;
+using Santechture.Modules.Iam.Services;
+using Santechture.Modules.Maintenance.Contracts;
 using Santechture.Shared.Errors;
 using Xunit;
 
@@ -170,6 +172,103 @@ public sealed class Phase6HardeningTests(ApiFixture fixture)
                 await TestApi.CleanupUserAsync(fixture, adminUser);
             }
         }
+    }
+
+    [Fact]
+    public async Task Mfa_dev_bypass_codes_are_rejected()
+    {
+        await fixture.EnsureSeededAsync();
+        TestUser? adminUser = null;
+        try
+        {
+            adminUser = await TestApi.CreateUserAsync(fixture, administrator: true, fullName: "Bypass Test Admin");
+            var login = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/login", body: new LoginRequest(adminUser.Email, TestApi.Password));
+            login.StatusCode.Should().Be(HttpStatusCode.OK);
+            var session = (await login.Content.ReadFromJsonAsync<TokenResponse>())!;
+
+            var enroll = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/mfa/enroll", session.AccessToken);
+            enroll.StatusCode.Should().Be(HttpStatusCode.OK);
+            var enrollment = (await enroll.Content.ReadFromJsonAsync<MfaEnrollResponse>())!;
+
+            // The pre-deployment bypass codes must no longer be accepted anywhere.
+            foreach (var bypass in new[] { "000", "000000" })
+            {
+                var bypassConfirm = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/mfa/confirm", session.AccessToken, new MfaConfirmRequest(bypass));
+                bypassConfirm.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+                TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(bypassConfirm), ErrorCodes.MfaInvalid, 400);
+            }
+
+            var confirm = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/mfa/confirm", session.AccessToken, new MfaConfirmRequest(TestApi.Totp(enrollment.Secret)));
+            confirm.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var bypassStepUp = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/mfa/step-up", session.AccessToken, new MfaStepUpRequest("000"));
+            bypassStepUp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(bypassStepUp), ErrorCodes.MfaInvalid, 400);
+        }
+        finally
+        {
+            if (adminUser is not null)
+            {
+                await TestApi.CleanupUserAsync(fixture, adminUser);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Api_key_creation_validates_scopes_and_rejects_wildcards()
+    {
+        await fixture.EnsureSeededAsync();
+        TestUser? keyAdmin = null;
+        try
+        {
+            keyAdmin = await TestApi.CreateUserAsync(fixture, ["iam.apikey.manage"], fullName: "ApiKey Scope Tester");
+            var login = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/auth/login", body: new LoginRequest(keyAdmin.Email, TestApi.Password));
+            login.StatusCode.Should().Be(HttpStatusCode.OK);
+            var session = (await login.Content.ReadFromJsonAsync<TokenResponse>())!;
+
+            var wildcard = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/api-keys", session.AccessToken, new CreateApiKeyRequest("Wildcard Key", ["*"], null));
+            wildcard.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(wildcard), ErrorCodes.ValidationFailed, 400);
+
+            var unknown = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/api-keys", session.AccessToken, new CreateApiKeyRequest("Unknown Scope Key", ["made.up.scope"], null));
+            unknown.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(unknown), ErrorCodes.ValidationFailed, 400);
+
+            var valid = await TestApi.SendAsync(fixture, HttpMethod.Post, "/api/v1/api-keys", session.AccessToken, new CreateApiKeyRequest("Valid Scope Key", ["trace.scan.write", "mes.postback"], null));
+            valid.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+        finally
+        {
+            if (keyAdmin is not null)
+            {
+                await TestApi.CleanupUserAsync(fixture, keyAdmin);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Legacy_wildcard_api_keys_are_denied()
+    {
+        await fixture.EnsureSeededAsync();
+        const string rawKey = "legacy-wildcard-key-0001";
+        await fixture.WithDbAsync(async (db, _) =>
+        {
+            db.Set<ApiKey>().Add(new ApiKey
+            {
+                Name = "Legacy wildcard key",
+                KeyHash = ApiKeyService.HashKey(rawKey),
+                Scopes = "[\"*\"]"
+            });
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/maintenance/sensor-readings");
+        request.Headers.Add("X-Api-Key", rawKey);
+        request.Content = JsonContent.Create(new SensorReadingRequest(null, null, "temperature", 21.5m, "C", DateTimeOffset.UtcNow));
+        var response = await fixture.Client.SendAsync(request);
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        TestApi.ShouldBeProblem(await TestApi.ReadProblemAsync(response), ErrorCodes.ApiKeyInvalid, 401);
     }
 
     private static string Header(HttpResponseMessage response, string name) =>

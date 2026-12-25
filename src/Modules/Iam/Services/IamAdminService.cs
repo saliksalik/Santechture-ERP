@@ -6,6 +6,7 @@ using Santechture.Modules.Iam.Security;
 using Santechture.Shared.Errors;
 using Santechture.Shared.Persistence;
 using Santechture.Shared.Text;
+using IConnectionMultiplexer = StackExchange.Redis.IConnectionMultiplexer;
 
 namespace Santechture.Modules.Iam.Services;
 
@@ -16,7 +17,8 @@ public sealed class IamAdminService(
     SessionService sessions,
     SodService sod,
     MfaService mfa,
-    AuditService audit)
+    AuditService audit,
+    IConnectionMultiplexer redis)
 {
     public Task<List<PermissionResponse>> ListPermissionsAsync(CancellationToken cancellationToken = default) =>
         db.Set<Permission>().AsNoTracking().OrderBy(p => p.Key).Take(500)
@@ -198,6 +200,7 @@ public sealed class IamAdminService(
         await db.SaveChangesAsync(cancellationToken);
         if (disabling)
         {
+            await UserSecurityGateCache.InvalidateAsync(redis, userId);
             var revoked = await sessions.RevokeAllForUserAsync(userId, "user_disabled", cancellationToken);
             await audit.RecordAsync(
                 "session.revoked_all",

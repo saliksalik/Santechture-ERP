@@ -7,8 +7,8 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context)
     {
-        var correlationId = context.Request.Headers[RequestCorrelation.HeaderName].FirstOrDefault();
-        if (string.IsNullOrWhiteSpace(correlationId))
+        var correlationId = context.Request.Headers[RequestCorrelation.HeaderName].FirstOrDefault()?.Trim();
+        if (string.IsNullOrWhiteSpace(correlationId) || correlationId.Length > 64)
         {
             correlationId = Guid.CreateVersion7().ToString();
         }

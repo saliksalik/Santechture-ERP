@@ -6,6 +6,11 @@ using Santechture.Shared.Persistence;
 
 namespace Santechture.Modules.Audit;
 
+/// <summary>
+/// Transactional outbox scaffold. Messages are enqueued in the same transaction as the business change
+/// and this dispatcher retries/expires them, but delivery is intentionally a no-op until a real
+/// consumer (notification or integration bus) is attached. Do not treat "processed" as delivered.
+/// </summary>
 public sealed class OutboxDispatcher(SantechtureDbContext db, ILogger<OutboxDispatcher> logger)
 {
     public static void Enqueue(SantechtureDbContext db, string type, object payload)

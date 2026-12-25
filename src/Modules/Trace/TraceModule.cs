@@ -184,14 +184,14 @@ public sealed class TraceModule : IModule
         ApiKeyService apiKeys,
         CancellationToken cancellationToken)
     {
-        var (deviceId, operatorId) = await AuthenticateScanAsync(httpContext, apiKeys, cancellationToken);
+        var (deviceId, operatorId, apiKeyMode) = await AuthenticateScanAsync(httpContext, apiKeys, cancellationToken);
         var idempotencyKey = httpContext.Request.Headers["Idempotency-Key"].ToString();
         if (string.IsNullOrWhiteSpace(idempotencyKey))
         {
             throw AppException.Validation("Idempotency-Key header is required for scan requests.");
         }
 
-        return await trace.ScanAsync(request, idempotencyKey, deviceId, operatorId, cancellationToken);
+        return await trace.ScanAsync(request, idempotencyKey, deviceId, operatorId, apiKeyMode, cancellationToken);
     }
 
     private static async Task<BatchScanResponse> BatchScanAsync(
@@ -201,12 +201,12 @@ public sealed class TraceModule : IModule
         ApiKeyService apiKeys,
         CancellationToken cancellationToken)
     {
-        var (deviceId, operatorId) = await AuthenticateScanAsync(httpContext, apiKeys, cancellationToken);
+        var (deviceId, operatorId, apiKeyMode) = await AuthenticateScanAsync(httpContext, apiKeys, cancellationToken);
         var idempotencyKey = httpContext.Request.Headers["Idempotency-Key"].ToString();
-        return await trace.BatchScanAsync(request, idempotencyKey, deviceId, operatorId, cancellationToken);
+        return await trace.BatchScanAsync(request, idempotencyKey, deviceId, operatorId, apiKeyMode, cancellationToken);
     }
 
-    private static async Task<(string DeviceId, Guid? OperatorId)> AuthenticateScanAsync(
+    private static async Task<(string DeviceId, Guid? OperatorId, bool ApiKeyMode)> AuthenticateScanAsync(
         HttpContext httpContext,
         ApiKeyService apiKeys,
         CancellationToken cancellationToken)
@@ -215,7 +215,7 @@ public sealed class TraceModule : IModule
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
             var entity = await apiKeys.RequireScopeAsync(apiKey, "trace.scan.write", cancellationToken);
-            return ($"apikey:{entity.Name}", null);
+            return ($"apikey:{entity.Name}", null, true);
         }
 
         if (httpContext.User.Identity?.IsAuthenticated == true)
@@ -225,7 +225,7 @@ public sealed class TraceModule : IModule
                 throw new AppException(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden, "Forbidden", "Missing permission 'trace.scan.write'.");
             }
 
-            return ($"user:{userId}", userId);
+            return ($"user:{userId}", userId, false);
         }
 
         throw new AppException(

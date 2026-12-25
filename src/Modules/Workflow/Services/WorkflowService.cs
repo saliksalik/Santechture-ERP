@@ -89,7 +89,9 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
         }
 
         var now = DateTimeOffset.UtcNow;
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
         var instance = new WorkflowInstance
         {
             DefinitionId = definition.Id,
@@ -119,7 +121,11 @@ public sealed class WorkflowService(SantechtureDbContext db, DocumentNumberServi
 
         OutboxDispatcher.Enqueue(db, "workflow.instance.submitted", new { instanceId = instance.Id, instance.DocumentNo, definition = definition.Name });
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         return await GetInstanceAsync(instance.Id, cancellationToken);
     }
 

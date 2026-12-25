@@ -9,6 +9,7 @@ using Santechture.Modules.Iam.Entities;
 using Santechture.Modules.Iam.Security;
 using Santechture.Shared.Errors;
 using Santechture.Shared.Persistence;
+using IConnectionMultiplexer = StackExchange.Redis.IConnectionMultiplexer;
 
 namespace Santechture.Modules.Iam.Services;
 
@@ -24,6 +25,7 @@ public sealed class AuthService(
     PasswordPolicy passwordPolicy,
     PasswordReuseChecker reuseChecker,
     AuditService audit,
+    IConnectionMultiplexer redis,
     IOptions<PasswordPolicyOptions> policyOptions,
     IOptions<IamSessionOptions> sessionOptions)
 {
@@ -230,6 +232,7 @@ public sealed class AuthService(
         user.MustChangePassword = false;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        await UserSecurityGateCache.InvalidateAsync(redis, userId);
         await sessions.RevokeOthersAsync(userId, currentSessionId, "password_changed", cancellationToken);
     }
 

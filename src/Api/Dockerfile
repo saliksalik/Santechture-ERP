@@ -10,4 +10,6 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app .
 EXPOSE 8080
+# Run as the built-in non-root 'app' user (aspnet base image).
+USER app
 ENTRYPOINT ["dotnet", "Santechture.Api.dll"]

@@ -413,6 +413,7 @@ public sealed partial class TraceService
                 $"provision:{unit.Id}:pack",
                 "provisioning",
                 actorUserId,
+                deviceIdFromApiKey: false,
                 cancellationToken);
         }
 

@@ -85,7 +85,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("auth", context =>
-        RateLimitPartition.GetFixedWindowLimiter(ClientIp(context), _ => PerMinuteLimit(authPermitLimit)));
+        RateLimitPartition.GetSlidingWindowLimiter(ClientIp(context), _ => SlidingWindowOptions(authPermitLimit)));
     options.AddPolicy("scans", context =>
         RateLimitPartition.GetFixedWindowLimiter(ClientIp(context), _ => PerMinuteLimit(scanPermitLimit)));
     options.AddPolicy("device", context =>
@@ -182,11 +182,15 @@ app.UseMiddleware<UserSecurityGateMiddleware>();
 app.UseAuthorization();
 app.UseOpenTelemetryPrometheusScrapingEndpoint();
 
-app.MapOpenApi();
-app.MapScalarApiReference();
-
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready");
+
+// API docs are development-only by default; the demo Compose stack opts in explicitly via Api:EnableApiDocs.
+if (builder.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Api:EnableApiDocs"))
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 foreach (var module in app.Services.GetServices<IModule>())
 {
@@ -213,6 +217,16 @@ static FixedWindowRateLimiterOptions PerMinuteLimit(int permitLimit) => new()
 {
     PermitLimit = permitLimit,
     Window = TimeSpan.FromMinutes(1),
+    QueueLimit = 0,
+    AutoReplenishment = true
+};
+
+// Sliding window for authentication: eliminates the fixed-window boundary burst that lets an attacker double its request rate at the window seam.
+static SlidingWindowRateLimiterOptions SlidingWindowOptions(int permitLimit) => new()
+{
+    PermitLimit = permitLimit,
+    Window = TimeSpan.FromMinutes(1),
+    SegmentsPerWindow = 6,
     QueueLimit = 0,
     AutoReplenishment = true
 };

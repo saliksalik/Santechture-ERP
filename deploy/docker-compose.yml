@@ -5,10 +5,10 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: santechture
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-santechture_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (scripts/up.sh generates deploy/.env; see .env.example)}
       POSTGRES_DB: santechture
-    ports:
-      - "5432:5432"
+    # No host port by default: databases are reachable only on the internal network.
+    # Opt in to local ports for direct-run development via deploy/docker-compose.dev-ports.yml (EXPOSE_DEV_PORTS=1 in deploy/.env).
     volumes:
       - pgdata:/var/lib/postgresql/data
       - backups:/backups
@@ -20,13 +20,14 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required (scripts/up.sh generates deploy/.env; see .env.example)}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    # No host port by default (see postgres note above).
     volumes:
       - redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -39,8 +40,8 @@ services:
     command: ["migrate"]
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:-santechture_dev_password}
-      ConnectionStrings__Redis: redis:6379
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      ConnectionStrings__Redis: redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD is required}
       Database__MigrateOnStartup: "false"
       SECURITY__EncryptionKey: ${SECURITY__EncryptionKey:-}
       SECURITY__EncryptionKeyPath: /app/secrets/encryption.key
@@ -63,8 +64,8 @@ services:
       dockerfile: src/Api/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:-santechture_dev_password}
-      ConnectionStrings__Redis: redis:6379
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      ConnectionStrings__Redis: redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD is required}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
       SECURITY__RateLimits__AuthPermitLimit: ${SECURITY__RateLimits__AuthPermitLimit:-60}
       SECURITY__RateLimits__ScansPermitLimit: ${SECURITY__RateLimits__ScansPermitLimit:-12000}
@@ -76,6 +77,9 @@ services:
       Iam__Jwt__SigningKeyPem: ${Iam__Jwt__SigningKeyPem:-}
       Iam__Jwt__SigningKeyPath: /app/jwt/signing.pem
       Database__MigrateOnStartup: "false"
+      # Demo-stack opt-ins (set both to false in real deployments).
+      Api__EnableApiDocs: ${Api__EnableApiDocs:-true}
+      Seeding__AllowSeed: ${Seeding__AllowSeed:-false}
     volumes:
       - ./secrets:/app/secrets:ro
       - ./jwt:/app/jwt:ro
@@ -106,8 +110,8 @@ services:
       dockerfile: src/Worker/Dockerfile
     environment:
       DOTNET_ENVIRONMENT: Production
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:-santechture_dev_password}
-      ConnectionStrings__Redis: redis:6379
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=santechture;Username=santechture;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      ConnectionStrings__Redis: redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD is required}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     depends_on:
       migrate:
@@ -145,21 +149,18 @@ services:
     restart: unless-stopped
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:latest
+    image: otel/opentelemetry-collector-contrib:0.122.1
     command: ["--config=/etc/otelcol-contrib/config.yaml"]
     volumes:
       - ./observability/otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
-    ports:
-      - "4317:4317"
-      - "4318:4318"
+    # No host ports by default (see postgres note above).
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.2.1
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    ports:
-      - "9090:9090"
+    # No host port by default (see postgres note above).
     depends_on:
       - api
     healthcheck:
@@ -170,15 +171,14 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.5.2
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-santechture_grafana_dev}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required (scripts/up.sh generates deploy/.env; see .env.example)}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
-    ports:
-      - "3000:3000"
+    # No host port by default (see postgres note above).
     depends_on:
       prometheus:
         condition: service_healthy
@@ -190,7 +190,7 @@ services:
     restart: unless-stopped
 
   vector:
-    image: timberio/vector:latest-alpine
+    image: timberio/vector:0.45.1-alpine
     volumes:
       - ./observability/vector/vector.yaml:/etc/vector/vector.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

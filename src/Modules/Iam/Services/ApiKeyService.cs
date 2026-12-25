@@ -12,6 +12,14 @@ namespace Santechture.Modules.Iam.Services;
 /// <summary>Device API keys for machine-to-machine endpoints (MES postback, CBM sensor gateway).</summary>
 public sealed class ApiKeyService(SantechtureDbContext db)
 {
+    /// <summary>Closed catalogue of device API-key scopes. Unknown or wildcard scopes are rejected so a key can never outgrow its purpose.</summary>
+    public static readonly string[] AllowedScopes =
+    [
+        "mes.postback",
+        "maintenance.sensor",
+        "trace.scan.write"
+    ];
+
     public static string HashKey(string rawKey) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawKey.Trim()))).ToLowerInvariant();
 
@@ -37,6 +45,12 @@ public sealed class ApiKeyService(SantechtureDbContext db)
         if (scopes.Count == 0)
         {
             throw AppException.Validation("At least one scope is required (for example mes.postback or maintenance.sensor).");
+        }
+
+        var unknown = scopes.Where(scope => !AllowedScopes.Contains(scope, StringComparer.Ordinal)).ToList();
+        if (unknown.Count > 0)
+        {
+            throw AppException.Validation($"Unknown API key scope(s): {string.Join(", ", unknown)}. Allowed scopes: {string.Join(", ", AllowedScopes)}.");
         }
 
         var rawKey = $"serp_{Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant()}";
@@ -85,7 +99,7 @@ public sealed class ApiKeyService(SantechtureDbContext db)
         }
 
         var scopes = ParseScopes(entity.Scopes);
-        if (!scopes.Contains("*", StringComparer.Ordinal) && !scopes.Contains(requiredScope, StringComparer.OrdinalIgnoreCase))
+        if (!scopes.Contains(requiredScope, StringComparer.OrdinalIgnoreCase))
         {
             throw InvalidKey();
         }

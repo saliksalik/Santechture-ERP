@@ -18,6 +18,14 @@ public sealed class SessionService(
 
     public async Task<Session> CreateAsync(Guid userId, string? ipAddress, string? userAgent, CancellationToken cancellationToken = default)
     {
+        // Serialise session creation per user: without the lock, two parallel logins could both observe the same
+        // active-session count and exceed the MaxConcurrent policy.
+        var ownsTransaction = db.Database.CurrentTransaction is null;
+        await using var ownedTransaction = ownsTransaction
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.SessionKey(userId), cancellationToken);
+
         var now = DateTimeOffset.UtcNow;
         var active = await db.Set<Session>()
             .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > now)
@@ -42,6 +50,10 @@ public sealed class SessionService(
         };
         db.Set<Session>().Add(created);
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
 
         foreach (var session in revoked)
         {

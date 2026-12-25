@@ -149,7 +149,8 @@ public sealed class Phase4TraceQualityTests(ApiFixture fixture)
             duplicateProblem.GetProperty("originalOccurredAt").GetDateTimeOffset().Should().BeCloseTo(firstOutBody.OccurredAt, TimeSpan.FromSeconds(1));
             duplicateProblem.GetProperty("unitSerial").GetString().Should().Be(device1.Serial);
             duplicateProblem.GetProperty("stageCode").GetString().Should().Be("RECEIVING");
-            duplicateProblem.GetProperty("deviceId").GetString().Should().Be("sim-01");
+            // API-key clients are identified by their authenticated key identity; the payload DeviceId must be ignored.
+            duplicateProblem.GetProperty("deviceId").GetString().Should().Be("apikey:MES & Sensor Gateway (demo)");
             duplicateProblem.GetProperty("exceptionNo").GetString().Should().StartWith("TEX-");
             var keyReuse = await SendScanAsync(new { serial = device1.Serial, stageCode = "KITTING", scanType = "out" }, outKey, apiKey: IamSeedContributor.DemoDeviceApiKey);
             keyReuse.StatusCode.Should().Be(HttpStatusCode.Conflict);

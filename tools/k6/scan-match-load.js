@@ -5,7 +5,10 @@ import { Counter } from "k6/metrics";
 const BASE_URL = __ENV.BASE_URL ?? "https://localhost";
 const ADMIN_EMAIL = __ENV.ADMIN_EMAIL ?? "admin@santechture.local";
 const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD ?? "Santechture#Admin2026";
-const MFA_CODE = __ENV.MFA_CODE ?? "000000";
+const MFA_CODE = __ENV.MFA_CODE;
+if (!MFA_CODE) {
+  throw new Error("MFA_CODE is required: provide a real TOTP code for the demo admin authenticator (dev bypass codes were removed).");
+}
 const API_KEY = __ENV.API_KEY ?? "serp-demo-device-key-2026";
 const SCAN_VUS = Number(__ENV.SCAN_VUS ?? 25);
 const MATCH_VUS = Number(__ENV.MATCH_VUS ?? 25);

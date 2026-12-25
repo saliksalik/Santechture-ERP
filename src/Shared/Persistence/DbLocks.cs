@@ -15,6 +15,8 @@ public static class DbLocks
 
     public static string StockKey(Guid itemId) => $"stock:{itemId:N}";
 
+    public static string SessionKey(Guid userId) => $"session:{userId:N}";
+
     public static string SalesOrderKey(Guid id) => $"sales_order:{id:N}";
 
     public static string DeliveryKey(Guid id) => $"delivery:{id:N}";
@@ -22,6 +24,8 @@ public static class DbLocks
     public static string QuotationKey(Guid id) => $"quotation:{id:N}";
 
     public static string PurchaseOrderKey(Guid id) => $"purchase_order:{id:N}";
+
+    public static string RequisitionKey(Guid id) => $"purchase_request:{id:N}";
 
     public static string PaymentProposalKey(Guid id) => $"payment_proposal:{id:N}";
 

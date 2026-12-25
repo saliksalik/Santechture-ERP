@@ -20,6 +20,7 @@ public sealed partial class TraceService
         string idempotencyKey,
         string? deviceId,
         Guid? operatorId,
+        bool deviceIdFromApiKey,
         CancellationToken cancellationToken = default)
     {
         var key = (idempotencyKey ?? string.Empty).Trim();
@@ -40,7 +41,11 @@ public sealed partial class TraceService
             throw AppException.Validation("Serial is required.");
         }
 
-        var resolvedDevice = (request.DeviceId ?? deviceId)?.Trim().Truncate(120);
+        // API-key devices are authenticated as their key identity; a client-supplied DeviceId must never override it.
+        // Signed-in operators may still name the physical device they used.
+        var resolvedDevice = deviceIdFromApiKey
+            ? deviceId
+            : (request.DeviceId ?? deviceId)?.Trim().Truncate(120);
         var location = request.Location?.Trim().Truncate(120);
         var stageInput = (request.StageCode ?? string.Empty).Trim().ToUpperInvariant();
         if (scanType == "in" && stageInput.Length == 0)
@@ -214,6 +219,7 @@ public sealed partial class TraceService
         string? batchIdempotencyKey,
         string? deviceId,
         Guid? operatorId,
+        bool deviceIdFromApiKey,
         CancellationToken cancellationToken = default)
     {
         var items = request.Items ?? [];
@@ -246,6 +252,7 @@ public sealed partial class TraceService
                     key,
                     deviceId,
                     operatorId,
+                    deviceIdFromApiKey,
                     cancellationToken);
                 succeeded++;
                 results.Add(new BatchScanItemResult(index, item.Serial, true, scan, null, null));

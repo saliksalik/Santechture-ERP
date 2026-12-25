@@ -118,12 +118,17 @@ public sealed class ProcurementModule : IModule
     private static Task<PurchaseRequestResponse> AttachRequestAsync(
         Guid id,
         AttachRequisitionRequest request,
+        HttpContext httpContext,
         RequisitionService requisitions,
         CancellationToken cancellationToken) =>
-        requisitions.AttachAsync(id, request, cancellationToken);
+        requisitions.AttachAsync(id, request, httpContext.User.GetUserId(), cancellationToken);
 
-    private static Task<PurchaseRequestResponse> CancelRequestAsync(Guid id, RequisitionService requisitions, CancellationToken cancellationToken) =>
-        requisitions.CancelAsync(id, cancellationToken);
+    private static Task<PurchaseRequestResponse> CancelRequestAsync(
+        Guid id,
+        HttpContext httpContext,
+        RequisitionService requisitions,
+        CancellationToken cancellationToken) =>
+        requisitions.CancelAsync(id, httpContext.User.GetUserId(), cancellationToken);
 
     private static Task<PurchaseRequestResponse> CreateRequestFromReplenishmentAsync(
         FromReplenishmentRequest request,
@@ -160,11 +165,19 @@ public sealed class ProcurementModule : IModule
         CancellationToken cancellationToken) =>
         orders.SubmitAsync(id, httpContext.User.GetUserId(), cancellationToken);
 
-    private static Task<PurchaseOrderResponse> CancelOrderAsync(Guid id, PurchaseOrderService orders, CancellationToken cancellationToken) =>
-        orders.CancelAsync(id, cancellationToken);
+    private static Task<PurchaseOrderResponse> CancelOrderAsync(
+        Guid id,
+        HttpContext httpContext,
+        PurchaseOrderService orders,
+        CancellationToken cancellationToken) =>
+        orders.CancelAsync(id, httpContext.User.GetUserId(), cancellationToken);
 
-    private static Task<PurchaseOrderResponse> CloseOrderAsync(Guid id, PurchaseOrderService orders, CancellationToken cancellationToken) =>
-        orders.CloseAsync(id, cancellationToken);
+    private static Task<PurchaseOrderResponse> CloseOrderAsync(
+        Guid id,
+        HttpContext httpContext,
+        PurchaseOrderService orders,
+        CancellationToken cancellationToken) =>
+        orders.CloseAsync(id, httpContext.User.GetUserId(), cancellationToken);
 
     private static Task<List<GateCheckResponse>> GetOrderPreAuditAsync(Guid id, PurchaseOrderService orders, CancellationToken cancellationToken) =>
         orders.GetPreAuditAsync(id, cancellationToken);

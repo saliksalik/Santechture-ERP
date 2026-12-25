@@ -17,7 +17,7 @@ playwright-report/
 test-results/
 web/e2e/.state/
 
-# Local documentation, evidence and showcase assets (kept local, not pushed)
+# Local documentation, evidence and showcase assets (kept local, not pushed)    
 CHANGELOG.md
 docs/*.md
 docs/adr/
@@ -25,3 +25,7 @@ docs/showcase/
 docs/screenshots/*.png
 web/playwright.walkthrough.config.ts
 web/e2e/walkthrough.spec.ts
+
+# Generated project guide artifacts (kept local)
+Santechture-ERP-Project-Guide.html
+Santechture-ERP-Project-Guide.pdf

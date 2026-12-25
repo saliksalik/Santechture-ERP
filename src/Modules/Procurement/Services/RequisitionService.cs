@@ -96,9 +96,18 @@ public sealed class RequisitionService(
 
     public async Task<PurchaseRequestResponse> SubmitAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.RequisitionKey(id), cancellationToken);
         var request = await db.Set<PurchaseRequest>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase requisition not found.");
+        if (request.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can submit their own requisition.");
+        }
+
         var effective = await ProcurementHelpers.EffectiveStatusAsync(db, request.Status, request.WorkflowInstanceId, cancellationToken);
         if (effective is not ("draft" or "rejected"))
         {
@@ -146,14 +155,24 @@ public sealed class RequisitionService(
         request.WorkflowInstanceId = instance.Id;
         request.Status = "submitted";
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return (await MapRequestsAsync([request], cancellationToken)).Single();
     }
 
-    public async Task<PurchaseRequestResponse> AttachAsync(Guid id, AttachRequisitionRequest request, CancellationToken cancellationToken = default)
+    public async Task<PurchaseRequestResponse> AttachAsync(Guid id, AttachRequisitionRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
     {
         var purchaseRequest = await db.Set<PurchaseRequest>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase requisition not found.");
+        if (purchaseRequest.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can change the attachment of their own requisition.");
+        }
+
         var effective = await ProcurementHelpers.EffectiveStatusAsync(db, purchaseRequest.Status, purchaseRequest.WorkflowInstanceId, cancellationToken);
         if (effective is not ("draft" or "rejected"))
         {
@@ -171,11 +190,16 @@ public sealed class RequisitionService(
         return (await MapRequestsAsync([purchaseRequest], cancellationToken)).Single();
     }
 
-    public async Task<PurchaseRequestResponse> CancelAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<PurchaseRequestResponse> CancelAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
         var request = await db.Set<PurchaseRequest>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase requisition not found.");
+        if (request.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can cancel their own requisition.");
+        }
+
         var effective = await ProcurementHelpers.EffectiveStatusAsync(db, request.Status, request.WorkflowInstanceId, cancellationToken);
         if (effective is "converted" or "cancelled")
         {

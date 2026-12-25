@@ -34,6 +34,13 @@ public static class CliCommands
             case "migrate":
             case "seed":
             {
+                if (args[0] == "seed"
+                    && !app.Environment.IsDevelopment()
+                    && !app.Configuration.GetValue<bool>("Seeding:AllowSeed"))
+                {
+                    throw new InvalidOperationException("Seeding is disabled in this environment. The demo seeder creates well-known credentials and must never run against a real deployment; set Seeding:AllowSeed=true to override explicitly (demo stacks only).");
+                }
+
                 await using var scope = app.Services.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<SantechtureDbContext>();
                 await db.Database.MigrateAsync(cancellationToken);

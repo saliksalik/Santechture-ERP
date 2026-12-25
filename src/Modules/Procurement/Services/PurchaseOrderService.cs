@@ -116,9 +116,18 @@ public sealed class PurchaseOrderService(
 
     public async Task<PurchaseOrderResponse> SubmitAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
+        await using var ownedTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        await DbLocks.AcquireAsync(db, DbLocks.PurchaseOrderKey(id), cancellationToken);
         var order = await db.Set<PurchaseOrder>().Include(item => item.Lines)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase order not found.");
+        if (order.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can submit their own purchase order.");
+        }
+
         var effective = await ProcurementHelpers.EffectiveStatusAsync(db, order.Status, order.WorkflowInstanceId, cancellationToken);
         if (effective is not ("draft" or "rejected"))
         {
@@ -136,6 +145,11 @@ public sealed class PurchaseOrderService(
         order.WorkflowInstanceId = instance.Id;
         order.Status = "submitted";
         await db.SaveChangesAsync(cancellationToken);
+        if (ownedTransaction is not null)
+        {
+            await ownedTransaction.CommitAsync(cancellationToken);
+        }
+
         return await GetAsync(order.Id, cancellationToken);
     }
 
@@ -173,10 +187,15 @@ public sealed class PurchaseOrderService(
         return await GetAsync(order.Id, cancellationToken);
     }
 
-    public async Task<PurchaseOrderResponse> CancelAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<PurchaseOrderResponse> CancelAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
         var order = await db.Set<PurchaseOrder>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase order not found.");
+        if (order.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can cancel their own purchase order.");
+        }
+
         if (order.Status is "confirmed" or "partially_received" or "received" or "closed")
         {
             throw AppException.Validation($"Purchase order cannot be cancelled (current status: {order.Status}).");
@@ -192,10 +211,15 @@ public sealed class PurchaseOrderService(
         return await GetAsync(order.Id, cancellationToken);
     }
 
-    public async Task<PurchaseOrderResponse> CloseAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<PurchaseOrderResponse> CloseAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default)
     {
         var order = await db.Set<PurchaseOrder>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken)
             ?? throw AppException.NotFound("Purchase order not found.");
+        if (order.RequestedBy != actorUserId)
+        {
+            throw AppException.Forbidden("Forbidden", "Only the requester can close their own purchase order.");
+        }
+
         if (order.Status is not ("confirmed" or "partially_received" or "received"))
         {
             throw AppException.Validation($"Only confirmed or received purchase orders can be closed (current status: {order.Status}).");

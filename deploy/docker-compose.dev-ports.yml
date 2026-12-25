@@ -1,0 +1,26 @@
+# Opt-in host port publishes for local development only (never for deployments).
+# Enabled by scripts/up.sh when EXPOSE_DEV_PORTS=1 in deploy/.env:
+#   docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d
+name: santechture
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    ports:
+      - "9090:9090"
+
+  grafana:
+    ports:
+      - "3000:3000"
+
+  otel-collector:
+    ports:
+      - "4317:4317"
+      - "4318:4318"

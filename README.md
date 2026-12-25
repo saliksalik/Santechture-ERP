@@ -49,16 +49,16 @@ scripts/up.sh        # builds images, starts the stack, migrates and seeds the d
 | URL | What |
 |---|---|
 | https://localhost | Web app (self-signed dev certificate) |
-| https://localhost/scalar | Interactive OpenAPI reference |
+| https://localhost/scalar | Interactive OpenAPI reference (demo stack only - `Api:EnableApiDocs`) |
 | https://localhost/health/ready | Readiness probe (PostgreSQL + Redis) |
-| http://localhost:9090 | Prometheus (dev) |
-| http://localhost:3000 | Grafana (dev, admin / santechture_grafana_dev) |
+| http://localhost:9090 | Prometheus (dev only - set `EXPOSE_DEV_PORTS=1` in `deploy/.env`) |
+| http://localhost:3000 | Grafana (dev only - credentials generated into `deploy/.env`) |
 
-Seeded demo admin (local seed only): `admin@santechture.local` / `Santechture#Admin2026`
+`scripts/up.sh` generates `deploy/.env` with random local passwords (Postgres, Redis, Grafana) when it does not exist, and starts the stack with **no host port publishes** for databases and observability tools. To expose localhost ports for direct-run development (PostgreSQL 5432, Redis 6379, Prometheus 9090, Grafana 3000, OTLP 4317/4318), set `EXPOSE_DEV_PORTS=1` in `deploy/.env`.
 
-On first sign-in the admin is prompted to set up an authenticator app (TOTP). Subsequent admin sign-ins require the 6-digit code; run `scripts/reset.sh` to return to a fresh database.
+Seeded demo admin (demo seed only): `admin@santechture.local` / `Santechture#Admin2026`. The demo seeder is disabled outside Development unless `Seeding:AllowSeed=true` is set explicitly (demo stacks only - it creates well-known credentials).
 
-Pre-deployment convenience: TOTP verification (enroll confirm, login challenge and step-up) also accepts the temporary bypass codes `000` / `000000`. Each use is written to the audit trail as `mfa.dev_bypass_used` — remove `MfaService.IsDevBypassCode` before go-live.
+On first sign-in the admin is prompted to set up an authenticator app (TOTP). Subsequent admin sign-ins require the 6-digit code from the authenticator; run `scripts/reset.sh` to return to a fresh database.
 
 Other scripts: `scripts/down.sh`, `scripts/reset.sh`, `scripts/seed.sh`, `scripts/gen-api.sh`, `scripts/test.sh`, `scripts/verify-phase1.mjs`, `scripts/coverage-summary.mjs`.
 
@@ -140,6 +140,6 @@ node scripts/coverage-summary.mjs artifacts/coverage/unit artifacts/coverage/int
 ## Configuration
 
 Connection strings live in `src/Api/appsettings.json` for local runs and are overridden by environment variables in Compose
-(`ConnectionStrings__Postgres`, `ConnectionStrings__Redis`). Copy `.env.example` to `.env` to change local Compose passwords.
+(`ConnectionStrings__Postgres`, `ConnectionStrings__Redis`). `scripts/up.sh` generates `deploy/.env` with random passwords when it does not exist; copy `.env.example` to `deploy/.env` to change them. Redis requires a password (`REDIS_PASSWORD`) and databases are not published to the host by default.
 
 MFA TOTP secrets are encrypted at rest with AES-256-GCM using key material from `Security:EncryptionKey`; override it with `Security__EncryptionKey` outside local development.
