@@ -26,6 +26,17 @@ docs/screenshots/*.png
 web/playwright.walkthrough.config.ts
 web/e2e/walkthrough.spec.ts
 
+# Phase 6 release documentation (committed; phase evidence above stays local)
+!CHANGELOG.md
+!docs/runbook.md
+!docs/threat-model.md
+!docs/oss-inventory.md
+!docs/load-test.md
+!docs/demo-script.md
+!docs/guide-vs-implementation.md
+!docs/adr/
+!docs/adr/*.md
+
 # Generated project guide artifacts (kept local)
 Santechture-ERP-Project-Guide.html
 Santechture-ERP-Project-Guide.pdf

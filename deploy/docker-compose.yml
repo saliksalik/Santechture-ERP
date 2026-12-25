@@ -190,7 +190,7 @@ services:
     restart: unless-stopped
 
   vector:
-    image: timberio/vector:0.45.1-alpine
+    image: timberio/vector:0.63.0-alpine
     volumes:
       - ./observability/vector/vector.yaml:/etc/vector/vector.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

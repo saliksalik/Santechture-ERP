@@ -1,0 +1,362 @@
+req_id,family,area,sub_category,statement,priority
+ERP-F-001,ERP,"Enterprise","Multi-legal-entity consolidation","Multi-company consolidation requires an enterprise multi-entity model.",Mandatory
+ERP-F-002,ERP,"Enterprise","Security roles","Least-privilege permission catalogue with role administration.",Mandatory
+ERP-F-003,ERP,"Enterprise","Generic workflow engine","Versioned JSON definitions, parallel/conditional steps, delegation, escalation.",Mandatory
+ERP-F-004,ERP,"Enterprise","Master-data governance tooling","Governance workflow tooling for master data.",Mandatory
+ERP-F-005,ERP,"Enterprise","Auditability","Hash-chained append-only audit with before/after diffs and verify endpoint.",Mandatory
+ERP-F-006,ERP,"Procure to Pay","Purchase requisitions","Draft PR with mandatory attachment, budget check and amount-based workflow.",Mandatory
+ERP-F-007,ERP,"Procure to Pay","Requisition attachments","Attachment reference required before submission; changed only on draft/rejected.",Mandatory
+ERP-F-008,ERP,"Procure to Pay","Requisition approval","PR approval through the maker-checker workflow engine.",Mandatory
+ERP-F-009,ERP,"Procure to Pay","Purchase orders","PO created from approved PR with local/foreign fields.",Mandatory
+ERP-F-010,ERP,"Procure to Pay","Government e-procurement portal","External government portal integration (baseline TBD).",TBD
+ERP-F-011,ERP,"Procure to Pay","Vendor master","Vendor master with category, tax number and blacklist flag.",Mandatory
+ERP-F-012,ERP,"Procure to Pay","Goods receipt","Receipt against PO lines with batch/expiry/QC hold; over-delivery block.",Mandatory
+ERP-F-013,ERP,"Procure to Pay","Goods receipt posting","GRN posts stock ledger and accrual journal (Dr 1300 / Cr 2150).",Mandatory
+ERP-F-014,ERP,"Procure to Pay","LC & remittance","Letters of credit and remittance handling.",Mandatory
+ERP-F-015,ERP,"Procure to Pay","Landed cost","Freight/duty allocation by quantity or value with cent residual.",Mandatory
+ERP-F-016,ERP,"Procure to Pay","Three-way match","PO/GRN/invoice match with tolerances, hold and release-with-reason.",Mandatory
+ERP-F-017,ERP,"Procure to Pay","Vendor invoices","Invoice capture with VAT and GL posting (Dr 2150 + Dr 1400 / Cr 2100).",Mandatory
+ERP-F-018,ERP,"Procure to Pay","Payments","Payment proposals through maker-checker; payment records and GL settlement.",Mandatory
+ERP-F-019,ERP,"Inventory","Stock masters","Items, warehouses, stores, bins, batches and UOM conversion.",Mandatory
+ERP-F-020,ERP,"Inventory","Warehouse hierarchy","Warehouse -> store -> bin hierarchy with ownership validation.",Mandatory
+ERP-F-021,ERP,"Inventory","Kit BOM completeness","Kit completeness check at kitting.",Mandatory
+ERP-F-022,ERP,"Inventory","Secured WIP","Secured-material WIP tracking.",Mandatory
+ERP-F-023,ERP,"Inventory","Batch & lot control","Batches with expiry; FIFO/FEFO layer consumption.",Mandatory
+ERP-F-024,ERP,"Inventory","Serialised stock","Serial-level tracking for items.",Mandatory
+ERP-F-025,ERP,"Inventory","Stock ledger","Append-only ledger with immutability triggers and drill-down.",Mandatory
+ERP-F-026,ERP,"Inventory","Issue rules","FIFO/FEFO issue with GL posting (Dr 5100 / Cr 1300).",Mandatory
+ERP-F-027,ERP,"Inventory","Stock transfers","Two-step transfers with scan validation and maker-checker.",Mandatory
+ERP-F-028,ERP,"Inventory","Cycle counts","Count vs system variance with independent adjustment approval.",Mandatory
+ERP-F-029,ERP,"Inventory","Environmental holds","Environment-triggered stock holds.",Mandatory
+ERP-F-030,ERP,"Inventory","Stock alerts","Min/expiry/slow-moving alerts and replenishment suggestions.",Mandatory
+ERP-F-031,ERP,"Sales","Customer master","Customer master with credit limit and payment terms.",Mandatory
+ERP-F-032,ERP,"Sales","Quotations","Quotation to order with price-list resolution.",Mandatory
+ERP-F-033,ERP,"Sales","Credit control","Advance prepayment and credit-limit hold with finance release.",Mandatory
+ERP-F-034,ERP,"Sales","Solution design approval","Approval step for engineered solution designs.",Mandatory
+ERP-F-035,ERP,"Sales","Work orders","Field work orders linked to sales.",Mandatory
+ERP-F-036,ERP,"Sales","Deliveries","Delivery notes dispatch remaining quantities via FIFO (COGS).",Mandatory
+ERP-F-037,ERP,"Sales","Sales invoices","Invoices with VAT/WHT rules and AR posting.",Mandatory
+ERP-F-038,ERP,"Sales","Customer receipts","Receipts with oldest-first or manual allocation; advances (Cr 2300).",Mandatory
+ERP-F-039,ERP,"Sales","Complaints","Complaint log linked to customer/order/batch with resolution.",Mandatory
+ERP-F-040,ERP,"Production","BOM & routing","Multi-level BOMs, routing operations, work centres, scrap allowance.",Mandatory
+ERP-F-041,ERP,"Production","Annual production plan","Annual production planning.",Mandatory
+ERP-F-042,ERP,"Production","Production orders","Lifecycle planned -> released -> in_progress -> received -> closed.",Mandatory
+ERP-F-043,ERP,"Production","WIP posting","Material issue to WIP (Dr 1410 / Cr 1300) and output receipt (Dr 1310).",Mandatory
+ERP-F-044,ERP,"Production","Yield & scrap","Good/scrap capture and yield variance.",Mandatory
+ERP-F-045,ERP,"Production","Work-centre feedback","MES-lite postback records good/reject counts and downtime.",Mandatory
+ERP-F-046,ERP,"Production","MRP planner","Multi-level explosion netted against stock and open POs.",Mandatory
+ERP-F-047,ERP,"Production","Subcontracting","Outside-processing (OSP) extensibility.",Mandatory
+ERP-F-048,ERP,"Maintenance","Asset hierarchy","Region -> site -> tower -> shelter -> equipment -> component.",Mandatory
+ERP-F-049,ERP,"Maintenance","Work orders","Corrective/preventive/breakdown/calibration lifecycle.",Mandatory
+ERP-F-050,ERP,"Maintenance","Preventive schedules","Recurring PM schedules with worker generation.",Mandatory
+ERP-F-051,ERP,"Maintenance","Mobile maintenance","Mobile work-order execution.",Mandatory
+ERP-F-052,ERP,"Maintenance","RCA enforcement","Breakdown closure requires failure code, cause code and RCA text.",Mandatory
+ERP-F-053,ERP,"Maintenance","CBM-lite","Threshold sensor ingestion with auto corrective work orders.",Mandatory
+ERP-F-054,ERP,"Finance","Chart of accounts","Seeded COA with GL account catalogue.",Mandatory
+ERP-F-055,ERP,"Finance","Period close","Fiscal period close/reopen with mandatory reason.",Mandatory
+ERP-F-056,ERP,"Finance","AP invoice workflow","Vendor invoice capture, match and release workflow.",Mandatory
+ERP-F-057,ERP,"Finance","Bank reconciliation","Bank statement reconciliation.",Mandatory
+ERP-F-058,ERP,"Finance","LC & guarantees","Letters of credit and bank guarantees.",Mandatory
+ERP-F-059,ERP,"Finance","Customer credit","Credit limits with finance release of held orders.",Mandatory
+ERP-F-060,ERP,"Finance","Product costing","Standard cost roll-up and variance decomposition.",Mandatory
+ERP-F-061,ERP,"Finance","Budgets","Budgets per cost centre/account with budget-vs-actual.",Mandatory
+ERP-F-062,ERP,"Finance","Tax compliance","Sales VAT/WHT rules.",Mandatory
+ERP-F-063,ERP,"Finance","Investment records","Capital investment records.",Mandatory
+ERP-F-064,ERP,"HR","Basic HR","Basic HR module.",Mandatory
+ERP-F-065,ERP,"HR","Native integration","Native HR integration.",Mandatory
+ERP-F-066,ERP,"HR","Future HR modules","Recruitment and compensation modules.",Mandatory
+ERP-F-067,ERP,"Analytics","Standard reporting","Standard report suite.",Mandatory
+ERP-F-068,ERP,"Analytics","Dashboards","Dashboard suite.",Mandatory
+ERP-F-069,ERP,"Analytics","Scheduling","Scheduled report delivery.",Mandatory
+ERP-F-070,ERP,"Analytics","Ad-hoc analysis","Ad-hoc BI analysis.",Mandatory
+ERP-F-071,ERP,"Fixed Assets","Asset master","Asset register with cost, life and salvage.",Mandatory
+ERP-F-072,ERP,"Fixed Assets","Capitalisation","Capitalisation from PO/GRN references.",Mandatory
+ERP-F-073,ERP,"Fixed Assets","CWIP","Capital work in progress.",Mandatory
+ERP-F-074,ERP,"Fixed Assets","Classification","Asset category classification.",Mandatory
+ERP-F-075,ERP,"Fixed Assets","Depreciation","Straight-line monthly run posting Dr 5300 / Cr 1590.",Mandatory
+ERP-F-076,ERP,"Fixed Assets","Multiple books","Multiple depreciation books.",Mandatory
+ERP-F-077,ERP,"Fixed Assets","Asset transfers","Custody reassignment.",Mandatory
+ERP-F-078,ERP,"Fixed Assets","Physical verification","Physical asset verification.",Mandatory
+ERP-F-079,ERP,"Fixed Assets","Asset tagging","QR asset tags with payload FA|assetNo|date|cost.",Mandatory
+ERP-F-080,ERP,"Fixed Assets","Maintenance linkage","Asset linkage to maintenance records.",Mandatory
+ERP-F-081,ERP,"Fixed Assets","Revaluation","Asset revaluation.",Mandatory
+ERP-F-082,ERP,"Fixed Assets","Disposal","Disposal with gain/loss posting (Cr/Dr 4950).",Mandatory
+ERP-F-083,ERP,"Fixed Assets","Leases","Lease accounting.",Mandatory
+ERP-F-084,ERP,"Fixed Assets","Insurance","Asset insurance records.",Mandatory
+ERP-F-085,ERP,"Fixed Assets","Custody","Custodian and location assignment.",Mandatory
+ERP-F-086,ERP,"Fixed Assets","Budget linkage","Asset budget linkage.",Mandatory
+ERP-F-087,ERP,"Fixed Assets","Asset reporting","Asset accounting reports.",Mandatory
+ERP-F-088,ERP,"Fixed Assets","Data migration","Asset data migration tooling.",Mandatory
+ERP-F-089,ERP,"Fixed Assets","Asset approvals","Asset transaction approvals.",Mandatory
+ERP-F-090,ERP,"Fixed Assets","Asset accounting","Full asset accounting.",Mandatory
+ERP-F-091,ERP,"Finance","Ledger architecture","Double-entry ledger with balanced-journal assertion.",Mandatory
+ERP-F-092,ERP,"Finance","Multi-entity accounting","Multi-legal-entity accounting.",Mandatory
+ERP-F-093,ERP,"Finance","Journal processing","Journal register with source drill-down.",Mandatory
+ERP-F-094,ERP,"Finance","Posting controls","Balanced lines, open-period requirement, immutability via append-only conventions.",Mandatory
+ERP-F-095,ERP,"Finance","Sub-ledger integration","AP subledger reconciliation against GL.",Mandatory
+ERP-F-096,ERP,"Finance","Reconciliation","GL vs AP subledger reconciliation report.",Mandatory
+ERP-F-097,ERP,"Finance","Period closing","Month/year period close with reason.",Mandatory
+ERP-F-098,ERP,"Finance","Financial statements","P&L and balance sheet statements.",Mandatory
+ERP-F-099,ERP,"Finance","Budgetary accounting","Budgets with actuals and utilisation.",Mandatory
+ERP-F-100,ERP,"Finance","Audit drill-down","GL audit drill-down.",Mandatory
+ERP-F-101,ERP,"Finance","Invoice capture","Supplier invoice capture.",Mandatory
+ERP-F-102,ERP,"Finance","Three-way matching","PO/GRN/invoice quantity and price matching.",Mandatory
+ERP-F-103,ERP,"Finance","Two-way matching","PO/invoice matching.",Mandatory
+ERP-F-104,ERP,"Finance","Non-PO invoices","Invoices without a purchase order.",Mandatory
+ERP-F-105,ERP,"Finance","Payment proposals","Proposals from released invoices with duplicate protection.",Mandatory
+ERP-F-106,ERP,"Finance","Payment approval","Maker-checker approval before payment.",Mandatory
+ERP-F-107,ERP,"Finance","Foreign payments","FX and LC payments.",Mandatory
+ERP-F-108,ERP,"Finance","Withholding tax","AP withholding tax.",Mandatory
+ERP-F-109,ERP,"Finance","Vendor ageing","AP ageing buckets.",Mandatory
+ERP-F-110,ERP,"Finance","Payment execution","Payment records with GL settlement (Dr 2100 / Cr 1000).",Mandatory
+ERP-F-111,ERP,"Finance","Customer billing","Sales invoices with tax rules.",Mandatory
+ERP-F-112,ERP,"Finance","Revenue recognition","Revenue recognition rules.",Mandatory
+ERP-F-113,ERP,"Finance","Customer receipts","Receipts with allocation journals (Dr 1000 / Cr 1200 / Cr 2300).",Mandatory
+ERP-F-114,ERP,"Finance","Advances","Customer advances held as liability.",Mandatory
+ERP-F-115,ERP,"Finance","Credit control","Credit limit enforcement and finance release.",Mandatory
+ERP-F-116,ERP,"Finance","AR ageing","Ageing buckets 0-30/31-60/61-90/90+.",Mandatory
+ERP-F-117,ERP,"Finance","Statement AR-GL drill-down","AR-GL drill-down beyond customer statement.",Mandatory
+ERP-F-118,ERP,"Finance","Customer tax engine","Full customer-side tax engine.",Mandatory
+ERP-F-119,ERP,"Finance","Disputes","AR dispute management.",Mandatory
+ERP-F-120,ERP,"Finance","AR close","AR close controls.",Mandatory
+QM-001,QM,"Quality","Quality master data","Defect codes with severity.",Mandatory
+QM-002,QM,"Quality","Check parameters","Inspection checkpoints.",Mandatory
+QM-003,QM,"Quality","Reference standards","Inspection templates.",Mandatory
+QM-004,QM,"Quality","Defect-code master","Defect code catalogue.",Mandatory
+QM-005,QM,"Quality","Sampling-plan master","Sampling plans with lot-size lookup.",Mandatory
+QM-006,QM,"Quality","Disposition master","Disposition statuses accept/rework/block/reject.",Mandatory
+QM-007,QM,"Quality","Roles & responsibilities","Quality roles in permission catalogue.",Mandatory
+QM-008,QM,"Quality","Document control","Controlled SOP/document versioning.",Mandatory
+QM-009,QM,"Quality","Real-time inspection entry","Live inspection form with measured values.",Mandatory
+QM-010,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-011,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-012,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-013,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-014,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-015,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-016,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-017,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-018,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-019,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-020,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-021,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-022,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-023,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-024,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-025,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-026,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-027,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-028,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-029,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-030,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-031,QM,"Quality","Per-process inspection suite","Process-specific inspection form.",Mandatory
+QM-032,QM,"Quality","Quality gate","QC gate blocks WIP movement.",Mandatory
+QM-033,QM,"Quality","Usage decision","Disposition usage decisions.",Mandatory
+QM-034,QM,"Quality","NCM","Non-conformance management.",Mandatory
+QM-035,QM,"Quality","CAPA","CAPA actions with evidence-backed closure.",Mandatory
+QM-036,QM,"Quality","Rework","Rework management.",Mandatory
+QM-037,QM,"Quality","Replacement management","Replacement management.",Mandatory
+QM-038,QM,"Quality","Scrap & decommission QC","QC confirmation before decommission.",Mandatory
+QM-039,QM,"Quality","Complaint traceability","Complaint traceability to serialised equipment.",Mandatory
+QM-040,QM,"Quality","Machine data capture","Machine data capture for QC.",Mandatory
+QM-041,QM,"Quality","Inspection device integration","Inspection device integration.",Mandatory
+QM-042,QM,"Quality","T&T quality linkage","Track & Trace quality linkage.",Mandatory
+QM-043,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-044,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-045,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-046,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-047,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-048,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-049,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-050,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-051,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-052,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-053,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-054,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-055,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-056,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-057,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-058,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-059,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-060,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-061,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-062,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-063,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-064,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-065,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-066,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-067,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-068,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-069,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-070,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-071,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-072,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-073,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-074,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-075,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-076,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-077,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+QM-078,QM,"Quality","Controls, reporting & adoption","Beyond-core quality requirement.",Mandatory
+SEC-001,SEC,"Identity","AD integration","Active Directory integration.",Mandatory
+SEC-002,SEC,"Identity","RBAC","Role-based access control.",Mandatory
+SEC-003,SEC,"Identity","MFA","TOTP MFA and step-up.",Mandatory
+SEC-004,SEC,"Identity","Privileged access","Step-up for privileged actions.",Mandatory
+SEC-005,SEC,"Identity","Session security","Session timeouts, concurrency cap, revocation.",Mandatory
+SEC-006,SEC,"AppSec","Secure SDLC","Secure development lifecycle.",Mandatory
+SEC-007,SEC,"AppSec","No hard-coded credentials","No hardcoded credentials in code.",Mandatory
+SEC-008,SEC,"AppSec","Input validation","Boundary validation on every command.",Mandatory
+SEC-009,SEC,"AppSec","Vulnerability remediation","Remediation process.",Mandatory
+SEC-010,SEC,"AppSec","Security testing","Automated security testing in CI.",Mandatory
+SEC-011,SEC,"Data","Encryption in transit","TLS at the edge.",Mandatory
+SEC-012,SEC,"Data","Encryption at rest","At-rest encryption.",Mandatory
+SEC-013,SEC,"Data","Data sovereignty","On-premise data sovereignty.",Mandatory
+SEC-014,SEC,"Data","Digital signatures","Digital signatures.",Desirable
+SEC-015,SEC,"Audit","Comprehensive logs","Structured JSON logs with correlation IDs.",Mandatory
+SEC-016,SEC,"Audit","Tamper resistance","Hash-chained append-only audit.",Mandatory
+SEC-017,SEC,"Audit","SIEM integration","SIEM forwarding.",Mandatory
+SEC-018,SEC,"Infra","Network segmentation","Internal-only compose network.",Mandatory
+SEC-019,SEC,"Infra","Endpoint agents","EDR/FIM endpoint agents.",Mandatory
+SEC-020,SEC,"Infra","Host hardening","CIS host hardening.",Mandatory
+SEC-021,SEC,"Infra","Patch management","Host patch management.",Mandatory
+SEC-023,SEC,"API","API authentication","JWT RS256 and scoped device keys.",Mandatory
+SEC-025,SEC,"Compliance","Policy compliance","Compliance certification.",Mandatory
+SEC-041,SEC,"Audit","Tamper resistance (triggers)","Append-only triggers and verify endpoint.",Mandatory
+SEC-051,SEC,"Identity","IAM module","IAM administration screens.",Mandatory
+SEC-052,SEC,"Identity","Role administration","Role and permission management.",Mandatory
+SEC-053,SEC,"Identity","Time-bound access","Time-bound access grants.",Mandatory
+SEC-061,SEC,"Credentials","Password policy","Configurable password policy.",Mandatory
+SEC-062,SEC,"Credentials","No plain-text credentials","Argon2id password hashing.",Mandatory
+SEC-063,SEC,"Credentials","Session timeout and concurrency","Idle/absolute timeouts and session cap.",Mandatory
+SEC-064,SEC,"Credentials","Backend termination","Server-side session revocation.",Mandatory
+SEC-065,SEC,"Credentials","Generic login errors","Uniform login errors without enumeration.",Mandatory
+SEC-066,SEC,"Assurance","OWASP mapping","OWASP Top 10 control mapping.",Mandatory
+SEC-067,SEC,"Assurance","VA/PT remediation","Vulnerability assessment and penetration test.",Mandatory
+SEC-068,SEC,"Assurance","Strong encryption","Argon2id, RS256, SHA-256, AES-256-GCM.",Mandatory
+SEC-069,SEC,"Assurance","OSS disclosure","Third-party licence inventory.",Mandatory
+SEC-070,SEC,"Assurance","Architecture documentation","ADRs and diagrams.",Mandatory
+SEC-071,SEC,"Monitoring","FIM integration","File integrity monitoring.",Mandatory
+SEC-072,SEC,"Monitoring","CIS baseline","CIS Level 1 hardening evidence.",Mandatory
+SEC-073,SEC,"Monitoring","Security event forwarding","SIEM event forwarding.",Mandatory
+SEC-074,SEC,"Monitoring","Event field completeness","Complete event fields.",Mandatory
+SEC-075,SEC,"Monitoring","Database event logging","pgAudit database logging.",Mandatory
+SEC-076,SEC,"Lifecycle","Confidentiality and integrity","End-to-end confidentiality and integrity.",Mandatory
+SEC-077,SEC,"Lifecycle","Patch support","Security patch support.",Mandatory
+SEC-078,SEC,"Lifecycle","Security acceptance testing","Security testing in acceptance.",Mandatory
+SEC-079,SEC,"Lifecycle","User lifecycle controls","Disable revokes sessions.",Mandatory
+SEC-080,SEC,"Lifecycle","Log retention","Log retention and integrity.",Mandatory
+TECH-001,TECH,"Platform","On-premise deployment","Single-host Docker Compose deployment.",Mandatory
+TECH-002,TECH,"Platform","High availability","HA cluster deployment.",Mandatory
+TECH-003,TECH,"Platform","Horizontal scalability","Horizontal scale-out.",Mandatory
+TECH-004,TECH,"Platform","Version support","Supported-version policy.",Mandatory
+TECH-005,TECH,"Platform","Latest stable version","Latest stable .NET 10 stack.",Mandatory
+TECH-006,TECH,"Platform","API-first","Versioned REST API with OpenAPI.",Mandatory
+TECH-007,TECH,"Platform","Protocols","JSON over HTTPS at the edge.",Mandatory
+TECH-008,TECH,"Platform","Error handling","ProblemDetails with stable codes and correlation IDs.",Mandatory
+TECH-009,TECH,"Platform","Data migration","EF Core additive migrations per module.",Mandatory
+TECH-010,TECH,"Platform","Data archival","Partition detach and archival.",Mandatory
+TECH-011,TECH,"Platform","Reporting layer","Cross-module reporting APIs.",Mandatory
+TECH-012,TECH,"Platform","Reporting response time","Reporting SLA response times.",Mandatory
+TECH-014,TECH,"Platform","Monitoring","OpenTelemetry to Prometheus and Grafana.",Mandatory
+TECH-015,TECH,"Platform","Backup/restore","pg_dump backup with rotation and restore drill scripts.",Mandatory
+TECH-016,TECH,"Platform","DR readiness","Disaster-recovery site.",Mandatory
+TECH-017,TECH,"Platform","Documentation","README, runbook, ADRs, OpenAPI.",Mandatory
+TECH-018,TECH,"Platform","Testing","Unit, integration, E2E and load tooling.",Mandatory
+TECH-019,TECH,"Delivery","Hypercare","Post-go-live hypercare period.",Mandatory
+TECH-020,TECH,"Delivery","SLA","Support SLA.",Mandatory
+TECH-021,TECH,"Delivery","Role-based training","Role-based training curricula.",Mandatory
+TECH-022,TECH,"Delivery","Allowed framework","Approved framework stack.",Mandatory
+TECH-023,TECH,"Delivery","Source escrow","Source-code escrow.",Mandatory
+TECH-024,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-025,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-026,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-027,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-028,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-029,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-030,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-031,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-032,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-033,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-034,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-035,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-036,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-037,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-038,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-039,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-040,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-041,TECH,"Platform","Integration","Integration requirement (second baseline block).",Mandatory
+TECH-047,TECH,"Platform","Industrial hardware","Machine-speed integration.",Mandatory
+TECH-048,TECH,"Platform","Edge architecture","Edge gateway architecture.",Mandatory
+TECH-050,TECH,"Platform","No machine damage","Machine-damage avoidance.",Mandatory
+TECH-051,TECH,"Platform","HA architecture","HA deployment architecture.",Mandatory
+TECH-052,TECH,"Platform","Database cluster","Database clustering.",Mandatory
+TECH-053,TECH,"Platform","DR architecture","DR architecture.",Mandatory
+TECH-054,TECH,"Platform","Online backup","Online backup.",Mandatory
+TECH-055,TECH,"Platform","Administration tools","Administration tooling.",Mandatory
+TECH-056,TECH,"Platform","Enterprise support","Enterprise support.",Mandatory
+TECH-057,TECH,"Platform","Licensing","Dependency licensing.",Mandatory
+TECH-058,TECH,"Platform","Licence ownership","Licence ownership transfer.",Mandatory
+TECH-059,TECH,"Platform","File exchange","Managed file exchange channel.",Mandatory
+TECH-061,TECH,"Platform","Docker host","Any Docker host deployment.",Mandatory
+TECH-062,TECH,"Platform","Virtualisation compatibility","VM compatibility.",Mandatory
+TECH-063,TECH,"Platform","Horizontal scalability","Horizontal scale-out (Important).",Important
+TECH-064,TECH,"Platform","Browser compatibility","Evergreen browser support.",Mandatory
+TECH-065,TECH,"Performance","Availability target","Availability target measurement.",Mandatory
+TECH-066,TECH,"Performance","Concurrent users","Concurrent user volume.",Mandatory
+TECH-067,TECH,"Performance","Transaction volume","Transaction volume proof.",Mandatory
+TECH-068,TECH,"Performance","Login response","Login response time.",Mandatory
+TECH-069,TECH,"Performance","Reporting response","Reporting response time.",Mandatory
+TECH-070,TECH,"Performance","Data-growth tolerance","Data growth tolerance.",Mandatory
+TECH-071,TECH,"Performance","Capacity thresholds","Capacity threshold evidence.",Mandatory
+TECH-072,TECH,"Delivery","Implementation methodology","Phased delivery methodology.",Mandatory
+TECH-073,TECH,"Delivery","Project team","Project team structure.",Mandatory
+TECH-074,TECH,"Delivery","Source handover","Source and documentation handover.",Mandatory
+TECH-075,TECH,"Training","Technical training","Technical/admin training corpus.",Mandatory
+TECH-076,TECH,"Training","Functional training","Functional training sessions.",Mandatory
+TECH-077,TECH,"Support","Support period","Support period commitment.",Important
+TECH-078,TECH,"Support","Resident engineer","Resident engineer (Important).",Mandatory
+TECH-079,TECH,"Assurance","Documentation deliverables","Documentation deliverable set.",Mandatory
+TECH-080,TECH,"Assurance","Acceptance testing","Acceptance testing.",Mandatory
+TECH-081,TECH,"Assurance","Rollback and mock runs","Rollback procedure and mock runs.",Mandatory
+TT-F-001,TT,"Trace","Traceability scope","End-to-end traceability scope.",Mandatory
+TT-F-002,TT,"Trace","Traceability levels","Hierarchy levels of traceability.",Mandatory
+TT-F-003,TT,"Trace","Unique identity","Unique serial identity with check character.",Mandatory
+TT-F-004,TT,"Trace","Chain of custody","Append-only scan events with actor and device.",Mandatory
+TT-F-005,TT,"Trace","Central store receiving","Supplier carton receipt with declared vs counted validation.",Mandatory
+TT-F-006,TT,"Trace","Internal labelling","QR labels with serial payload; reprint requires reason.",Mandatory
+TT-F-007,TT,"Trace","Counting validation","Count vs declared discrepancy exception.",Mandatory
+TT-F-008,TT,"Trace","Staging areas","Staging locations between areas.",Mandatory
+TT-F-009,TT,"Trace","Kitting","Parent-child assembly at kitting with pack/consume.",Mandatory
+TT-F-010,TT,"Trace","QR label options","QR/barcode label rendering.",Mandatory
+TT-F-011,TT,"Trace","Label verification","Label verification workflows.",Mandatory
+TT-F-012,TT,"Trace","Human-readable data","Human-readable serial payload T1|type|year|seq|check.",Mandatory
+TT-F-013,TT,"Trace","Flow anomaly","Flow anomaly rules.",Mandatory
+TT-F-014,TT,"Trace","Gate-out capture","Dispatch stage out capture.",Mandatory
+TT-F-015,TT,"Trace","Delivery confirmation","Delivery confirmation at dispatch.",Mandatory
+TT-F-016,TT,"Trace","Installation hold","Installation holds block movement until released.",Mandatory
+TT-F-017,TT,"Trace","Crew assignment","Site installation stage capture.",Mandatory
+TT-F-018,TT,"Trace","Installation evidence","Installation evidence attachments.",Mandatory
+TT-F-019,TT,"Trace","Testing stage","Testing & commissioning stage capture.",Mandatory
+TT-F-020,TT,"Trace","Technician sign-off","Technician sign-off on inspections.",Mandatory
+TT-F-021,TT,"Trace","Inspection capture","Stage inspections with checklists and dispositions.",Mandatory
+TT-F-022,TT,"Trace","Device serial mapping","Device serial mapping.",Mandatory
+TT-F-023,TT,"Trace","Serial pattern","Serial pattern master per unit type.",Mandatory
+TT-F-024,TT,"Trace","Asset-tag status","Asset-tag status reporting.",Mandatory
+TT-F-025,TT,"Trace","Crating","Crate-level packing with hierarchy validation.",Mandatory
+TT-F-026,TT,"Trace","Packing validation","Pack/unpack hierarchy with cascading stage movement.",Mandatory
+TT-F-027,TT,"Trace","Barcode-damaged challenge","Damaged barcode challenge flow.",Mandatory
+TT-F-028,TT,"Trace","Decommission / RMA","Governed decommission with witness and approver.",Mandatory
+TT-F-029,TT,"Trace","Process reconciliation","Stage reconciliation in - out - wip = 0.",Mandatory
+TT-F-030,TT,"Trace","Duplicate scanning","Duplicate scans rejected by unique index (409).",Mandatory
+TT-F-031,TT,"Trace","Manual override","MFA step-up + reason + second approver overrides.",Mandatory
+TT-F-032,TT,"Trace","Device registry/API","Device API-key contract with idempotency.",Mandatory
+TT-F-033,TT,"Trace","Device connectors","Real PLC/device connectors.",Mandatory
+TT-F-034,TT,"Trace","OEE metrics","OEE-lite computation.",Mandatory
+TT-F-035,TT,"Trace","Downtime reasons","Downtime reason capture.",Mandatory
+TT-F-036,TT,"Trace","CBM sensor monitoring","Vibration/current/pressure sensor monitoring.",Mandatory
+TT-F-037,TT,"Trace","CBM alerts & workflow","Sensor alerts and workflow.",Mandatory
+TT-F-038,TT,"Trace","CBM historian","Sensor data historian.",Mandatory
+TT-F-039,TT,"Trace","Traceability reports","Control Tower and Explorer reports.",Mandatory
+TT-F-040,TT,"Trace","Role dashboards","Role-specific dashboards.",Mandatory
+TT-F-041,TT,"Trace","User management","Trace roles and permissions.",Mandatory
+TT-F-042,TT,"Trace","Data retention","Evidence retention policy and purge.",Mandatory
+TT-F-043,TT,"Trace","Additional telemetry","Additional telemetry sources.",Desirable

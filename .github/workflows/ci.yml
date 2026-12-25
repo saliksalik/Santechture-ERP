@@ -39,7 +39,9 @@ jobs:
           fi
       - run: dotnet build src/Santechture.sln -c Release --no-restore
       - name: Validate coverage matrix
-        run: node scripts/validate-coverage.mjs docs/coverage-matrix.csv
+        run: node scripts/validate-coverage.mjs docs/coverage-matrix.csv --min-rows=361
+      - name: Regenerate coverage matrix (asserts 361-row baseline parity)
+        run: node scripts/generate-coverage-matrix.mjs
       - name: Unit tests + coverage
         run: dotnet test tests/Unit/Santechture.Tests.Unit.csproj -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/unit --logger trx
       - name: "Integration tests + coverage (Testcontainers: PostgreSQL 16, Redis 7)"
